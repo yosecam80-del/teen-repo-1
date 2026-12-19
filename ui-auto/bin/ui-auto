@@ -1,0 +1,157 @@
+#!/data/data/com.termux/files/usr/bin/python3
+"""Thin CLI entrypoint for ui-auto (YADB observation/input + UI2/ADB control + Flow)."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from engine.contracts import ControlDriverType  # noqa: E402
+from engine.flow import FlowError  # noqa: E402
+from engine.reasoning import Selector  # noqa: E402
+from engine.runtime import UiAutoRuntime  # noqa: E402
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="ui-auto", description="ui-auto CLI (YADB + UI2/ADB + Flow)")
+    p.add_argument("--serial", default=None, help="Explicit ADB device serial")
+    p.add_argument(
+        "--driver",
+        choices=[d.value for d in ControlDriverType],
+        default=ControlDriverType.ADB.value,
+        help="Explicit control driver for tap/long-press/swipe/keyevent (default: adb)",
+    )
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("doctor", help="Check ADB device, YADB binary, and UI2 availability")
+
+    p_scan = sub.add_parser("scan", help="Capture YADB snapshot and list nodes")
+    p_scan.add_argument("--ocr", action="store_true", help="Also run OCR over YADB screenshot")
+
+    for name in ("find", "tap", "wait"):
+        ps = sub.add_parser(name, help=f"{name} target by selector")
+        ps.add_argument("--text", default=None)
+        ps.add_argument("--exact", action="store_true")
+        ps.add_argument("--regex", default=None)
+        ps.add_argument("--resource-id", default=None)
+        ps.add_argument("--content-desc", default=None)
+        ps.add_argument("--require-clickable", action="store_true")
+        ps.add_argument("--require-enabled", action="store_true")
+        if name in ("find", "tap"):
+            ps.add_argument("--ocr", action="store_true")
+            ps.add_argument("--scroll", type=int, default=0, help="Max scroll steps if target not immediately visible")
+            ps.add_argument("--scroll-dir", choices=["down", "up"], default="down")
+        if name == "wait":
+            ps.add_argument("--absent", action="store_true", help="Wait until target is absent")
+            ps.add_argument("--timeout-sec", type=float, default=5.0)
+            ps.add_argument("--poll-sec", type=float, default=0.4)
+
+    p_type = sub.add_parser("type", help="Input Unicode text via YADB -keyboard")
+    p_type.add_argument("text", help="Text to input")
+    p_type.add_argument("--clear", action="store_true", help="Clear field via YADB -keyboardClear first")
+
+    p_lp = sub.add_parser("long-press", help="Long press coordinates via selected control driver (UI2/ADB)")
+    p_lp.add_argument("x", type=int)
+    p_lp.add_argument("y", type=int)
+    p_lp.add_argument("--duration-ms", type=int, default=600)
+
+    p_swipe = sub.add_parser("swipe", help="Swipe via selected control driver (UI2/ADB)")
+    p_swipe.add_argument("x1", type=int)
+    p_swipe.add_argument("y1", type=int)
+    p_swipe.add_argument("x2", type=int)
+    p_swipe.add_argument("y2", type=int)
+    p_swipe.add_argument("--duration-ms", type=int, default=300)
+
+    p_key = sub.add_parser("keyevent", help="Send keyevent via selected control driver (UI2/ADB)")
+    p_key.add_argument("key", help="Key name or code (e.g. BACK, HOME, 4)")
+
+    p_run = sub.add_parser("run", help="Validate and execute a JSON flow file")
+    p_run.add_argument("flow_file", help="Path to flow JSON file")
+
+    return p
+
+
+def main(argv: list[str]) -> int:
+    args = build_parser().parse_args(argv)
+    rt = UiAutoRuntime(serial=args.serial, driver=args.driver)
+
+    if args.cmd == "doctor":
+        out = rt.doctor()
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+        return 0 if out.get("ok") else 1
+
+    if args.cmd == "scan":
+        out = rt.scan(enable_ocr=args.ocr)
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+        return 0 if out.get("ok") else 1
+
+    if args.cmd == "type":
+        res = rt.type_text(args.text, clear_first=args.clear)
+        print(json.dumps(res.to_dict(), ensure_ascii=False, indent=2))
+        return 0 if res.ok else 1
+
+    if args.cmd == "long-press":
+        res = rt.long_press(args.x, args.y, duration_ms=args.duration_ms)
+        print(json.dumps(res.to_dict(), ensure_ascii=False, indent=2))
+        return 0 if res.ok else 1
+
+    if args.cmd == "swipe":
+        res = rt.swipe(args.x1, args.y1, args.x2, args.y2, duration_ms=args.duration_ms)
+        print(json.dumps(res.to_dict(), ensure_ascii=False, indent=2))
+        return 0 if res.ok else 1
+
+    if args.cmd == "keyevent":
+        res = rt.keyevent(args.key)
+        print(json.dumps(res.to_dict(), ensure_ascii=False, indent=2))
+        return 0 if res.ok else 1
+
+    if args.cmd == "run":
+        try:
+            out = rt.run_flow_file(args.flow_file)
+        except FlowError as exc:
+            print(json.dumps({"ok": False, "status": "REJECTED", "error": str(exc)}, ensure_ascii=False, indent=2))
+            return 1
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+        return 0 if out.get("ok") else 1
+
+    sel = Selector(
+        text=args.text,
+        exact=args.exact,
+        regex=args.regex,
+        resource_id=args.resource_id,
+        content_desc=args.content_desc,
+        require_clickable=args.require_clickable,
+        require_enabled=args.require_enabled,
+    )
+
+    if args.cmd == "find":
+        out = rt.find(sel, enable_ocr=args.ocr, max_scrolls=args.scroll, scroll_dir=args.scroll_dir)
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+        return 0 if out.get("ok") else 1
+
+    if args.cmd == "tap":
+        res = rt.tap_selector(sel, enable_ocr=args.ocr, max_scrolls=args.scroll, scroll_dir=args.scroll_dir)
+        print(json.dumps(res.to_dict(), ensure_ascii=False, indent=2))
+        return 0 if res.ok else 1
+
+    if args.cmd == "wait":
+        res = rt.wait_for(
+            sel,
+            expect_present=not args.absent,
+            timeout_sec=args.timeout_sec,
+            poll_sec=args.poll_sec,
+        )
+        print(json.dumps(res.to_dict(), ensure_ascii=False, indent=2))
+        return 0 if res.ok else 1
+
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
