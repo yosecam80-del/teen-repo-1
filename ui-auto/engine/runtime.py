@@ -2,74 +2,42 @@
 
 from __future__ import annotations
 
-import importlib.metadata
-import importlib.util
 import time
 from typing import Any, Callable, Dict, List, Optional
 
 from .actions import ActionEngine
 from .contracts import ActionResult, ActionStatus, ControlDriverType, Node, Snapshot
-from .control_drivers import create_control_driver
-from .device import AdbDevice, DeviceError
 from .flow import load_and_validate_flow, run_flow
 from .fusion import fuse_nodes
 from .navigation import find_with_scroll
 from .observation import ObservationManager
+from .ports import ControlPort, ObservationPort, TextInputPort
 from .perception import perceive_snapshot
 from .reasoning import Selector, is_snapshot_stale, select_target
 from .verification import verify_snapshot_changed, wait_until
-from .yadb import YadbProvider
 
 
 class UiAutoRuntime:
     def __init__(
         self,
-        serial: Optional[str] = None,
-        driver: str = ControlDriverType.ADB.value,
+        observation: ObservationPort,
+        text_input: TextInputPort,
+        control_driver: ControlPort,
+        diagnostics: Callable[[], Dict[str, Any]],
     ) -> None:
-        self.driver_type = ControlDriverType(driver)
-        self.device = AdbDevice(serial=serial)
-        self.yadb = YadbProvider(self.device)
-        self.control_driver = create_control_driver(self.driver_type, self.device)
-        self.obs = ObservationManager(self.yadb)
-        self.actions = ActionEngine(self.yadb, self.control_driver)
+        self.observation = observation
+        self.text_input = text_input
+        self.control_driver = control_driver
+        self._diagnostics = diagnostics
+        self.obs = ObservationManager(observation)
+        self.actions = ActionEngine(text_input, control_driver)
 
     def _perceive(self, snap: Snapshot, enable_ocr: bool = False) -> List[Node]:
         raw = perceive_snapshot(snap, enable_ocr=enable_ocr)
         return fuse_nodes(raw)
 
     def doctor(self) -> Dict[str, Any]:
-        ui2_spec = importlib.util.find_spec("uiautomator2")
-        ui2_ver: Optional[str] = None
-        if ui2_spec is not None:
-            try:
-                ui2_ver = importlib.metadata.version("uiautomator2")
-            except Exception:  # noqa: BLE001
-                ui2_ver = "unknown"
-        try:
-            serial = self.device.resolve_serial()
-        except DeviceError as exc:
-            return {
-                "ok": False,
-                "stage": "adb_device",
-                "driver": self.driver_type.value,
-                "uiautomator2_available": ui2_spec is not None,
-                "uiautomator2_version": ui2_ver,
-                "error": str(exc),
-            }
-        pre = self.yadb.preflight()
-        ok = pre.ok and (self.driver_type != ControlDriverType.UI2 or ui2_spec is not None)
-        return {
-            "ok": ok,
-            "serial": serial,
-            "driver": self.driver_type.value,
-            "yadb_bin": self.yadb.remote_bin,
-            "yadb_exit_code": pre.returncode,
-            "yadb_info": pre.stdout.strip(),
-            "yadb_error": pre.stderr.strip(),
-            "uiautomator2_available": ui2_spec is not None,
-            "uiautomator2_version": ui2_ver,
-        }
+        return self._diagnostics()
 
     def scan(self, enable_ocr: bool = False, keep_tmp: bool = False) -> Dict[str, Any]:
         snap = self.obs.capture(include_xml=True, include_screenshot=enable_ocr)
