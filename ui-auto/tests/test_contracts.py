@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import subprocess
 from pathlib import Path
 from typing import Any, List
@@ -331,3 +332,60 @@ def test_normalize_action_status(
 def test_normalize_action_status_rejects_wrong_type() -> None:
     with pytest.raises(TypeError, match="ActionStatus"):
         normalize_action_status("VERIFIED")  # type: ignore[arg-type]
+
+@pytest.mark.parametrize(
+    "invalid",
+    [
+        {1, 2},
+        (1, 2),
+        {1: "non-string key"},
+        float("nan"),
+        float("inf"),
+        object(),
+    ],
+)
+def test_request_rejects_non_json_nested_values(invalid: Any) -> None:
+    with pytest.raises((TypeError, ValueError)):
+        Request(
+            request_id="req-json-invalid",
+            operation="scan",
+            target={"nested": {"value": invalid}},
+        )
+
+
+def test_request_rejects_circular_json_value() -> None:
+    circular = []
+    circular.append(circular)
+
+    with pytest.raises(ValueError, match="circular reference"):
+        Request(
+            request_id="req-json-cycle",
+            operation="scan",
+            options={"nested": circular},
+        )
+
+
+def test_response_rejects_non_json_nested_data() -> None:
+    with pytest.raises(TypeError, match="non-JSON value"):
+        Response(
+            request_id="req-json-response",
+            status=ResponseStatus.FAILED,
+            data={"nested": {"value": object()}},
+        )
+
+
+def test_error_and_evidence_reject_non_json_nested_details() -> None:
+    with pytest.raises(TypeError, match="non-JSON value"):
+        ErrorInfo(
+            code="invalid",
+            message="Invalid payload",
+            stage="application",
+            details={"nested": {"value": {1, 2}}},
+        )
+
+    with pytest.raises(ValueError, match="finite JSON number"):
+        Evidence(
+            source="test",
+            details={"nested": {"value": float("nan")}},
+        )
+
