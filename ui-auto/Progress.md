@@ -1,18 +1,12 @@
 # Progress.md — Bản đồ triển khai và khoảng cách kiến trúc `ui-auto`
 
-## 1. Mốc xác minh
+## 1. Phạm vi hiện trạng
 
-- Repository: `yosecam80-del/teen-repo-1`
-- Branch: `main`
-- Cloud HEAD hiện tại đã xác minh trên `main`: `73d5f457e8e763ce3837f64db6479dd7e63edc86`.
-- Commit triển khai Stage 3: `76345b93e2a5b251ea5a2213a8f0e4da9fbd5724`.
-- Commit đồng bộ hồ sơ/source mới nhất lên `origin/main`: `73d5f457e8e763ce3837f64db6479dd7e63edc86`.
-- Stage 1 — Extract Ports: PASS; Local pytest trước đây ghi nhận 20 passed.
-- Stage 2 — Extract Android Adapters + compatibility wrappers: PASS; Local pytest trước đây ghi nhận 21 passed.
-- Stage 3 — Decouple Core from Android: PASS; implementation và import-boundary regression đã được push lên `main`. Local pytest sau lượt siết import-boundary: 23 passed.
-- Cloud source/commit xác nhận nội dung đã push; output Termux do người dùng gửi xác nhận thực thi Local.
+Tài liệu này mô tả cấu trúc source, trách nhiệm module, quan hệ phụ thuộc, phạm vi kiểm thử và trạng thái các giai đoạn triển khai.
 
-## 2. Cấu trúc source hiện tại đã xác minh
+Cloud source là căn cứ xác định nội dung và quan hệ phụ thuộc đã được đưa vào repository. Output thực thi Local là căn cứ xác định môi trường, thao tác và kết quả kiểm thử trên thiết bị.
+
+## 2. Cấu trúc source hiện tại
 
 ```text
 ui-auto/
@@ -50,7 +44,9 @@ ui-auto/
 
 ### `engine/contracts.py`
 
-Định nghĩa dữ liệu nội bộ dùng chung như `CommandResult`, `Snapshot`, `Node`, `ActionResult`, enum trạng thái và provenance. Đây chưa phải bộ Request/Response máy-máy hoàn chỉnh theo kiến trúc đích.
+Định nghĩa dữ liệu nội bộ dùng chung như `CommandResult`, `Snapshot`, `Node`, `ActionResult`, enum trạng thái và provenance.
+
+Đây chưa phải bộ Request/Response máy-máy hoàn chỉnh theo kiến trúc đích.
 
 ### `engine/ports.py`
 
@@ -75,7 +71,7 @@ Các Port biểu diễn capability trung lập; không chứa implementation And
 
 ### `engine/actions.py` và `engine/observation.py`
 
-`ActionEngine` nhận `TextInputPort` + `ControlPort`; `ObservationManager` nhận `ObservationPort`. Hai module không tự tạo Android implementation.
+`ActionEngine` nhận `TextInputPort` và `ControlPort`; `ObservationManager` nhận `ObservationPort`. Hai module không tự tạo Android implementation.
 
 ### `engine/perception.py`, `fusion.py`, `reasoning.py`, `navigation.py`, `verification.py`
 
@@ -121,16 +117,14 @@ engine.runtime -X-> compatibility modules
 engine.runtime -X-> ControlDriverType
 ```
 
-## 7. Kiểm thử và bằng chứng
+## 7. Kiểm thử và phạm vi bao phủ
 
 - `tests/test_ports.py`: kiểm tra Android implementations thỏa các Port.
 - `tests/test_android_adapters.py`: kiểm tra identity giữa implementation mới và compatibility exports.
 - `tests/test_runtime_injection.py`: fake-Port construction/action/diagnostics; AST import-boundary kiểm tra cả module lẫn symbol bị cấm.
 - `tests/test_contracts.py`, `test_pipeline.py`, `test_fusion_navigation.py`, `test_flow.py`: regression Contracts, pipeline, fusion/navigation và Flow.
-- Stage 3 implementation commit: `76345b93e2a5b251ea5a2213a8f0e4da9fbd5724`.
-- Lượt kiểm thử trước khi siết import-boundary: 23 passed.
-- Lượt regression sau sửa đổi: `23 passed in 0.37s`, `PYTEST_EXIT=0`; output Termux do người dùng gửi xác nhận Local.
-- Commit `73d5f457e8e763ce3837f64db6479dd7e63edc86` có parent là commit triển khai Stage 3 `76345b93e2a5b251ea5a2213a8f0e4da9fbd5724`; Cloud branch `main` đã được xác minh tại SHA mới.
+
+Kiểm thử Runtime bao gồm fake Ports và AST import-boundary, kiểm tra cả module lẫn symbol Android bị cấm.
 
 ## 8. Trạng thái các Stage
 
@@ -153,7 +147,7 @@ engine.runtime -X-> ControlDriverType
 5. CLI chuyển sang Android factory; giữ `--serial`, `--driver`.
 6. Giữ compatibility exports.
 7. Fake-Port tests và import-boundary test được bổ sung.
-8. Toàn bộ regression tests được chạy; không mở rộng sang Stage 4.
+8. Regression tests được sử dụng để kiểm tra các ranh giới và hành vi liên quan.
 
 ### Ranh giới bảo toàn
 
@@ -173,4 +167,6 @@ engine.runtime -X-> ControlDriverType
 
 ## 11. Nguyên tắc bằng chứng
 
-Cloud source/commit xác nhận nội dung và quan hệ phụ thuộc đã push. Output Termux do người dùng gửi xác nhận môi trường, thao tác và kết quả kiểm thử Local. Khi hai nguồn mâu thuẫn, ghi nhận riêng và xác minh tại đúng điểm mâu thuẫn; không dùng một nguồn thay thế nguồn còn lại.
+Cloud source xác nhận nội dung và quan hệ phụ thuộc đã có trong repository. Output Termux do người dùng gửi xác nhận môi trường, thao tác và kết quả kiểm thử Local.
+
+Khi hai nguồn mâu thuẫn, ghi nhận riêng và xác minh tại đúng điểm mâu thuẫn; không dùng một nguồn thay thế nguồn còn lại.

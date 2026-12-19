@@ -242,7 +242,7 @@ Stage 3 — Decouple Core from Android — đã hoàn tất và được kiểm 
 - Android composition nằm tại `engine/adapters/android/runtime_factory.py`; factory tạo Device/YADB/control driver và inject vào Runtime.
 - `bin/ui-auto` gọi `create_android_runtime(serial=args.serial, driver=args.driver)`, giữ giao diện CLI hiện có.
 - `tests/test_runtime_injection.py` kiểm thử fake Ports và ranh giới import bằng AST, gồm cả module lẫn symbol bị cấm.
-- Lượt regression Local sau khi siết import-boundary ghi nhận 23 tests passed; trạng thái đồng bộ và commit được ghi trong `Progress.md`.
+- Kiểm thử Runtime bao gồm fake Ports và AST import-boundary, kiểm tra cả module lẫn symbol Android bị cấm.
 
 Như vậy, dependency inversion tại composition boundary đã được triển khai trong Stage 3. Đây là hiện trạng đã xác minh của source, không phải tuyên bố rằng toàn bộ kiến trúc đích đã hoàn thành.
 
