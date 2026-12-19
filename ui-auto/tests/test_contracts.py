@@ -155,7 +155,8 @@ def test_request_round_trip() -> None:
         options={"timeout_ms": 2500},
     )
 
-    restored = Request.from_dict(request.to_dict())
+    payload = json.loads(json.dumps(request.to_dict(), allow_nan=False))
+    restored = Request.from_dict(payload)
 
     assert restored == request
     assert restored.schema_version == SCHEMA_VERSION
@@ -240,7 +241,8 @@ def test_response_round_trip() -> None:
         duration_ms=12.5,
     )
 
-    restored = Response.from_dict(response.to_dict())
+    payload = json.loads(json.dumps(response.to_dict(), allow_nan=False))
+    restored = Response.from_dict(payload)
 
     assert restored == response
     assert restored.ok is True
@@ -389,3 +391,17 @@ def test_error_and_evidence_reject_non_json_nested_details() -> None:
             details={"nested": {"value": float("nan")}},
         )
 
+
+
+def test_request_accepts_shared_non_circular_json_references() -> None:
+    shared = {"items": [1, True, None, "value"]}
+    request = Request(
+        request_id="req-shared-reference",
+        operation="scan",
+        target={"left": shared, "right": shared},
+    )
+
+    payload = json.loads(json.dumps(request.to_dict(), allow_nan=False))
+    restored = Request.from_dict(payload)
+
+    assert restored == request

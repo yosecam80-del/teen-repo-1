@@ -156,10 +156,6 @@ class ActionResult:
 # Public machine-to-machine contracts (Stage 5)
 # ---------------------------------------------------------------------------
 
-import math
-import re
-
-
 SCHEMA_VERSION = "1.0"
 
 
@@ -176,9 +172,66 @@ def _require_nonempty_string(value: Any, field_name: str) -> None:
         raise ValueError(f"{field_name} must be a non-empty string")
 
 
+def _require_json_value(
+    value: Any,
+    field_name: str,
+    active: Optional[set] = None,
+) -> None:
+    """Reject values that cannot be represented as strict JSON."""
+    if value is None or isinstance(value, (str, bool, int)):
+        return
+
+    if isinstance(value, float):
+        if not math.isfinite(value):
+            raise ValueError(
+                f"{field_name} must contain finite JSON number"
+            )
+        return
+
+    if active is None:
+        active = set()
+
+    if isinstance(value, (dict, list)):
+        identity = id(value)
+        if identity in active:
+            raise ValueError(
+                f"{field_name} contains circular reference"
+            )
+
+        active.add(identity)
+        try:
+            if isinstance(value, dict):
+                for key, item in value.items():
+                    if not isinstance(key, str):
+                        raise TypeError(
+                            f"{field_name} contains non-string JSON object key"
+                        )
+                    _require_json_value(
+                        item,
+                        f"{field_name}.{key}",
+                        active,
+                    )
+            else:
+                for index, item in enumerate(value):
+                    _require_json_value(
+                        item,
+                        f"{field_name}[{index}]",
+                        active,
+                    )
+        finally:
+            active.remove(identity)
+        return
+
+    raise TypeError(
+        f"{field_name} contains non-JSON value: "
+        f"{type(value).__name__}"
+    )
+
+
 def _require_dict(value: Any, field_name: str) -> None:
     if not isinstance(value, dict):
         raise TypeError(f"{field_name} must be a dict")
+    _require_json_value(value, field_name)
 
 
 def _reject_unknown_fields(
