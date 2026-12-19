@@ -234,16 +234,17 @@ Source đã triển khai một phần ranh giới Ports/Adapters:
 - `engine/actions.py` nhận `TextInputPort` và `ControlPort`.
 - `engine/observation.py` nhận `ObservationPort`.
 
-Tuy nhiên, `engine/runtime.py` vẫn trực tiếp import compatibility modules, tự khởi tạo `AdbDevice`, `YadbProvider`, control driver và giữ logic chẩn đoán Android trong `doctor()`. `bin/ui-auto` vẫn khởi tạo Runtime bằng `serial` và `driver`.
+Stage 3 — Decouple Core from Android — đã hoàn tất và được kiểm thử:
 
-Do đó Stage 2 mới tách vị trí implementation Android; chưa hoàn tất dependency inversion ở composition boundary.
+- `engine/runtime.py` nhận `ObservationPort`, `TextInputPort`, `ControlPort` và diagnostics callback qua constructor.
+- Runtime tạo `ObservationManager` và `ActionEngine` từ capability được inject; `doctor()` ủy quyền diagnostics callback.
+- Runtime không tự tạo Android implementation, không import compatibility modules và không phụ thuộc `ControlDriverType`.
+- Android composition nằm tại `engine/adapters/android/runtime_factory.py`; factory tạo Device/YADB/control driver và inject vào Runtime.
+- `bin/ui-auto` gọi `create_android_runtime(serial=args.serial, driver=args.driver)`, giữ giao diện CLI hiện có.
+- `tests/test_runtime_injection.py` kiểm thử fake Ports và ranh giới import bằng AST, gồm cả module lẫn symbol bị cấm.
+- Lượt regression Local sau khi siết import-boundary ghi nhận 23 tests passed; trạng thái đồng bộ và commit được ghi trong `Progress.md`.
 
-Stage 3 đã được duyệt với mục tiêu:
-- Đưa việc tạo Android implementations ra composition factory thuộc adapter boundary.
-- Tiêm các Port cần thiết vào `UiAutoRuntime`.
-- Đưa chẩn đoán nền tảng ra ngoài Runtime qua capability/callback được tiêm.
-- Giữ hành vi CLI và compatibility exports hiện có.
-- Kiểm thử Runtime bằng fake Ports, không cần thiết bị Android thật.
+Như vậy, dependency inversion tại composition boundary đã được triển khai trong Stage 3. Đây là hiện trạng đã xác minh của source, không phải tuyên bố rằng toàn bộ kiến trúc đích đã hoàn thành.
 
 Application Layer độc lập vẫn thuộc Stage 4, chưa được triển khai. Không dùng sơ đồ kiến trúc đích để mô tả sai hiện trạng source. Bản đồ phụ thuộc thực tế được ghi trong `Progress.md`.
 
