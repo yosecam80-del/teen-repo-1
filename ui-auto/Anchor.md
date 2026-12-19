@@ -246,7 +246,16 @@ Stage 3 — Decouple Core from Android — đã hoàn tất và được kiểm 
 
 Như vậy, dependency inversion tại composition boundary đã được triển khai trong Stage 3. Đây là hiện trạng đã xác minh của source, không phải tuyên bố rằng toàn bộ kiến trúc đích đã hoàn thành.
 
-Application Layer độc lập vẫn thuộc Stage 4, chưa được triển khai. Không dùng sơ đồ kiến trúc đích để mô tả sai hiện trạng source. Bản đồ phụ thuộc thực tế được ghi trong `Progress.md`.
+Stage 4 — Extract Application — đã được triển khai trong source hiện tại:
+
+- `engine/application.py` định nghĩa `ApplicationRuntimePort` và `UiAutoApplication`, làm ranh giới use case độc lập nền tảng.
+- Application sở hữu các use case `doctor`, `scan`, `find`, thao tác tương tác và `run_flow_file`; việc đọc/kiểm tra Flow file và gọi Flow engine được điều phối từ lớp này.
+- `engine/flow.py` tiếp tục giữ `FlowRuntimeProtocol`, `load_and_validate_flow()` và `run_flow()` như năng lực Flow có thể tái sử dụng.
+- `engine/runtime.py` không còn sở hữu `run_flow_file()` và không import Flow.
+- `bin/ui-auto` khởi tạo `UiAutoApplication` quanh Android Runtime rồi ủy quyền các use case; composition Android vẫn nằm ở adapter factory.
+- `tests/test_application.py` kiểm thử Application sở hữu việc nạp Flow file và điều phối thực thi bằng FakeRuntime.
+
+Application không import Android implementation. Đây là kết quả tách ranh giới Application của Stage 4; không đồng nghĩa Contracts máy-máy, Thin CLI hoặc toàn bộ kiến trúc đích đã hoàn thành. Bản đồ phụ thuộc và trạng thái triển khai được ghi trong `Progress.md`.
 
 ## 11. Tiêu chuẩn nghiệm thu kiến trúc
 

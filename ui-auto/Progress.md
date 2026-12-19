@@ -21,6 +21,7 @@ ui-auto/
 │   │       └── yadb.py
 │   ├── contracts.py
 │   ├── ports.py
+│   ├── application.py
 │   ├── runtime.py
 │   ├── actions.py
 │   ├── observation.py
@@ -32,6 +33,7 @@ ui-auto/
 │   └── verification.py
 └── tests/
     ├── test_android_adapters.py
+    ├── test_application.py
     ├── test_contracts.py
     ├── test_flow.py
     ├── test_fusion_navigation.py
@@ -79,7 +81,10 @@ Xử lý Snapshot, Node, lựa chọn mục tiêu, điều hướng và xác min
 
 ### `engine/flow.py`
 
-Kiểm tra Flow JSON và điều phối qua `FlowRuntimeProtocol`. Chưa phải Application Layer độc lập.
+- Định nghĩa `FlowRuntimeProtocol` cho các capability Runtime mà Flow engine cần.
+- `load_and_validate_flow()` đọc Flow JSON, kiểm tra schema và trả dữ liệu hợp lệ.
+- `run_flow()` điều phối các bước qua Protocol, giữ logic Flow có thể tái sử dụng.
+- Không sở hữu use case nạp Flow file ở cấp Application; trách nhiệm đó thuộc `UiAutoApplication`.
 
 ### `engine/runtime.py`
 
@@ -90,20 +95,38 @@ Kiểm tra Flow JSON và điều phối qua `FlowRuntimeProtocol`. Chưa phải 
 - Import từ Contracts chỉ còn dữ liệu/trạng thái trung lập; không import `ControlDriverType`.
 - Không import Android implementation, compatibility modules hoặc platform selection symbols.
 
+### `engine/application.py`
+
+- Định nghĩa `ApplicationRuntimePort`, mở rộng `FlowRuntimeProtocol` với các capability use case cần dùng.
+- `UiAutoApplication` nhận Runtime qua constructor injection và điều phối `doctor`, `scan`, `find`, các thao tác tương tác cùng `run_flow_file()`.
+- `run_flow_file()` gọi `load_and_validate_flow()` rồi chuyển Flow đã hợp lệ cho `run_flow()`.
+- Module không import Android implementation hoặc thực hiện composition nền tảng.
+
 ### `bin/ui-auto`
 
-CLI gọi `create_android_runtime(serial=args.serial, driver=args.driver)`. Tham số `--serial`, `--driver` và luồng lệnh hiện hữu được giữ lại.
+CLI gọi `create_android_runtime(serial=args.serial, driver=args.driver)` để tạo Android Runtime, bọc Runtime trong `UiAutoApplication`, sau đó ủy quyền các use case cho Application. Tham số `--serial`, `--driver` và giao diện lệnh hiện hữu được giữ lại.
 
 ## 6. Đồ thị phụ thuộc thực tế sau Stage 3
 
 ```text
 bin/ui-auto
     ├── engine.contracts.ControlDriverType
+    ├── engine.application.UiAutoApplication
+    │     ├── ApplicationRuntimePort
+    │     └── engine.flow
+    │           ├── load_and_validate_flow
+    │           └── run_flow
     └── engine.adapters.android.runtime_factory
           ├── AdbDevice
           ├── YadbProvider
           ├── Android ControlDriver
           └── UiAutoRuntime(Ports + diagnostics callback)
+
+engine.application
+    ├── Contracts / Selector / ActionResult
+    ├── engine.flow (Flow use-case orchestration)
+    └── ApplicationRuntimePort
+          └── Runtime capabilities
 
 engine.runtime
     ├── Contracts trung lập
@@ -112,9 +135,11 @@ engine.runtime
     ├── ActionEngine
     └── Core pipeline
 
+engine.runtime -X-> engine.flow
 engine.runtime -X-> Android implementations
 engine.runtime -X-> compatibility modules
 engine.runtime -X-> ControlDriverType
+engine.application -X-> Android implementations
 ```
 
 ## 7. Kiểm thử và phạm vi bao phủ
@@ -122,6 +147,7 @@ engine.runtime -X-> ControlDriverType
 - `tests/test_ports.py`: kiểm tra Android implementations thỏa các Port.
 - `tests/test_android_adapters.py`: kiểm tra identity giữa implementation mới và compatibility exports.
 - `tests/test_runtime_injection.py`: fake-Port construction/action/diagnostics; AST import-boundary kiểm tra cả module lẫn symbol bị cấm.
+- `tests/test_application.py`: FakeRuntime xác nhận Application nạp Flow file, gọi Flow engine và trả kết quả use case.
 - `tests/test_contracts.py`, `test_pipeline.py`, `test_fusion_navigation.py`, `test_flow.py`: regression Contracts, pipeline, fusion/navigation và Flow.
 
 Kiểm thử Runtime bao gồm fake Ports và AST import-boundary, kiểm tra cả module lẫn symbol Android bị cấm.
@@ -133,7 +159,7 @@ Kiểm thử Runtime bao gồm fake Ports và AST import-boundary, kiểm tra c�
 | 1 | Extract Ports | PASS |
 | 2 | Extract Android Adapters + compatibility wrappers | PASS |
 | 3 | Decouple Core from Android | PASS |
-| 4 | Extract Application | Chưa bắt đầu |
+| 4 | Extract Application | PASS |
 | 5 | Normalize Contracts | Chưa bắt đầu |
 | 6 | Thin CLI | Chưa bắt đầu |
 | 7 | Architecture tests | Chưa bắt đầu |
@@ -159,11 +185,39 @@ Kiểm thử Runtime bao gồm fake Ports và AST import-boundary, kiểm tra c�
 
 ## 10. Giới hạn và UNKNOWN
 
-- Chưa có Application Layer độc lập.
 - Chưa có Request/Response JSON stdin/stdout hoàn chỉnh, schema version và exit code chuẩn hóa.
 - Chưa có adapter ngoài Android.
 - Chưa có observability thống nhất xuyên Interface/Application/Core/Adapters.
-- Stage 4–7 chưa bắt đầu.
+- Stage 5–7 chưa bắt đầu.
+
+## 10. Stage 4 — Extract Application
+
+### Phạm vi đã triển khai trong source
+
+1. Thêm `engine/application.py` với `ApplicationRuntimePort` và `UiAutoApplication`.
+2. Application nhận Runtime qua constructor injection; không tự tạo Android adapter và không import implementation nền tảng.
+3. Application điều phối các use case CLI, bao gồm nạp/kiểm tra Flow file và gọi Flow engine.
+4. `engine/flow.py` giữ `FlowRuntimeProtocol`, `load_and_validate_flow()` và `run_flow()`; `engine/runtime.py` không còn `run_flow_file()` và không import Flow.
+5. CLI tạo Android Runtime qua `create_android_runtime()`, bọc bằng `UiAutoApplication` và ủy quyền use case.
+6. Thêm `tests/test_application.py` để kiểm thử Application-owned Flow file loading/execution bằng FakeRuntime.
+
+### Bằng chứng kiểm thử Local do người dùng cung cấp
+
+- `pytest`: 24 passed.
+- AST syntax check: 30 Python files passed.
+- CLI help: thành công sau khi sửa executable bit của `ui-auto/bin/ui-auto`.
+- Lỗi CLI trước sửa là permission/mode (`100644`); sau sửa Git mode là `100755`, nội dung file không đổi.
+- Cloud HEAD sau lần đồng bộ source/mode: `d5e9e75c81663cd072e20ed7c47710281c6c071e`.
+- Kết quả đồng bộ được người dùng xác nhận: Local HEAD khớp remote và working tree sạch.
+
+Các kết quả kiểm thử trên là bằng chứng Local do người dùng gửi; source Cloud xác nhận cấu trúc và quan hệ phụ thuộc, không thay thế output runtime.
+
+### Ranh giới bảo toàn
+
+- Không chuyển logic Flow engine vào Application; Application điều phối, Flow engine giữ validation và execution.
+- Không đưa Android composition vào Application.
+- Không thay đổi hành vi CLI ngoài việc ủy quyền use case qua Application.
+- Không coi Stage 5–7 hoặc toàn bộ kiến trúc đích đã hoàn thành.
 
 ## 11. Nguyên tắc bằng chứng
 
