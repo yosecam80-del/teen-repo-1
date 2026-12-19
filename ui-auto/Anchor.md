@@ -226,11 +226,26 @@ Mỗi nền tảng mới phải cung cấp adapter tương ứng, đáp ứng Po
 
 Kiến trúc đích gồm Interface, Application, Core, Ports, Adapters, Contracts và Observability.
 
-Source hiện tại vẫn nằm trong cấu trúc `bin/`, `engine/`, `tests/`; các module hiện hữu chưa được di chuyển hoặc tái cấu trúc theo toàn bộ kiến trúc đích.
+Source đã triển khai một phần ranh giới Ports/Adapters:
 
-`UiAutoRuntime` hiện đang giữ vai trò điều phối trung tâm và có quan hệ phụ thuộc rộng. Việc tách Application khỏi Core và đưa adapter Android ra khỏi engine là công việc tái cấu trúc cần thiết, chưa được xem là đã hoàn thành.
+- `engine/ports.py` định nghĩa `DevicePort`, `ObservationPort`, `TextInputPort`, `ControlPort`.
+- Android implementations nằm trong `engine/adapters/android/`.
+- `engine/device.py`, `engine/yadb.py`, `engine/control_drivers.py` là compatibility re-export, không còn chứa implementation Android.
+- `engine/actions.py` nhận `TextInputPort` và `ControlPort`.
+- `engine/observation.py` nhận `ObservationPort`.
 
-Không dùng sơ đồ thư mục mục tiêu để mô tả sai hiện trạng source. Bản đồ triển khai và quan hệ phụ thuộc thực tế được ghi trong `Progress.md`.
+Tuy nhiên, `engine/runtime.py` vẫn trực tiếp import compatibility modules, tự khởi tạo `AdbDevice`, `YadbProvider`, control driver và giữ logic chẩn đoán Android trong `doctor()`. `bin/ui-auto` vẫn khởi tạo Runtime bằng `serial` và `driver`.
+
+Do đó Stage 2 mới tách vị trí implementation Android; chưa hoàn tất dependency inversion ở composition boundary.
+
+Stage 3 đã được duyệt với mục tiêu:
+- Đưa việc tạo Android implementations ra composition factory thuộc adapter boundary.
+- Tiêm các Port cần thiết vào `UiAutoRuntime`.
+- Đưa chẩn đoán nền tảng ra ngoài Runtime qua capability/callback được tiêm.
+- Giữ hành vi CLI và compatibility exports hiện có.
+- Kiểm thử Runtime bằng fake Ports, không cần thiết bị Android thật.
+
+Application Layer độc lập vẫn thuộc Stage 4, chưa được triển khai. Không dùng sơ đồ kiến trúc đích để mô tả sai hiện trạng source. Bản đồ phụ thuộc thực tế được ghi trong `Progress.md`.
 
 ## 11. Tiêu chuẩn nghiệm thu kiến trúc
 
