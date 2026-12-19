@@ -11,7 +11,7 @@ import time
 from typing import Any, Callable, Optional, Protocol
 
 from .contracts import CommandResult, ControlDriverType
-from .device import AdbDevice
+from .ports import DevicePort
 
 
 class ControlDriver(Protocol):
@@ -28,7 +28,7 @@ class AdbControlDriver:
 
     name = ControlDriverType.ADB.value
 
-    def __init__(self, device: AdbDevice) -> None:
+    def __init__(self, device: DevicePort) -> None:
         self.device = device
 
     def tap(self, x: int, y: int, timeout: float = 10.0) -> CommandResult:
@@ -55,7 +55,7 @@ class Ui2ControlDriver:
 
     def __init__(
         self,
-        device: AdbDevice,
+        device: DevicePort,
         connector: Optional[Callable[[str], Any]] = None,
     ) -> None:
         self.device = device
@@ -110,7 +110,7 @@ class Ui2ControlDriver:
         return self._exec(f"press({norm})", lambda d: d.press(norm))
 
 
-def create_control_driver(driver_type: ControlDriverType, device: AdbDevice) -> ControlDriver:
+def create_control_driver(driver_type: ControlDriverType, device: DevicePort) -> ControlDriver:
     if driver_type == ControlDriverType.ADB:
         return AdbControlDriver(device)
     if driver_type == ControlDriverType.UI2:

@@ -10,13 +10,13 @@ from pathlib import Path
 from typing import Dict, Optional, Tuple
 
 from .contracts import BranchStatus, Snapshot
-from .yadb import YadbProvider
+from .ports import ObservationPort
 
 DEFAULT_TMP_ROOT = Path.home() / "None" / "tmp" / "ui-auto"
 
 
 class ObservationManager:
-    def __init__(self, yadb: YadbProvider, tmp_root: Path = DEFAULT_TMP_ROOT) -> None:
+    def __init__(self, yadb: ObservationPort, tmp_root: Path = DEFAULT_TMP_ROOT) -> None:
         self.yadb = yadb
         self.tmp_root = tmp_root
 
@@ -26,7 +26,7 @@ class ObservationManager:
         include_screenshot: bool = True,
         timeout: float = 15.0,
     ) -> Snapshot:
-        serial = self.yadb.device.resolve_serial()
+        serial = self.yadb.resolve_serial()
         sid = f"obs-{int(time.time())}-{uuid.uuid4().hex[:8]}"
         ts_ms = int(time.time() * 1000)
 

@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Optional, Tuple
 
 from .contracts import CommandResult
-from .device import AdbDevice
+from .ports import DevicePort
 
 YADB_REMOTE_BIN = "/data/local/tmp/yadb"
 YADB_MAIN_CLASS = "com.ysbing.yadb.Main"
@@ -24,9 +24,12 @@ class YadbError(RuntimeError):
 
 
 class YadbProvider:
-    def __init__(self, device: AdbDevice, remote_bin: str = YADB_REMOTE_BIN) -> None:
+    def __init__(self, device: DevicePort, remote_bin: str = YADB_REMOTE_BIN) -> None:
         self.device = device
         self.remote_bin = remote_bin
+
+    def resolve_serial(self) -> str:
+        return self.device.resolve_serial()
 
     def _yadb_shell_cmd(self, *args: str) -> str:
         quoted_args = " ".join(shlex.quote(a) for a in args)

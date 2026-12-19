@@ -8,12 +8,11 @@ from __future__ import annotations
 from typing import Optional
 
 from .contracts import ActionResult, ActionStatus
-from .control_drivers import ControlDriver
-from .yadb import YadbProvider
+from .ports import ControlPort, TextInputPort
 
 
 class ActionEngine:
-    def __init__(self, yadb: YadbProvider, control_driver: ControlDriver) -> None:
+    def __init__(self, yadb: TextInputPort, control_driver: ControlPort) -> None:
         self.yadb = yadb
         self.control_driver = control_driver
 
