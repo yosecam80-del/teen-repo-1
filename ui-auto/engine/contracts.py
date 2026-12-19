@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import math
+import re
+
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Dict, List, Optional, Tuple
@@ -148,3 +151,370 @@ class ActionResult:
             "verified_by": self.verified_by,
             "evidence": self.evidence,
         }
+
+# ---------------------------------------------------------------------------
+# Public machine-to-machine contracts (Stage 5)
+# ---------------------------------------------------------------------------
+
+import math
+import re
+
+
+SCHEMA_VERSION = "1.0"
+
+
+class ResponseStatus(str, Enum):
+    REJECTED = "rejected"
+    FAILED = "failed"
+    UNKNOWN = "unknown"
+    EXECUTED_UNVERIFIED = "executed_unverified"
+    VERIFIED = "verified"
+
+
+def _require_nonempty_string(value: Any, field_name: str) -> None:
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{field_name} must be a non-empty string")
+
+
+def _require_dict(value: Any, field_name: str) -> None:
+    if not isinstance(value, dict):
+        raise TypeError(f"{field_name} must be a dict")
+
+
+def _reject_unknown_fields(
+    value: Dict[str, Any],
+    allowed: set,
+    context: str,
+) -> None:
+    unknown = set(value) - allowed
+    if unknown:
+        names = ", ".join(sorted(str(item) for item in unknown))
+        raise ValueError(f"{context} contains unknown fields: {names}")
+
+
+def _require_schema_version(value: str) -> None:
+    if value != SCHEMA_VERSION:
+        raise ValueError(
+            f"unsupported schema_version: {value!r}; "
+            f"expected {SCHEMA_VERSION!r}"
+        )
+
+
+@dataclass(frozen=True)
+class Request:
+    request_id: str
+    operation: str
+    schema_version: str = SCHEMA_VERSION
+    target: Optional[Dict[str, Any]] = None
+    options: Dict[str, Any] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        _require_schema_version(self.schema_version)
+        _require_nonempty_string(self.request_id, "request_id")
+
+        if not isinstance(self.operation, str) or not re.fullmatch(
+            r"[a-z][a-z0-9]*(?:_[a-z0-9]+)*",
+            self.operation,
+        ):
+            raise ValueError(
+                "operation must use lowercase snake_case"
+            )
+
+        if self.target is not None:
+            _require_dict(self.target, "target")
+
+        _require_dict(self.options, "options")
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "schema_version": self.schema_version,
+            "request_id": self.request_id,
+            "operation": self.operation,
+            "target": self.target,
+            "options": self.options,
+        }
+
+    @classmethod
+    def from_dict(cls, value: Dict[str, Any]) -> "Request":
+        _require_dict(value, "request")
+        _reject_unknown_fields(
+            value,
+            {"schema_version", "request_id", "operation", "target", "options"},
+            "Request",
+        )
+
+        required = {"schema_version", "request_id", "operation"}
+        missing = required - set(value)
+        if missing:
+            raise ValueError(
+                "Request missing required fields: "
+                + ", ".join(sorted(missing))
+            )
+
+        return cls(
+            schema_version=value["schema_version"],
+            request_id=value["request_id"],
+            operation=value["operation"],
+            target=value.get("target"),
+            options=value.get("options", {}),
+        )
+
+
+@dataclass(frozen=True)
+class ErrorInfo:
+    code: str
+    message: str
+    stage: str
+    retryable: bool = False
+    details: Dict[str, Any] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        _require_nonempty_string(self.code, "error.code")
+        _require_nonempty_string(self.message, "error.message")
+        _require_nonempty_string(self.stage, "error.stage")
+
+        if not isinstance(self.retryable, bool):
+            raise TypeError("error.retryable must be bool")
+
+        _require_dict(self.details, "error.details")
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "code": self.code,
+            "message": self.message,
+            "stage": self.stage,
+            "retryable": self.retryable,
+            "details": self.details,
+        }
+
+    @classmethod
+    def from_dict(cls, value: Dict[str, Any]) -> "ErrorInfo":
+        _require_dict(value, "error")
+        _reject_unknown_fields(
+            value,
+            {"code", "message", "stage", "retryable", "details"},
+            "ErrorInfo",
+        )
+
+        required = {"code", "message", "stage"}
+        missing = required - set(value)
+        if missing:
+            raise ValueError(
+                "ErrorInfo missing required fields: "
+                + ", ".join(sorted(missing))
+            )
+
+        return cls(
+            code=value["code"],
+            message=value["message"],
+            stage=value["stage"],
+            retryable=value.get("retryable", False),
+            details=value.get("details", {}),
+        )
+
+
+@dataclass(frozen=True)
+class Evidence:
+    source: str
+    snapshot_refs: List[str] = field(default_factory=list)
+    details: Dict[str, Any] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        _require_nonempty_string(self.source, "evidence.source")
+
+        if not isinstance(self.snapshot_refs, list):
+            raise TypeError("evidence.snapshot_refs must be a list")
+
+        for index, reference in enumerate(self.snapshot_refs):
+            _require_nonempty_string(
+                reference,
+                f"evidence.snapshot_refs[{index}]",
+            )
+
+        _require_dict(self.details, "evidence.details")
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "source": self.source,
+            "snapshot_refs": list(self.snapshot_refs),
+            "details": self.details,
+        }
+
+    @classmethod
+    def from_dict(cls, value: Dict[str, Any]) -> "Evidence":
+        _require_dict(value, "evidence")
+        _reject_unknown_fields(
+            value,
+            {"source", "snapshot_refs", "details"},
+            "Evidence",
+        )
+
+        if "source" not in value:
+            raise ValueError("Evidence missing required field: source")
+
+        return cls(
+            source=value["source"],
+            snapshot_refs=value.get("snapshot_refs", []),
+            details=value.get("details", {}),
+        )
+
+
+@dataclass(frozen=True)
+class Response:
+    request_id: str
+    status: ResponseStatus
+    schema_version: str = SCHEMA_VERSION
+    data: Dict[str, Any] = field(default_factory=dict)
+    evidence: Optional[Evidence] = None
+    error: Optional[ErrorInfo] = None
+    duration_ms: float = 0.0
+
+    def __post_init__(self) -> None:
+        _require_schema_version(self.schema_version)
+        _require_nonempty_string(self.request_id, "request_id")
+
+        if not isinstance(self.status, ResponseStatus):
+            raise TypeError("status must be ResponseStatus")
+
+        _require_dict(self.data, "data")
+
+        if self.evidence is not None and not isinstance(
+            self.evidence, Evidence
+        ):
+            raise TypeError("evidence must be Evidence or None")
+
+        if self.error is not None and not isinstance(
+            self.error, ErrorInfo
+        ):
+            raise TypeError("error must be ErrorInfo or None")
+
+        if (
+            isinstance(self.duration_ms, bool)
+            or not isinstance(self.duration_ms, (int, float))
+            or not math.isfinite(self.duration_ms)
+            or self.duration_ms < 0
+        ):
+            raise ValueError("duration_ms must be a finite non-negative number")
+
+        if self.status == ResponseStatus.VERIFIED:
+            if self.evidence is None:
+                raise ValueError(
+                    "ResponseStatus.VERIFIED requires evidence"
+                )
+            if self.error is not None:
+                raise ValueError(
+                    "verified response cannot contain an error"
+                )
+
+    @property
+    def ok(self) -> bool:
+        return self.status == ResponseStatus.VERIFIED
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "schema_version": self.schema_version,
+            "request_id": self.request_id,
+            "status": self.status.value,
+            "ok": self.ok,
+            "data": self.data,
+            "evidence": (
+                self.evidence.to_dict()
+                if self.evidence is not None
+                else None
+            ),
+            "error": (
+                self.error.to_dict()
+                if self.error is not None
+                else None
+            ),
+            "duration_ms": self.duration_ms,
+        }
+
+    @classmethod
+    def from_dict(cls, value: Dict[str, Any]) -> "Response":
+        _require_dict(value, "response")
+        _reject_unknown_fields(
+            value,
+            {
+                "schema_version",
+                "request_id",
+                "status",
+                "ok",
+                "data",
+                "evidence",
+                "error",
+                "duration_ms",
+            },
+            "Response",
+        )
+
+        required = {
+            "schema_version",
+            "request_id",
+            "status",
+            "ok",
+            "data",
+            "evidence",
+            "error",
+            "duration_ms",
+        }
+        missing = required - set(value)
+        if missing:
+            raise ValueError(
+                "Response missing required fields: "
+                + ", ".join(sorted(missing))
+            )
+
+        if not isinstance(value["ok"], bool):
+            raise TypeError("response.ok must be bool")
+
+        try:
+            status = ResponseStatus(value["status"])
+        except (TypeError, ValueError) as exc:
+            raise ValueError(
+                f"invalid response status: {value['status']!r}"
+            ) from exc
+
+        evidence = (
+            Evidence.from_dict(value["evidence"])
+            if value["evidence"] is not None
+            else None
+        )
+        error = (
+            ErrorInfo.from_dict(value["error"])
+            if value["error"] is not None
+            else None
+        )
+
+        response = cls(
+            schema_version=value["schema_version"],
+            request_id=value["request_id"],
+            status=status,
+            data=value["data"],
+            evidence=evidence,
+            error=error,
+            duration_ms=value["duration_ms"],
+        )
+
+        if value["ok"] is not response.ok:
+            raise ValueError(
+                "response.ok must be true if and only if status is verified"
+            )
+
+        return response
+
+
+def normalize_action_status(status: ActionStatus) -> ResponseStatus:
+    """Translate internal uppercase ActionStatus to public lowercase status."""
+    mapping = {
+        ActionStatus.REJECTED: ResponseStatus.REJECTED,
+        ActionStatus.FAILED: ResponseStatus.FAILED,
+        ActionStatus.UNKNOWN: ResponseStatus.UNKNOWN,
+        ActionStatus.EXECUTED_UNVERIFIED: ResponseStatus.EXECUTED_UNVERIFIED,
+        ActionStatus.VERIFIED: ResponseStatus.VERIFIED,
+    }
+
+    if not isinstance(status, ActionStatus):
+        raise TypeError("status must be ActionStatus")
+
+    return mapping[status]

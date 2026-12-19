@@ -130,3 +130,204 @@ emulator-5554\tdevice product:klimt_global model:2506BPN68G
     dev = AdbDevice(adb_bin="adb", ifconfig_bin="ifconfig")
     with pytest.raises(DeviceError):
         dev.resolve_serial()
+
+# ---------------------------------------------------------------------------
+# Stage 5 public machine-to-machine contract tests
+# ---------------------------------------------------------------------------
+
+from engine.contracts import (
+    ErrorInfo,
+    Evidence,
+    Request,
+    Response,
+    ResponseStatus,
+    SCHEMA_VERSION,
+    normalize_action_status,
+)
+
+
+def test_request_round_trip() -> None:
+    request = Request(
+        request_id="req-001",
+        operation="long_press",
+        target={"text": "Continue"},
+        options={"timeout_ms": 2500},
+    )
+
+    restored = Request.from_dict(request.to_dict())
+
+    assert restored == request
+    assert restored.schema_version == SCHEMA_VERSION
+
+
+def test_request_rejects_unknown_fields() -> None:
+    with pytest.raises(ValueError, match="unknown fields"):
+        Request.from_dict({
+            "schema_version": SCHEMA_VERSION,
+            "request_id": "req-001",
+            "operation": "scan",
+            "unexpected": True,
+        })
+
+
+def test_request_rejects_unsupported_schema() -> None:
+    with pytest.raises(ValueError, match="unsupported schema_version"):
+        Request(
+            request_id="req-001",
+            operation="scan",
+            schema_version="99.0",
+        )
+
+
+@pytest.mark.parametrize(
+    "operation",
+    ["", "LongPress", "long-press", "scan now", "_scan"],
+)
+def test_request_rejects_invalid_operation(operation: str) -> None:
+    with pytest.raises(ValueError, match="snake_case"):
+        Request(request_id="req-001", operation=operation)
+
+
+def test_request_rejects_non_mapping_target_or_options() -> None:
+    with pytest.raises(TypeError, match="target"):
+        Request(
+            request_id="req-001",
+            operation="scan",
+            target=[],
+        )
+
+    with pytest.raises(TypeError, match="options"):
+        Request(
+            request_id="req-001",
+            operation="scan",
+            options=[],
+        )
+
+
+def test_verified_response_requires_evidence() -> None:
+    with pytest.raises(ValueError, match="requires evidence"):
+        Response(
+            request_id="req-001",
+            status=ResponseStatus.VERIFIED,
+        )
+
+
+def test_verified_response_rejects_error() -> None:
+    with pytest.raises(ValueError, match="cannot contain an error"):
+        Response(
+            request_id="req-001",
+            status=ResponseStatus.VERIFIED,
+            evidence=Evidence(source="yadb_snapshot_diff"),
+            error=ErrorInfo(
+                code="unexpected",
+                message="Unexpected error",
+                stage="verification",
+            ),
+        )
+
+
+def test_response_round_trip() -> None:
+    response = Response(
+        request_id="req-002",
+        status=ResponseStatus.VERIFIED,
+        data={"action": "tap"},
+        evidence=Evidence(
+            source="yadb_snapshot_diff",
+            snapshot_refs=["snap-before", "snap-after"],
+            details={"xml_changed": True},
+        ),
+        duration_ms=12.5,
+    )
+
+    restored = Response.from_dict(response.to_dict())
+
+    assert restored == response
+    assert restored.ok is True
+    assert restored.to_dict()["status"] == "verified"
+
+
+def test_non_verified_response_has_ok_false() -> None:
+    for status in (
+        ResponseStatus.REJECTED,
+        ResponseStatus.FAILED,
+        ResponseStatus.UNKNOWN,
+        ResponseStatus.EXECUTED_UNVERIFIED,
+    ):
+        response = Response(
+            request_id="req-003",
+            status=status,
+        )
+        assert response.ok is False
+        assert response.to_dict()["ok"] is False
+
+
+def test_response_rejects_inconsistent_ok() -> None:
+    payload = Response(
+        request_id="req-004",
+        status=ResponseStatus.FAILED,
+    ).to_dict()
+    payload["ok"] = True
+
+    with pytest.raises(ValueError, match="if and only if"):
+        Response.from_dict(payload)
+
+
+@pytest.mark.parametrize("duration", [-1, float("nan"), float("inf"), True])
+def test_response_rejects_invalid_duration(duration: Any) -> None:
+    with pytest.raises(ValueError, match="duration_ms"):
+        Response(
+            request_id="req-005",
+            status=ResponseStatus.UNKNOWN,
+            duration_ms=duration,
+        )
+
+
+def test_response_rejects_unknown_fields() -> None:
+    payload = Response(
+        request_id="req-006",
+        status=ResponseStatus.FAILED,
+    ).to_dict()
+    payload["extra"] = "typo"
+
+    with pytest.raises(ValueError, match="unknown fields"):
+        Response.from_dict(payload)
+
+
+def test_error_and_evidence_validate_structure() -> None:
+    with pytest.raises(ValueError, match="error.code"):
+        ErrorInfo(
+            code=" ",
+            message="failure",
+            stage="application",
+        )
+
+    with pytest.raises(ValueError, match="snapshot_refs"):
+        Evidence(
+            source="yadb",
+            snapshot_refs=[""],
+        )
+
+
+@pytest.mark.parametrize(
+    ("internal", "public"),
+    [
+        (ActionStatus.REJECTED, ResponseStatus.REJECTED),
+        (ActionStatus.FAILED, ResponseStatus.FAILED),
+        (ActionStatus.UNKNOWN, ResponseStatus.UNKNOWN),
+        (
+            ActionStatus.EXECUTED_UNVERIFIED,
+            ResponseStatus.EXECUTED_UNVERIFIED,
+        ),
+        (ActionStatus.VERIFIED, ResponseStatus.VERIFIED),
+    ],
+)
+def test_normalize_action_status(
+    internal: ActionStatus,
+    public: ResponseStatus,
+) -> None:
+    assert normalize_action_status(internal) == public
+
+
+def test_normalize_action_status_rejects_wrong_type() -> None:
+    with pytest.raises(TypeError, match="ActionStatus"):
+        normalize_action_status("VERIFIED")  # type: ignore[arg-type]
