@@ -46,9 +46,18 @@ ui-auto/
 
 ### `engine/contracts.py`
 
-Định nghĩa dữ liệu nội bộ dùng chung như `CommandResult`, `Snapshot`, `Node`, `ActionResult`, enum trạng thái và provenance.
+Định nghĩa cả dữ liệu nội bộ và public machine-to-machine contracts.
 
-Đây chưa phải bộ Request/Response máy-máy hoàn chỉnh theo kiến trúc đích.
+- Dữ liệu nội bộ: `CommandResult`, `Snapshot`, `Node`, `ActionResult`, các enum trạng thái và provenance.
+- Public contracts: `Request`, `Response`, `ErrorInfo`, `Evidence`, `ResponseStatus` và `SCHEMA_VERSION`.
+- `Request` chuẩn hóa `schema_version`, `request_id`, `operation`, `target` và `options`.
+- `ErrorInfo` biểu diễn lỗi có cấu trúc; `Evidence` biểu diễn nguồn và tham chiếu bằng chứng.
+- `Response` chuẩn hóa trạng thái, dữ liệu, evidence, error và `duration_ms`; thuộc tính `ok` chỉ true khi status là `verified`.
+- `normalize_action_status()` chuyển trạng thái nội bộ sang public status.
+
+Validation JSON tập trung tại `_require_dict()` và `_require_json_value()`: kiểm tra đệ quy dict/list, yêu cầu object key là chuỗi, chỉ chấp nhận giá trị JSON hợp lệ, số thực hữu hạn; từ chối kiểu không hỗ trợ và circular reference. Shared reference không tạo chu trình vẫn hợp lệ.
+
+Các contracts đã có serialize/deserialize qua JSON thực tế trong test. Việc tích hợp đầy đủ JSON stdin/stdout và exit code ở Thin CLI vẫn là phạm vi riêng, chưa được coi là hoàn thành.
 
 ### `engine/ports.py`
 
@@ -160,7 +169,7 @@ Kiểm thử Runtime bao gồm fake Ports và AST import-boundary, kiểm tra c�
 | 2 | Extract Android Adapters + compatibility wrappers | PASS |
 | 3 | Decouple Core from Android | PASS |
 | 4 | Extract Application | PASS |
-| 5 | Normalize Contracts | Chưa bắt đầu |
+| 5 | Normalize Contracts | PASS |
 | 6 | Thin CLI | Chưa bắt đầu |
 | 7 | Architecture tests | Chưa bắt đầu |
 
@@ -185,10 +194,10 @@ Kiểm thử Runtime bao gồm fake Ports và AST import-boundary, kiểm tra c�
 
 ## 10. Giới hạn và UNKNOWN
 
-- Chưa có Request/Response JSON stdin/stdout hoàn chỉnh, schema version và exit code chuẩn hóa.
+- Public Request/Response contracts, schema version và strict JSON validation đã có trong source. Tuy nhiên, Thin CLI cho JSON stdin/stdout cùng exit code chuẩn hóa vẫn chưa được triển khai/nghiệm thu.
 - Chưa có adapter ngoài Android.
 - Chưa có observability thống nhất xuyên Interface/Application/Core/Adapters.
-- Stage 5–7 chưa bắt đầu.
+- Stage 5 đã PASS; Stage 6–7 chưa bắt đầu.
 
 ## 10. Stage 4 — Extract Application
 
@@ -218,6 +227,35 @@ Các kết quả kiểm thử trên là bằng chứng Local do người dùng g
 - Không đưa Android composition vào Application.
 - Không thay đổi hành vi CLI ngoài việc ủy quyền use case qua Application.
 - Không coi Stage 5–7 hoặc toàn bộ kiến trúc đích đã hoàn thành.
+
+## Stage 5 — Normalize Contracts
+
+### Phạm vi đã triển khai trong source
+
+1. Bổ sung public `Request`, `Response`, `ErrorInfo`, `Evidence` và `ResponseStatus`, dùng `SCHEMA_VERSION = "1.0"`.
+2. Chuẩn hóa các trường Request: `schema_version`, `request_id`, `operation`, `target`, `options`.
+3. Chuẩn hóa Response gồm `request_id`, `status`, `schema_version`, `data`, `evidence`, `error`, `duration_ms` và `ok`.
+4. Giữ quy tắc `ok` chỉ true khi status là `verified`; Response `verified` bắt buộc có Evidence và không được kèm Error.
+5. Bổ sung `normalize_action_status()` để chuyển enum trạng thái nội bộ sang public status.
+6. Bổ sung strict JSON validation đệ quy cho các payload dict/list: key object phải là chuỗi; số thực phải hữu hạn; từ chối kiểu không biểu diễn được bằng JSON và circular reference; chấp nhận shared reference không tạo chu trình.
+7. Chuyển Request/Response round-trip tests sang serialize/deserialize JSON thực tế bằng `json.dumps(..., allow_nan=False)` và `json.loads(...)`.
+
+### Bằng chứng kiểm thử Local do người dùng cung cấp
+
+- `pytest tests/test_contracts.py`: **45 passed**.
+- Toàn bộ test suite: **60 passed**.
+- Commit đồng bộ Cloud: `d6349a3d5fe01331a27a0eb57f4df2dec2e3837e`.
+- Output Git đồng bộ xác nhận Local SHA và `origin/main` cùng bằng commit trên; working tree sạch.
+- Cloud source tại commit trên xác nhận thay đổi trong `engine/contracts.py` và `tests/test_contracts.py` khớp với phạm vi Stage 5.
+
+Các kết quả kiểm thử là bằng chứng Local do người dùng gửi. Source Cloud xác nhận nội dung triển khai, không thay thế bằng chứng runtime.
+
+### Ranh giới bảo toàn
+
+- Không thay đổi ngữ nghĩa `verified` và `ok`.
+- Không trộn trạng thái nội bộ `ActionStatus` với public `ResponseStatus`.
+- Không coi việc hoàn thiện Contracts là hoàn thiện Thin CLI.
+- JSON stdin/stdout, stdout/stderr separation và exit code chuẩn hóa vẫn thuộc Stage 6.
 
 ## 11. Nguyên tắc bằng chứng
 
