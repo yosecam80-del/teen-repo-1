@@ -7,7 +7,6 @@ from typing import Any, Callable, Dict, List, Optional
 
 from .actions import ActionEngine
 from .contracts import ActionResult, ActionStatus, Node, Snapshot
-from .flow import load_and_validate_flow, run_flow
 from .fusion import fuse_nodes
 from .navigation import find_with_scroll
 from .observation import ObservationManager
@@ -312,6 +311,3 @@ class UiAutoRuntime:
             poll_sec=poll_sec,
         )
 
-    def run_flow_file(self, flow_path: str) -> Dict[str, Any]:
-        flow = load_and_validate_flow(flow_path)
-        return run_flow(self, flow)

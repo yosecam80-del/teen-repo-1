@@ -82,38 +82,38 @@ def main(argv: list[str]) -> int:
     rt = create_android_runtime(serial=args.serial, driver=args.driver)
 
     if args.cmd == "doctor":
-        out = rt.doctor()
+        out = app.doctor()
         print(json.dumps(out, ensure_ascii=False, indent=2))
         return 0 if out.get("ok") else 1
 
     if args.cmd == "scan":
-        out = rt.scan(enable_ocr=args.ocr)
+        out = app.scan(enable_ocr=args.ocr)
         print(json.dumps(out, ensure_ascii=False, indent=2))
         return 0 if out.get("ok") else 1
 
     if args.cmd == "type":
-        res = rt.type_text(args.text, clear_first=args.clear)
+        res = app.type_text(args.text, clear_first=args.clear)
         print(json.dumps(res.to_dict(), ensure_ascii=False, indent=2))
         return 0 if res.ok else 1
 
     if args.cmd == "long-press":
-        res = rt.long_press(args.x, args.y, duration_ms=args.duration_ms)
+        res = app.long_press(args.x, args.y, duration_ms=args.duration_ms)
         print(json.dumps(res.to_dict(), ensure_ascii=False, indent=2))
         return 0 if res.ok else 1
 
     if args.cmd == "swipe":
-        res = rt.swipe(args.x1, args.y1, args.x2, args.y2, duration_ms=args.duration_ms)
+        res = app.swipe(args.x1, args.y1, args.x2, args.y2, duration_ms=args.duration_ms)
         print(json.dumps(res.to_dict(), ensure_ascii=False, indent=2))
         return 0 if res.ok else 1
 
     if args.cmd == "keyevent":
-        res = rt.keyevent(args.key)
+        res = app.keyevent(args.key)
         print(json.dumps(res.to_dict(), ensure_ascii=False, indent=2))
         return 0 if res.ok else 1
 
     if args.cmd == "run":
         try:
-            out = rt.run_flow_file(args.flow_file)
+            out = app.run_flow_file(args.flow_file)
         except FlowError as exc:
             print(json.dumps({"ok": False, "status": "REJECTED", "error": str(exc)}, ensure_ascii=False, indent=2))
             return 1
@@ -131,17 +131,17 @@ def main(argv: list[str]) -> int:
     )
 
     if args.cmd == "find":
-        out = rt.find(sel, enable_ocr=args.ocr, max_scrolls=args.scroll, scroll_dir=args.scroll_dir)
+        out = app.find(sel, enable_ocr=args.ocr, max_scrolls=args.scroll, scroll_dir=args.scroll_dir)
         print(json.dumps(out, ensure_ascii=False, indent=2))
         return 0 if out.get("ok") else 1
 
     if args.cmd == "tap":
-        res = rt.tap_selector(sel, enable_ocr=args.ocr, max_scrolls=args.scroll, scroll_dir=args.scroll_dir)
+        res = app.tap_selector(sel, enable_ocr=args.ocr, max_scrolls=args.scroll, scroll_dir=args.scroll_dir)
         print(json.dumps(res.to_dict(), ensure_ascii=False, indent=2))
         return 0 if res.ok else 1
 
     if args.cmd == "wait":
-        res = rt.wait_for(
+        res = app.wait_for(
             sel,
             expect_present=not args.absent,
             timeout_sec=args.timeout_sec,
