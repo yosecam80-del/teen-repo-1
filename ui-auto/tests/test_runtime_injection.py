@@ -74,22 +74,40 @@ def test_runtime_uses_injected_ports_without_android_device() -> None:
     assert runtime.doctor() == diagnostic_result
 
 
-def test_runtime_source_has_no_android_or_compatibility_imports() -> None:
+def test_runtime_source_has_no_android_or_platform_selection_imports() -> None:
     source_path = Path(__file__).resolve().parents[1] / "engine" / "runtime.py"
     tree = ast.parse(source_path.read_text(encoding="utf-8"))
 
-    forbidden = {
+    forbidden_modules = {
         "device",
         "yadb",
         "control_drivers",
         "adapters",
     }
+    forbidden_symbols = {
+        "ControlDriverType",
+        "AdbDevice",
+        "DeviceError",
+        "YadbProvider",
+        "create_control_driver",
+    }
 
-    imported = set()
+    imported_modules = set()
+    imported_symbols = set()
+
     for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom) and node.module:
-            imported.add(node.module.rsplit(".", 1)[-1])
+        if isinstance(node, ast.ImportFrom):
+            if node.module:
+                imported_modules.add(node.module.rsplit(".", 1)[-1])
+            imported_symbols.update(alias.name for alias in node.names)
         elif isinstance(node, ast.Import):
-            imported.update(alias.name.split(".")[-1] for alias in node.names)
+            for alias in node.names:
+                imported_modules.add(alias.name.split(".")[-1])
+                imported_symbols.add(alias.asname or alias.name.split(".")[-1])
 
-    assert imported.isdisjoint(forbidden), sorted(imported)
+    assert imported_modules.isdisjoint(forbidden_modules), sorted(
+        imported_modules.intersection(forbidden_modules)
+    )
+    assert imported_symbols.isdisjoint(forbidden_symbols), sorted(
+        imported_symbols.intersection(forbidden_symbols)
+    )
