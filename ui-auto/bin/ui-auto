@@ -13,6 +13,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from engine.contracts import ControlDriverType  # noqa: E402
+from engine.application import UiAutoApplication  # noqa: E402
 from engine.flow import FlowError  # noqa: E402
 from engine.reasoning import Selector  # noqa: E402
 from engine.adapters.android.runtime_factory import create_android_runtime  # noqa: E402
@@ -79,7 +80,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str]) -> int:
     args = build_parser().parse_args(argv)
-    rt = create_android_runtime(serial=args.serial, driver=args.driver)
+    app = UiAutoApplication(
+        create_android_runtime(serial=args.serial, driver=args.driver)
+    )
 
     if args.cmd == "doctor":
         out = app.doctor()
