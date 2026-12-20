@@ -259,17 +259,31 @@ Application không import Android implementation. Đây là kết quả tách ra
 
 ### Stage 8 — Lightweight CLI Lifecycle Observability
 
-Stage 8 bổ sung nền tảng observability nhẹ tại ranh giới CLI, không tạo Observability Port xuyên Application/Core và không triển khai distributed tracing.
+Stage 8 bổ sung observability nhẹ tại ranh giới CLI, không tạo Observability Port xuyên Application/Core và không triển khai distributed tracing.
 
 - `engine/observability.py` định nghĩa `ObservabilityEvent` và `StderrEventLogger`, xuất structured JSONL qua stderr.
 - Event mang `event_name`, `request_id`, UTC timestamp, severity, `duration_ms` và metadata.
-- Metadata chỉ nhận các trường allowlist: `operation`, `status`, `stage`, `error_code`, `exit_code`.
+- Metadata chỉ nhận allowlist: `operation`, `status`, `stage`, `error_code`, `exit_code`.
 - `UI_AUTO_LOG_LEVEL` hỗ trợ `off`, `error`, `info`; mặc định `info`.
-- CLI ghi nhận vòng đời request: `request_received`, `request_rejected`, `operation_started`, `operation_completed` hoặc `operation_failed`, và `response_emitted`.
-- Logger hoạt động best-effort; lỗi ghi log không được làm thay đổi kết quả tác vụ hoặc mã thoát.
-- stdout tiếp tục chỉ chứa JSON Response; event và chẩn đoán nằm trên stderr.
+- Logger hoạt động best-effort; lỗi ghi log không làm thay đổi kết quả tác vụ hoặc mã thoát.
+- stdout chỉ chứa JSON Response; event và chẩn đoán nằm trên stderr.
 
-Giới hạn đã xác định: `operation_started` được phát sau khi Android Runtime khởi tạo, nên thời lượng khởi tạo chưa được tách thành giai đoạn riêng. `request_id` được đưa vào event nhưng chưa có validation/redaction độc lập; allowlist hiện áp dụng cho metadata. Phạm vi này chưa phải observability xuyên Application/Core/Adapters và chưa chứng minh hành vi logger trên Android runtime thực.
+### Stage 9 — Runtime Initialization Observability
+
+Stage 9 bổ sung khả năng quan sát riêng giai đoạn khởi tạo Android Runtime tại ranh giới CLI.
+
+- Phát `runtime_initialization_started` ngay trước `_create_android_runtime()`.
+- Phát `runtime_initialization_completed` khi Runtime được tạo thành công.
+- Phát `runtime_initialization_failed` khi khởi tạo thất bại.
+- Đo riêng `duration_ms` bằng monotonic clock cho giai đoạn khởi tạo.
+- `operation_started` tiếp tục chỉ được phát sau khi Runtime sẵn sàng.
+- Khi khởi tạo thất bại, CLI ghi nhận event lỗi khởi tạo và `operation_failed`, sau đó vẫn phát JSON Response theo hợp đồng hiện có.
+- Logger failure không làm thay đổi kết quả tác vụ hoặc exit code.
+- Kiểm thử bao phủ thứ tự event thành công/thất bại, duration và cô lập lỗi logger.
+
+Stage 9 đã PASS theo bằng chứng Local: 5 observability tests và toàn bộ 86 tests đều thành công.
+
+Giới hạn còn lại: kiểm thử dùng FakeRuntime; chưa xác nhận hành vi trên Android Runtime thực của thiết bị. `request_id` chưa có validation/redaction độc lập; metadata vẫn được giới hạn bằng allowlist. Chưa có instrumentation xuyên Application/Core/Adapters hoặc distributed tracing.
 
 ## 11. Tiêu chuẩn nghiệm thu kiến trúc
 

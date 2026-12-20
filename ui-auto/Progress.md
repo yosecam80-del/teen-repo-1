@@ -178,6 +178,7 @@ Kiểm thử Runtime bao gồm fake Ports và AST import-boundary, kiểm tra c�
 | 6 | Thin CLI | PASS |
 | 7 | Architecture tests | PASS |
 | 8 | Lightweight CLI Lifecycle Observability | PASS |
+| 9 | Runtime Initialization Observability | PASS |
 
 ## 9. Stage 3 — phạm vi đã thực hiện
 
@@ -328,6 +329,35 @@ Kiểm thử Runtime bao gồm fake Ports và AST import-boundary, kiểm tra c�
 ### Quy tắc duy trì hồ sơ
 
 Hai sổ chỉ chứa thông tin kiến trúc và mô tả kỹ thuật. Không ghi commit SHA, HEAD SHA, blob SHA, file hash hoặc mã định danh Git có thể thay đổi sau mỗi lần cập nhật/push. Ghi trạng thái Stage, phạm vi và kết quả kiểm thử cần thiết; không ghi nhật ký thao tác, output thô hoặc lịch sử đồng bộ. Quy tắc đầy đủ được định nghĩa trong `Anchor.md`.
+
+
+## Stage 9 — Runtime Initialization Observability
+
+### Phạm vi đã triển khai trong source
+
+1. CLI phát `runtime_initialization_started` ngay trước khi gọi `_create_android_runtime()`.
+2. Khi khởi tạo thành công, phát `runtime_initialization_completed`.
+3. Khi khởi tạo thất bại, phát `runtime_initialization_failed` với severity error.
+4. Đo riêng `duration_ms` của giai đoạn khởi tạo bằng monotonic clock.
+5. `operation_started` chỉ phát sau khi Android Runtime sẵn sàng.
+6. Khi khởi tạo thất bại, giữ luồng `operation_failed` và JSON Response hiện có.
+7. Logger failure không làm thay đổi kết quả tác vụ hoặc exit code.
+8. Không thay đổi Contracts, exit code, legacy CLI hoặc ranh giới kiến trúc.
+
+### Trạng thái kiểm thử
+
+- `tests/test_observability.py`: **5 passed**.
+- Toàn bộ test suite Local: **86 passed**.
+- Cả hai lượt kiểm thử có exit code `0`.
+- Stage 9: **PASS** theo bằng chứng Local do người dùng cung cấp.
+
+### Giới hạn và ranh giới
+
+- Kiểm thử dùng FakeRuntime; chưa xác nhận logger và quá trình khởi tạo trên Android Runtime thực của thiết bị.
+- `request_id` chưa có validation/redaction độc lập; metadata vẫn được giới hạn bằng allowlist.
+- Chưa có instrumentation xuyên Application/Core/Adapters hoặc distributed tracing.
+- Stage 9 chỉ tách thời lượng khởi tạo Runtime khỏi thời lượng operation; không mở rộng thành observability xuyên tầng.
+
 
 ## 11. Nguyên tắc bằng chứng
 
