@@ -49,7 +49,7 @@ def test_json_doctor_emits_verified_contract_and_clean_stdout(monkeypatch):
         "operation": "doctor",
     }
     cli, stdout, stderr = _load_cli(monkeypatch, json.dumps(payload))
-    cli["_create_android_runtime"] = lambda **kwargs: FakeRuntime()
+    cli["_create_android_runtime"] = lambda *args, **kwargs: FakeRuntime()
 
     code = cli["main"](["--json-stdin"])
     response = json.loads(stdout.getvalue())
@@ -104,7 +104,7 @@ def test_verified_action_uses_real_action_evidence(monkeypatch):
         "target": {"text": "hello"},
     }
     cli, stdout, stderr = _load_cli(monkeypatch, json.dumps(payload))
-    cli["_create_android_runtime"] = lambda **kwargs: FakeRuntime()
+    cli["_create_android_runtime"] = lambda *args, **kwargs: FakeRuntime()
 
     code = cli["main"](["--json-stdin"])
     response = json.loads(stdout.getvalue())
@@ -143,7 +143,7 @@ def test_adapter_creation_failure_maps_to_exit_six(monkeypatch):
 
 def test_legacy_doctor_cli_is_preserved(monkeypatch):
     cli, stdout, stderr = _load_cli(monkeypatch, "")
-    cli["_create_android_runtime"] = lambda **kwargs: FakeRuntime()
+    cli["_create_android_runtime"] = lambda *args, **kwargs: FakeRuntime()
 
     code = cli["main"](["doctor"])
     result = json.loads(stdout.getvalue())
