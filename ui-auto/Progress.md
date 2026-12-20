@@ -364,3 +364,50 @@ Hai sổ chỉ chứa thông tin kiến trúc và mô tả kỹ thuật. Không 
 Cloud source xác nhận nội dung và quan hệ phụ thuộc đã có trong repository. Output Termux do người dùng gửi xác nhận môi trường, thao tác và kết quả kiểm thử Local.
 
 Khi hai nguồn mâu thuẫn, ghi nhận riêng và xác minh tại đúng điểm mâu thuẫn; không dùng một nguồn thay thế nguồn còn lại.
+
+## Research Baseline — YADB, UI2 và ADB chuẩn bị Stage 10
+
+### Mục tiêu và trạng thái
+Tạm hoàn tất đợt nghiên cứu nền về YADB, UI2 và ADB để làm căn cứ thiết kế Stage 10. Đây là hồ sơ kiến thức và bằng chứng khảo sát, không phải xác nhận rằng mọi API đã chạy thành công hoặc Stage 10 đã triển khai.
+
+### Phân vai kiến trúc đã xác lập
+- YADB là nguồn quan sát Android: thu thập UI hierarchy XML và screenshot; runtime trước đó đã xác nhận các thao tác layout, screenshot, pull và cleanup. YADB cũng được dùng cho text input/clear text theo adapter hiện tại.
+- UI2 (`uiautomator2`) là một nhánh điều khiển UI giàu API cấp cao: tọa độ, selector/UiObject, thao tác phần tử và quản lý ứng dụng. Không mặc định thay YADB làm nguồn observation.
+- ADB là lớp giao tiếp/điều khiển thiết bị mức thấp và là driver điều khiển thay thế; `adb shell input` cung cấp các thao tác hệ thống Android.
+- OpenCV, Tesseract/pytesseract và template matching thuộc lớp perception, xử lý screenshot do observation cung cấp. Chúng không phải control driver và OCR text không tự chứng minh phần tử có thể tương tác.
+
+### Bằng chứng UI2 Local
+- Package `uiautomator2` phiên bản `3.7.1`, Python `3.14.10`.
+- Inventory API public ghi nhận các nhóm:
+  - Device: `click`, `double_click`, `long_click`, `drag`, `swipe`, `swipe_points`, `keyevent`, `press`.
+  - Selector/UiObject: `child_by_text`, `child_selector`, `click`, `click_exists`, `long_click`, `drag_to`, `get_text`, `set_text`, `send_keys`, `swipe`, `wait`, `wait_gone`, `screenshot`.
+  - Device/app: `app_current`, `app_info`, `app_start`, `app_stop`, `app_wait`, `app_list`, `watch_context`, `shell`, `dump_hierarchy`, `screenshot`, `window_size`, orientation và keyboard helpers.
+- Inventory chỉ chứng minh symbol/method tồn tại trong package local và lấy được signature; không chứng minh từng method hoạt động thành công trên thiết bị.
+- Runtime đã xác nhận `app_current()` và `shell("getprop ro.build.version.sdk")` PASS trên serial `192.168.1.132:5555`.
+- `device.info` thất bại với `RPCUnknownError -32001`, stack liên quan `ApplicationSharedMemory not initialized` / `UiDevice.getDisplaySizeDp` trên Android 17, API 37. Đây là giới hạn runtime đã quan sát; chưa kết luận nguyên nhân gốc cuối cùng.
+- UI2 server được khởi chạy khi connect và đã tự dừng sau probe; không có bằng chứng về việc cài APK hoặc thực hiện UI action trong các probe này.
+
+### Bằng chứng ADB Local
+- ADB host version `1.0.41`, Android Debug Bridge `37.0.0p1-android-tools`.
+- `adb shell input` help xác nhận các nhóm lệnh: `text`, `keyevent` (longpress/doubletap/async/delay), `tap`, `swipe`, `draganddrop`, `press`, `roll`, `motionevent`, `scroll`, `keycombination`.
+- Hỗ trợ input source như touchscreen, keyboard, mouse, stylus, gamepad và chỉ định display ID.
+- Đây là help output, chưa phải kiểm chứng thực thi từng lệnh.
+- Serial thiết bị đã xác minh trong các probe trước: `192.168.1.132:5555`. Không chọn hoặc fallback sang `emulator-5554` vì thiết bị đó từng ở trạng thái unauthorized.
+
+### Quy tắc phối hợp YADB + perception + control
+1. YADB thu thập XML/PNG và gắn provenance cho dữ liệu quan sát.
+2. Perception xử lý PNG bằng OCR hoặc template matching để tạo ứng viên Node/bằng chứng thị giác.
+3. Reasoning/fusion đánh giá ứng viên từ hierarchy và perception; không suy diễn OCR Node là clickable.
+4. UI2 hoặc ADB phát hành hành động qua ControlPort; text input tiếp tục đi qua TextInputPort theo capability được chọn.
+5. Observation sau hành động và Verification đánh giá hậu điều kiện. Gửi lệnh thành công chỉ là `EXECUTED_UNVERIFIED`, không tự nâng thành `VERIFIED`.
+
+### Khoảng trống trước Stage 10
+- Chưa kiểm chứng thực thi từng API UI2 nâng cao trên thiết bị Android 17.
+- Chưa đo đối chiếu độ tin cậy, latency và lỗi giữa UI2 với ADB trên cùng thao tác.
+- Chưa xác định API nào thực sự cần đưa vào `ControlPort`; inventory API không phải lý do đủ để mở rộng Port.
+- Chưa kiểm chứng đầy đủ watcher, selector/XPath, drag, swipe_points, double-click, app lifecycle và các thao tác display.
+- Chưa có kết luận rằng UI2 thay thế được ADB hoặc YADB. Vai trò từng lớp phải tiếp tục tách biệt.
+- Stage 10 chưa bắt đầu triển khai; chưa có source mutation hoặc nghiệm thu Stage 10 từ đợt khảo sát này.
+
+### Điểm tiếp tục
+Trước khi thiết kế/thay đổi Stage 10, đọc lại mục này cùng Anchor và source Cloud mới nhất. Chỉ thực hiện probe Local có phạm vi hẹp cho capability còn UNKNOWN; dùng output runtime làm bằng chứng. Không khảo sát lại toàn bộ inventory đã ghi nếu không có thay đổi package/runtime hoặc mâu thuẫn bằng chứng.
