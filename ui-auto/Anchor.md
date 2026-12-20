@@ -273,3 +273,12 @@ Kiến trúc đạt yêu cầu khi:
 10. Lỗi Core được phân biệt với lỗi adapter.
 11. Nền tảng mới có thể được bổ sung mà không phá vỡ hợp đồng cũ.
 
+## 12. Quy ước quản trị hai sổ
+
+- `Anchor.md` lưu kiến trúc nền, mục tiêu, phạm vi, ranh giới, quyết định kiến trúc và lý do.
+- `Progress.md` lưu cấu trúc source, trách nhiệm module, quan hệ phụ thuộc, phạm vi kiểm thử, trạng thái Stage, khoảng cách kiến trúc và giới hạn UNKNOWN.
+- Cả hai sổ là hồ sơ kiến trúc và kỹ thuật, không phải nhật ký Git, nhật ký thao tác hay bản sao output thực thi.
+- Tuyệt đối không ghi commit SHA, HEAD SHA, blob SHA, file hash hoặc mã định danh Git thay đổi theo mỗi lần cập nhật. Các giá trị này sẽ lỗi thời ngay khi hồ sơ được commit/push và tạo commit mới.
+- Trạng thái kiểm thử chỉ ghi kết quả kỹ thuật cần thiết như PASS/FAIL, phạm vi kiểm thử và số lượng test; không ghi mã SHA để nhận diện phiên bản.
+- Chỉ cập nhật hồ sơ từ source Cloud đã đọc mới nhất và bằng chứng Local do người dùng cung cấp. Không dùng nội dung chat cũ thay cho hai sổ.
+- Khi cập nhật, giữ nội dung ngắn gọn, loại bỏ trạng thái mâu thuẫn hoặc lỗi thời và không biến hồ sơ thành lịch sử thao tác.

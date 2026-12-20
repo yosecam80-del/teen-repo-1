@@ -173,7 +173,7 @@ Kiểm thử Runtime bao gồm fake Ports và AST import-boundary, kiểm tra c�
 | 4 | Extract Application | PASS |
 | 5 | Normalize Contracts | PASS |
 | 6 | Thin CLI | PASS |
-| 7 | Architecture tests | Đã bổ sung test composition; chờ kết quả kiểm thử Local |
+| 7 | Architecture tests | PASS |
 
 ## 9. Stage 3 — phạm vi đã thực hiện
 
@@ -199,7 +199,7 @@ Kiểm thử Runtime bao gồm fake Ports và AST import-boundary, kiểm tra c�
 - Stage 6 — Thin CLI đã triển khai và nghiệm thu PASS theo bằng chứng Local tại mục Stage 6.
 - Chưa có adapter ngoài Android.
 - Chưa có observability thống nhất xuyên Interface/Application/Core/Adapters.
-- Stage 5 và Stage 6 đã PASS; Stage 7 đang hoàn thiện: đã bổ sung kiểm thử architecture và composition; chờ kết quả xác minh Local.
+- Stage 5, Stage 6 và Stage 7 đã PASS theo phạm vi kiểm thử hiện có.
 
 ## 10. Stage 4 — Extract Application
 
@@ -212,23 +212,18 @@ Kiểm thử Runtime bao gồm fake Ports và AST import-boundary, kiểm tra c�
 5. CLI tạo Android Runtime qua `create_android_runtime()`, bọc bằng `UiAutoApplication` và ủy quyền use case.
 6. Thêm `tests/test_application.py` để kiểm thử Application-owned Flow file loading/execution bằng FakeRuntime.
 
-### Bằng chứng kiểm thử Local do người dùng cung cấp
+### Trạng thái kiểm thử
 
-- `pytest`: 24 passed.
-- AST syntax check: 30 Python files passed.
-- CLI help: thành công sau khi sửa executable bit của `ui-auto/bin/ui-auto`.
-- Lỗi CLI trước sửa là permission/mode (`100644`); sau sửa Git mode là `100755`, nội dung file không đổi.
-- Cloud HEAD sau lần đồng bộ source/mode: `d5e9e75c81663cd072e20ed7c47710281c6c071e`.
-- Kết quả đồng bộ được người dùng xác nhận: Local HEAD khớp remote và working tree sạch.
-
-Các kết quả kiểm thử trên là bằng chứng Local do người dùng gửi; source Cloud xác nhận cấu trúc và quan hệ phụ thuộc, không thay thế output runtime.
+- Kiểm thử Application đã xác nhận việc nạp Flow file và điều phối thực thi qua FakeRuntime.
+- Kiểm thử cú pháp và CLI đã được thực hiện trong quá trình nghiệm thu.
+- Chi tiết môi trường, thao tác sửa quyền file và lịch sử đồng bộ không thuộc hồ sơ kiến trúc.
 
 ### Ranh giới bảo toàn
 
 - Không chuyển logic Flow engine vào Application; Application điều phối, Flow engine giữ validation và execution.
 - Không đưa Android composition vào Application.
 - Không thay đổi hành vi CLI ngoài việc ủy quyền use case qua Application.
-- Không coi Stage 5–7 hoặc toàn bộ kiến trúc đích đã hoàn thành.
+- Stage 5–7 đã PASS theo phạm vi triển khai và kiểm thử hiện có; điều này không đồng nghĩa toàn bộ kiến trúc đích đã hoàn thành.
 
 ## Stage 5 — Normalize Contracts
 
@@ -242,15 +237,11 @@ Các kết quả kiểm thử trên là bằng chứng Local do người dùng g
 6. Bổ sung strict JSON validation đệ quy cho các payload dict/list: key object phải là chuỗi; số thực phải hữu hạn; từ chối kiểu không biểu diễn được bằng JSON và circular reference; chấp nhận shared reference không tạo chu trình.
 7. Chuyển Request/Response round-trip tests sang serialize/deserialize JSON thực tế bằng `json.dumps(..., allow_nan=False)` và `json.loads(...)`.
 
-### Bằng chứng kiểm thử Local do người dùng cung cấp
+### Trạng thái kiểm thử
 
-- `pytest tests/test_contracts.py`: **45 passed**.
-- Toàn bộ test suite: **60 passed**.
-- Commit đồng bộ Cloud: `d6349a3d5fe01331a27a0eb57f4df2dec2e3837e`.
-- Output Git đồng bộ xác nhận Local SHA và `origin/main` cùng bằng commit trên; working tree sạch.
-- Cloud source tại commit trên xác nhận thay đổi trong `engine/contracts.py` và `tests/test_contracts.py` khớp với phạm vi Stage 5.
-
-Các kết quả kiểm thử là bằng chứng Local do người dùng gửi. Source Cloud xác nhận nội dung triển khai, không thay thế bằng chứng runtime.
+- Kiểm thử Contracts: **45 passed**.
+- Toàn bộ test suite tại thời điểm nghiệm thu Stage 5: **60 passed**.
+- Các test xác nhận JSON round-trip, strict validation, trạng thái Response và quy tắc Evidence.
 
 ### Ranh giới bảo toàn
 
@@ -272,42 +263,41 @@ Các kết quả kiểm thử là bằng chứng Local do người dùng gửi. 
 7. Legacy CLI tiếp tục được giữ lại.
 8. `tests/test_cli.py` kiểm thử contract output, status/exit mapping, strict JSON rejection, validation trước runtime creation, ambiguous target và legacy CLI.
 
-### Bằng chứng kiểm thử Local do người dùng cung cấp
+### Trạng thái kiểm thử
 
 - CLI-focused tests: **17 passed**.
-- Toàn bộ test suite: **77 passed in 0.46s**.
-- Môi trường kiểm thử: Python 3.14.10, pytest 9.2.0.
-- Điều kiện chạy toàn bộ suite đã PASS: working directory tại Source root `ui-auto/` và `PYTHONPATH` trỏ tới Source root.
-- Lần chạy từ thư mục home trước đó lỗi collection `ModuleNotFoundError: No module named 'engine'`; chạy lại đúng working directory và PYTHONPATH thì toàn bộ 77 tests PASS. Đây là khác biệt về import path khi khởi chạy pytest, không phải bằng chứng lỗi logic source.
-- Cloud HEAD được người dùng đồng bộ và xác nhận: `74ac0ae2f5d7c086d3eda4b09cf14f456ee0384e`.
-- Output Local sau đồng bộ ghi nhận working tree sạch và `git diff HEAD --stat` rỗng trước lần cập nhật hồ sơ này.
-
-Các kết quả kiểm thử là bằng chứng Local do người dùng gửi. Source Cloud xác nhận implementation và test coverage; không thay thế bằng chứng runtime.
+- Toàn bộ test suite tại thời điểm nghiệm thu Stage 6: **77 passed**.
+- Kiểm thử bao phủ JSON stdin/stdout, strict parsing, validation trước runtime creation, status/exit mapping và legacy CLI.
+- Điều kiện import khi chạy test: working directory tại Source root và `PYTHONPATH` trỏ tới Source root.
 
 ### Ranh giới bảo toàn
 
 - Không thay đổi Contracts đã chuẩn hóa ở Stage 5.
 - Không đưa logic nghiệp vụ vào CLI; CLI chỉ tiếp nhận, validate, dispatch và serialize kết quả qua Application.
 - Không xóa hoặc thay thế legacy CLI.
-- Stage 7 — Architecture tests vẫn chưa bắt đầu.
+- Stage 7 — Architecture tests đã PASS; phạm vi và kết quả được ghi tại mục Stage 7.
 - PASS của Stage 6 không đồng nghĩa toàn bộ kiến trúc đích đã hoàn thành.
 
 ## Stage 7 — Architecture tests
 
-### Phạm vi kiểm thử đã bổ sung
+### Phạm vi kiểm thử
 
 1. `contracts.py` không phụ thuộc ngược vào module `engine`.
 2. `ports.py` không phụ thuộc Android adapters hoặc compatibility implementations.
 3. Core và Application không import Android implementations hoặc compatibility wrappers.
-4. Android composition root phải import và khởi tạo Android adapters cùng `UiAutoRuntime` tại `engine/adapters/android/runtime_factory.py`.
-5. CLI phải gọi `create_android_runtime()` qua factory; không tự khởi tạo Android implementations.
+4. Android composition root khởi tạo Android adapters và `UiAutoRuntime` tại `engine/adapters/android/runtime_factory.py`.
+5. CLI gọi `create_android_runtime()` qua factory, không tự khởi tạo Android implementations.
 
-### Trạng thái bằng chứng
+### Trạng thái
 
-- Ba kiểm thử ranh giới ban đầu: **3 passed**.
-- Toàn bộ suite trước khi bổ sung composition test: **80 passed**.
-- Kiểm thử composition mới: đang chờ chạy xác minh Local.
-- Chưa ghi nhận Stage 7 PASS cuối cùng cho đến khi kiểm thử mới và toàn bộ suite hoàn tất.
+- Architecture tests: **4 passed**.
+- Toàn bộ test suite: **81 passed**.
+- Test composition xác nhận `runtime_factory.py` sở hữu Android composition; CLI chỉ ủy quyền qua factory.
+- Stage 7: **PASS**.
+
+### Quy tắc duy trì hồ sơ
+
+Hai sổ chỉ chứa thông tin kiến trúc và mô tả kỹ thuật. Không ghi commit SHA, HEAD SHA, blob SHA, file hash hoặc mã định danh Git có thể thay đổi sau mỗi lần cập nhật/push. Ghi trạng thái Stage, phạm vi và kết quả kiểm thử cần thiết; không ghi nhật ký thao tác, output thô hoặc lịch sử đồng bộ. Quy tắc đầy đủ được định nghĩa trong `Anchor.md`.
 
 ## 11. Nguyên tắc bằng chứng
 
