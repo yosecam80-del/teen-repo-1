@@ -56,7 +56,10 @@ class ObservationManager:
                     xml_sha = sha
                 else:
                     xml_status = BranchStatus.FAILED
-                    errors["xml"] = f"rc={res.returncode} timeout={res.timed_out} err={res.stderr.strip()}"
+                    errors["xml"] = (
+                        f"rc={res.returncode} timeout={res.timed_out} "
+                        f"stdout={res.stdout.strip()} stderr={res.stderr.strip()}"
+                    )
 
             if include_screenshot:
                 local_png = local_dir / "screen.png"
@@ -70,7 +73,10 @@ class ObservationManager:
                         width, height = dims
                 else:
                     png_status = BranchStatus.FAILED
-                    errors["screenshot"] = f"rc={res.returncode} timeout={res.timed_out} err={res.stderr.strip()}"
+                    errors["screenshot"] = (
+                        f"rc={res.returncode} timeout={res.timed_out} "
+                        f"stdout={res.stdout.strip()} stderr={res.stderr.strip()}"
+                    )
         finally:
             self.yadb.cleanup_remote_prefix(remote_prefix, timeout=10.0)
 

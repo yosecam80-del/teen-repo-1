@@ -43,7 +43,12 @@ class YadbProvider:
         return self.device.shell(cmd, timeout=timeout)
 
     def dump_layout(self, remote_xml: str, local_xml: Path, timeout: float = 15.0) -> Tuple[CommandResult, Optional[str]]:
-        res = self.device.shell(self._yadb_shell_cmd("-layout", remote_xml), timeout=timeout)
+        res = _normalize_yadb_result(
+            self.device.shell(
+                self._yadb_shell_cmd("-layout", remote_xml),
+                timeout=timeout,
+            )
+        )
         if not res.ok:
             return res, None
         pull_res = self.device.pull(remote_xml, str(local_xml), timeout=timeout)
@@ -52,7 +57,12 @@ class YadbProvider:
         return res, _sha256_file(local_xml)
 
     def capture_screenshot(self, remote_png: str, local_png: Path, timeout: float = 15.0) -> Tuple[CommandResult, Optional[str]]:
-        res = self.device.shell(self._yadb_shell_cmd("-screenshot", remote_png), timeout=timeout)
+        res = _normalize_yadb_result(
+            self.device.shell(
+                self._yadb_shell_cmd("-screenshot", remote_png),
+                timeout=timeout,
+            )
+        )
         if not res.ok:
             return res, None
         pull_res = self.device.pull(remote_png, str(local_png), timeout=timeout)
@@ -72,6 +82,24 @@ class YadbProvider:
         if not remote_prefix.startswith("/data/local/tmp/uiauto_"):
             raise YadbError(f"Refusing to cleanup unsafe remote prefix: {remote_prefix}")
         return self.device.shell(f"rm -f {shlex.quote(remote_prefix)}*", timeout=timeout)
+
+
+def _normalize_yadb_result(res: CommandResult) -> CommandResult:
+    """Treat YADB's in-band fatal exception output as a failed command."""
+    if "MainException:" not in res.stdout:
+        return res
+
+    if res.returncode != 0:
+        return res
+
+    return CommandResult(
+        cmd=res.cmd,
+        returncode=1,
+        stdout=res.stdout,
+        stderr=res.stderr,
+        duration_ms=res.duration_ms,
+        timed_out=res.timed_out,
+    )
 
 
 def _sha256_file(path: Path) -> str:
