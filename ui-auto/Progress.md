@@ -39,7 +39,8 @@ ui-auto/
     ├── test_fusion_navigation.py
     ├── test_pipeline.py
     ├── test_ports.py
-    └── test_runtime_injection.py
+    ├── test_runtime_injection.py
+    └── test_architecture.py
 ```
 
 ## 3. Contracts và Ports
@@ -156,6 +157,7 @@ engine.application -X-> Android implementations
 - `tests/test_ports.py`: kiểm tra Android implementations thỏa các Port.
 - `tests/test_android_adapters.py`: kiểm tra identity giữa implementation mới và compatibility exports.
 - `tests/test_runtime_injection.py`: fake-Port construction/action/diagnostics; AST import-boundary kiểm tra cả module lẫn symbol bị cấm.
+- `tests/test_architecture.py`: kiểm tra chiều phụ thuộc Contracts/Ports/Core và xác nhận Android composition được thực hiện tại `runtime_factory.py`, CLI chỉ ủy quyền qua factory.
 - `tests/test_application.py`: FakeRuntime xác nhận Application nạp Flow file, gọi Flow engine và trả kết quả use case.
 - `tests/test_contracts.py`, `test_pipeline.py`, `test_fusion_navigation.py`, `test_flow.py`: regression Contracts, pipeline, fusion/navigation và Flow.
 
@@ -171,7 +173,7 @@ Kiểm thử Runtime bao gồm fake Ports và AST import-boundary, kiểm tra c�
 | 4 | Extract Application | PASS |
 | 5 | Normalize Contracts | PASS |
 | 6 | Thin CLI | PASS |
-| 7 | Architecture tests | Chưa bắt đầu |
+| 7 | Architecture tests | Đã bổ sung test composition; chờ kết quả kiểm thử Local |
 
 ## 9. Stage 3 — phạm vi đã thực hiện
 
@@ -197,7 +199,7 @@ Kiểm thử Runtime bao gồm fake Ports và AST import-boundary, kiểm tra c�
 - Stage 6 — Thin CLI đã triển khai và nghiệm thu PASS theo bằng chứng Local tại mục Stage 6.
 - Chưa có adapter ngoài Android.
 - Chưa có observability thống nhất xuyên Interface/Application/Core/Adapters.
-- Stage 5 và Stage 6 đã PASS; Stage 7 chưa bắt đầu.
+- Stage 5 và Stage 6 đã PASS; Stage 7 đang hoàn thiện: đã bổ sung kiểm thử architecture và composition; chờ kết quả xác minh Local.
 
 ## 10. Stage 4 — Extract Application
 
@@ -289,6 +291,23 @@ Các kết quả kiểm thử là bằng chứng Local do người dùng gửi. 
 - Không xóa hoặc thay thế legacy CLI.
 - Stage 7 — Architecture tests vẫn chưa bắt đầu.
 - PASS của Stage 6 không đồng nghĩa toàn bộ kiến trúc đích đã hoàn thành.
+
+## Stage 7 — Architecture tests
+
+### Phạm vi kiểm thử đã bổ sung
+
+1. `contracts.py` không phụ thuộc ngược vào module `engine`.
+2. `ports.py` không phụ thuộc Android adapters hoặc compatibility implementations.
+3. Core và Application không import Android implementations hoặc compatibility wrappers.
+4. Android composition root phải import và khởi tạo Android adapters cùng `UiAutoRuntime` tại `engine/adapters/android/runtime_factory.py`.
+5. CLI phải gọi `create_android_runtime()` qua factory; không tự khởi tạo Android implementations.
+
+### Trạng thái bằng chứng
+
+- Ba kiểm thử ranh giới ban đầu: **3 passed**.
+- Toàn bộ suite trước khi bổ sung composition test: **80 passed**.
+- Kiểm thử composition mới: đang chờ chạy xác minh Local.
+- Chưa ghi nhận Stage 7 PASS cuối cùng cho đến khi kiểm thử mới và toàn bộ suite hoàn tất.
 
 ## 11. Nguyên tắc bằng chứng
 

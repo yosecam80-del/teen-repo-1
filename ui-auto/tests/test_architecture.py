@@ -137,3 +137,73 @@ def test_core_and_application_do_not_import_android_implementations() -> None:
             violations[str(path.relative_to(SOURCE_ROOT))] = bad
 
     assert not violations, violations
+
+def test_android_composition_is_owned_by_runtime_factory() -> None:
+    factory = ENGINE_ROOT / "adapters" / "android" / "runtime_factory.py"
+    modules, symbols = _imports(factory)
+
+    expected_modules = {
+        "engine.adapters.android.control",
+        "engine.adapters.android.device",
+        "engine.adapters.android.yadb",
+        "engine.runtime",
+    }
+    expected_symbols = {
+        "create_control_driver",
+        "AdbDevice",
+        "YadbProvider",
+        "UiAutoRuntime",
+    }
+
+    assert expected_modules.issubset(modules), sorted(
+        expected_modules - modules
+    )
+    assert expected_symbols.issubset(symbols), sorted(
+        expected_symbols - symbols
+    )
+
+    factory_tree = ast.parse(
+        factory.read_text(encoding="utf-8"),
+        filename=str(factory),
+    )
+    factory_calls = {
+        node.func.id
+        for node in ast.walk(factory_tree)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+    }
+    expected_calls = {
+        "AdbDevice",
+        "YadbProvider",
+        "create_control_driver",
+        "UiAutoRuntime",
+    }
+    assert expected_calls.issubset(factory_calls), sorted(
+        expected_calls - factory_calls
+    )
+
+    cli = SOURCE_ROOT / "bin" / "ui-auto"
+    cli_modules, cli_symbols = _imports(cli)
+    assert "engine.adapters.android.runtime_factory" in cli_modules
+    assert "create_android_runtime" in cli_symbols
+
+    cli_tree = ast.parse(
+        cli.read_text(encoding="utf-8"),
+        filename=str(cli),
+    )
+    cli_calls = {
+        node.func.id
+        for node in ast.walk(cli_tree)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+    }
+    assert "create_android_runtime" in cli_calls
+
+    forbidden_cli_calls = {
+        "AdbDevice",
+        "YadbProvider",
+        "create_control_driver",
+        "Ui2ControlDriver",
+    }
+    assert not forbidden_cli_calls.intersection(cli_calls), sorted(
+        forbidden_cli_calls.intersection(cli_calls)
+    )
+
