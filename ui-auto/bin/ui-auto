@@ -654,12 +654,31 @@ def _main_json() -> int:
         )
         return _emit(response, logger)
 
+    runtime_started = time.monotonic()
+    logger.emit(
+        "runtime_initialization_started",
+        request_id,
+        metadata={"operation": request.operation},
+    )
+
     try:
         runtime = _create_android_runtime(
             serial=options.get("serial"),
             driver=options.get("driver", ControlDriverType.ADB.value),
         )
     except Exception as exc:
+        runtime_duration = (time.monotonic() - runtime_started) * 1000.0
+        logger.emit(
+            "runtime_initialization_failed",
+            request_id,
+            severity="error",
+            duration_ms=runtime_duration,
+            metadata={
+                "operation": request.operation,
+                "stage": "adapter",
+                "error_code": "runtime_creation_failed",
+            },
+        )
         response = _exception_response(
             request_id, exc, (time.monotonic() - started) * 1000.0
         )
@@ -676,6 +695,14 @@ def _main_json() -> int:
             },
         )
         return _emit(response, logger)
+
+    runtime_duration = (time.monotonic() - runtime_started) * 1000.0
+    logger.emit(
+        "runtime_initialization_completed",
+        request_id,
+        duration_ms=runtime_duration,
+        metadata={"operation": request.operation, "status": "completed"},
+    )
 
     app = UiAutoApplication(runtime)
     logger.emit(
