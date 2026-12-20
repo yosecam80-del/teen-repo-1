@@ -30,6 +30,7 @@ from engine.contracts import (  # noqa: E402
 from engine.application import UiAutoApplication  # noqa: E402
 from engine.flow import FlowError, load_and_validate_flow  # noqa: E402
 from engine.reasoning import Selector  # noqa: E402
+from engine.observability import StderrEventLogger  # noqa: E402
 
 
 EXIT_BY_STATUS = {
@@ -183,7 +184,29 @@ def _exit_code(response: Response) -> int:
     return EXIT_BY_STATUS[response.status]
 
 
-def _emit(response: Response) -> int:
+def _emit(response: Response, logger: Optional[StderrEventLogger] = None) -> int:
+    exit_code = _exit_code(response)
+
+    if logger is not None and logger.enabled:
+        logger.emit(
+            "response_emitted",
+            response.request_id,
+            severity="error" if response.error is not None else "info",
+            duration_ms=response.duration_ms,
+            metadata={
+                "status": response.status.value,
+                "stage": response.error.stage if response.error else "response",
+                "error_code": response.error.code if response.error else "",
+                "exit_code": exit_code,
+            },
+        )
+    elif response.error is not None:
+        print(
+            f"ui-auto: {response.error.stage}: {response.error.code}: "
+            f"{response.error.message}",
+            file=sys.stderr,
+        )
+
     print(json.dumps(
         response.to_dict(),
         ensure_ascii=False,
@@ -191,13 +214,7 @@ def _emit(response: Response) -> int:
         allow_nan=False,
     ))
     sys.stdout.flush()
-    if response.error is not None:
-        print(
-            f"ui-auto: {response.error.stage}: {response.error.code}: "
-            f"{response.error.message}",
-            file=sys.stderr,
-        )
-    return _exit_code(response)
+    return exit_code
 
 
 def _expect_object(value: Any, name: str) -> Dict[str, Any]:
@@ -575,28 +592,67 @@ def _exception_response(request_id: str, exc: Exception, elapsed: float) -> Resp
 
 def _main_json() -> int:
     started = time.monotonic()
+    logger = StderrEventLogger()
     raw: Any = None
+
     try:
         raw = _strict_json_loads(sys.stdin.read())
     except Exception as exc:
         response = _error(
-            "invalid-request", ResponseStatus.REJECTED,
-            "invalid_json", str(exc), "interface",
+            "invalid-request",
+            ResponseStatus.REJECTED,
+            "invalid_json",
+            str(exc),
+            "interface",
             (time.monotonic() - started) * 1000.0,
         )
-        return _emit(response)
+        logger.emit(
+            "request_rejected",
+            "invalid-request",
+            severity="error",
+            duration_ms=response.duration_ms,
+            metadata={
+                "stage": "interface",
+                "error_code": "invalid_json",
+                "status": response.status.value,
+            },
+        )
+        return _emit(response, logger)
 
     request_id = _request_id(raw)
+    logger.emit(
+        "request_received",
+        request_id,
+        metadata={
+            "operation": raw.get("operation", "")
+            if isinstance(raw, dict) else "",
+        },
+    )
+
     try:
         request = Request.from_dict(raw)
         selector, options = _validate_request(request)
     except Exception as exc:
         response = _error(
-            request_id, ResponseStatus.REJECTED,
-            "invalid_request", str(exc), "interface",
+            request_id,
+            ResponseStatus.REJECTED,
+            "invalid_request",
+            str(exc),
+            "interface",
             (time.monotonic() - started) * 1000.0,
         )
-        return _emit(response)
+        logger.emit(
+            "request_rejected",
+            request_id,
+            severity="error",
+            duration_ms=response.duration_ms,
+            metadata={
+                "stage": "interface",
+                "error_code": "invalid_request",
+                "status": response.status.value,
+            },
+        )
+        return _emit(response, logger)
 
     try:
         runtime = _create_android_runtime(
@@ -607,34 +663,83 @@ def _main_json() -> int:
         response = _exception_response(
             request_id, exc, (time.monotonic() - started) * 1000.0
         )
-        return _emit(response)
+        logger.emit(
+            "operation_failed",
+            request_id,
+            severity="error",
+            duration_ms=response.duration_ms,
+            metadata={
+                "operation": request.operation,
+                "status": response.status.value,
+                "stage": response.error.stage if response.error else "adapter",
+                "error_code": response.error.code if response.error else "runtime_creation_failed",
+            },
+        )
+        return _emit(response, logger)
 
     app = UiAutoApplication(runtime)
+    logger.emit(
+        "operation_started",
+        request_id,
+        metadata={"operation": request.operation},
+    )
+
     try:
         result = _dispatch(app, request, selector, options)
         elapsed = (time.monotonic() - started) * 1000.0
+
         if isinstance(result, ActionResult):
             response = _action_response(request_id, result, elapsed)
         elif isinstance(result, dict):
             response = _dict_response(request_id, request.operation, result, elapsed)
         else:
             response = _error(
-                request_id, ResponseStatus.FAILED,
+                request_id,
+                ResponseStatus.FAILED,
                 "invalid_application_result",
                 f"Unsupported result type: {type(result).__name__}",
-                "application", elapsed,
+                "application",
+                elapsed,
             )
     except FlowError as exc:
         response = _error(
-            request_id, ResponseStatus.REJECTED,
-            "invalid_flow", str(exc), "interface",
+            request_id,
+            ResponseStatus.REJECTED,
+            "invalid_flow",
+            str(exc),
+            "interface",
             (time.monotonic() - started) * 1000.0,
         )
     except Exception as exc:
         response = _exception_response(
             request_id, exc, (time.monotonic() - started) * 1000.0
         )
-    return _emit(response)
+
+    if response.status == ResponseStatus.VERIFIED:
+        logger.emit(
+            "operation_completed",
+            request_id,
+            duration_ms=response.duration_ms,
+            metadata={
+                "operation": request.operation,
+                "status": response.status.value,
+            },
+        )
+    else:
+        logger.emit(
+            "operation_failed",
+            request_id,
+            severity="error",
+            duration_ms=response.duration_ms,
+            metadata={
+                "operation": request.operation,
+                "status": response.status.value,
+                "stage": response.error.stage if response.error else "application",
+                "error_code": response.error.code if response.error else "",
+            },
+        )
+
+    return _emit(response, logger)
 
 
 def main(argv: list[str]) -> int:
