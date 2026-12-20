@@ -32,7 +32,8 @@ class FakeRuntime:
 
 
 def _load_cli(monkeypatch, stdin_text):
-    cli = runpy.run_path(str(CLI_PATH))
+    loaded = runpy.run_path(str(CLI_PATH))
+    cli = loaded["_main_json"].__globals__
     monkeypatch.setattr("sys.stdin", io.StringIO(stdin_text))
     stdout = io.StringIO()
     stderr = io.StringIO()
