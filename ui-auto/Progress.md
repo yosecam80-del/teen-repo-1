@@ -30,7 +30,8 @@ ui-auto/
 │   ├── navigation.py
 │   ├── perception.py
 │   ├── reasoning.py
-│   └── verification.py
+│   ├── verification.py
+│   └── observability.py
 └── tests/
     ├── test_android_adapters.py
     ├── test_application.py
@@ -40,7 +41,8 @@ ui-auto/
     ├── test_pipeline.py
     ├── test_ports.py
     ├── test_runtime_injection.py
-    └── test_architecture.py
+    ├── test_architecture.py
+    └── test_observability.py
 ```
 
 ## 3. Contracts và Ports
@@ -158,6 +160,7 @@ engine.application -X-> Android implementations
 - `tests/test_android_adapters.py`: kiểm tra identity giữa implementation mới và compatibility exports.
 - `tests/test_runtime_injection.py`: fake-Port construction/action/diagnostics; AST import-boundary kiểm tra cả module lẫn symbol bị cấm.
 - `tests/test_architecture.py`: kiểm tra chiều phụ thuộc Contracts/Ports/Core và xác nhận Android composition được thực hiện tại `runtime_factory.py`, CLI chỉ ủy quyền qua factory.
+- `tests/test_observability.py`: kiểm tra metadata allowlist, logger failure isolation và CLI lifecycle event correlation cùng stdout/stderr separation.
 - `tests/test_application.py`: FakeRuntime xác nhận Application nạp Flow file, gọi Flow engine và trả kết quả use case.
 - `tests/test_contracts.py`, `test_pipeline.py`, `test_fusion_navigation.py`, `test_flow.py`: regression Contracts, pipeline, fusion/navigation và Flow.
 
@@ -174,6 +177,7 @@ Kiểm thử Runtime bao gồm fake Ports và AST import-boundary, kiểm tra c�
 | 5 | Normalize Contracts | PASS |
 | 6 | Thin CLI | PASS |
 | 7 | Architecture tests | PASS |
+| 8 | Lightweight CLI Lifecycle Observability | PASS |
 
 ## 9. Stage 3 — phạm vi đã thực hiện
 
@@ -198,7 +202,7 @@ Kiểm thử Runtime bao gồm fake Ports và AST import-boundary, kiểm tra c�
 
 - Stage 6 — Thin CLI đã triển khai và nghiệm thu PASS theo bằng chứng Local tại mục Stage 6.
 - Chưa có adapter ngoài Android.
-- Chưa có observability thống nhất xuyên Interface/Application/Core/Adapters.
+- Stage 8 đã có structured lifecycle observability tại CLI; chưa có instrumentation xuyên Interface/Application/Core/Adapters.
 - Stage 5, Stage 6 và Stage 7 đã PASS theo phạm vi kiểm thử hiện có.
 
 ## 10. Stage 4 — Extract Application
@@ -294,6 +298,32 @@ Kiểm thử Runtime bao gồm fake Ports và AST import-boundary, kiểm tra c�
 - Toàn bộ test suite: **81 passed**.
 - Test composition xác nhận `runtime_factory.py` sở hữu Android composition; CLI chỉ ủy quyền qua factory.
 - Stage 7: **PASS**.
+
+## Stage 8 — Lightweight CLI Lifecycle Observability
+
+### Phạm vi đã triển khai trong source
+
+1. Thêm `engine/observability.py` với `ObservabilityEvent` và `StderrEventLogger`.
+2. Logger xuất structured JSONL qua stderr, dùng UTC timestamp và duration đo bằng monotonic clock tại CLI.
+3. Metadata được giới hạn bởi allowlist: `operation`, `status`, `stage`, `error_code`, `exit_code`.
+4. `UI_AUTO_LOG_LEVEL` hỗ trợ `off`, `error`, `info`; mặc định `info`.
+5. CLI ghi nhận request lifecycle gồm tiếp nhận, từ chối, bắt đầu, hoàn thành/thất bại và phát Response.
+6. Logger failure được cô lập, không làm thay đổi kết quả tác vụ hoặc exit code.
+7. stdout giữ JSON Response; stderr chứa event observability.
+8. Bổ sung `tests/test_observability.py` cho metadata allowlist, logger failure isolation và lifecycle correlation.
+
+### Trạng thái kiểm thử
+
+- Toàn bộ test suite Local: **84 passed** theo output nghiệm thu đã cung cấp.
+- Stage 8: **PASS** trong phạm vi CLI lifecycle observability đã triển khai.
+
+### Giới hạn và ranh giới
+
+- `operation_started` được phát sau khi Android Runtime khởi tạo; thời gian khởi tạo chưa có event riêng.
+- `request_id` chưa có validation/redaction độc lập; allowlist chỉ giới hạn metadata.
+- Chưa có instrumentation xuyên Application/Core/Adapters hoặc distributed tracing.
+- Test dùng FakeRuntime; chưa xác nhận logger trên Android runtime thực của thiết bị.
+- Stage 8 không đồng nghĩa toàn bộ kiến trúc Observability đích đã hoàn thành.
 
 ### Quy tắc duy trì hồ sơ
 

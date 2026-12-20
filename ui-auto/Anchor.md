@@ -257,6 +257,20 @@ Stage 4 — Extract Application — đã được triển khai trong source hi�
 
 Application không import Android implementation. Đây là kết quả tách ranh giới Application của Stage 4; không đồng nghĩa Contracts máy-máy, Thin CLI hoặc toàn bộ kiến trúc đích đã hoàn thành. Bản đồ phụ thuộc và trạng thái triển khai được ghi trong `Progress.md`.
 
+### Stage 8 — Lightweight CLI Lifecycle Observability
+
+Stage 8 bổ sung nền tảng observability nhẹ tại ranh giới CLI, không tạo Observability Port xuyên Application/Core và không triển khai distributed tracing.
+
+- `engine/observability.py` định nghĩa `ObservabilityEvent` và `StderrEventLogger`, xuất structured JSONL qua stderr.
+- Event mang `event_name`, `request_id`, UTC timestamp, severity, `duration_ms` và metadata.
+- Metadata chỉ nhận các trường allowlist: `operation`, `status`, `stage`, `error_code`, `exit_code`.
+- `UI_AUTO_LOG_LEVEL` hỗ trợ `off`, `error`, `info`; mặc định `info`.
+- CLI ghi nhận vòng đời request: `request_received`, `request_rejected`, `operation_started`, `operation_completed` hoặc `operation_failed`, và `response_emitted`.
+- Logger hoạt động best-effort; lỗi ghi log không được làm thay đổi kết quả tác vụ hoặc mã thoát.
+- stdout tiếp tục chỉ chứa JSON Response; event và chẩn đoán nằm trên stderr.
+
+Giới hạn đã xác định: `operation_started` được phát sau khi Android Runtime khởi tạo, nên thời lượng khởi tạo chưa được tách thành giai đoạn riêng. `request_id` được đưa vào event nhưng chưa có validation/redaction độc lập; allowlist hiện áp dụng cho metadata. Phạm vi này chưa phải observability xuyên Application/Core/Adapters và chưa chứng minh hành vi logger trên Android runtime thực.
+
 ## 11. Tiêu chuẩn nghiệm thu kiến trúc
 
 Kiến trúc đạt yêu cầu khi:
