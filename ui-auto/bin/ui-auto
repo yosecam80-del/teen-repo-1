@@ -1,88 +1,650 @@
 #!/data/data/com.termux/files/usr/bin/python3
-"""Thin CLI entrypoint for ui-auto (YADB observation/input + UI2/ADB control + Flow)."""
+"""Thin CLI for human and machine callers."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
+import re
 import sys
+import time
 from pathlib import Path
+from typing import Any, Dict, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from engine.contracts import ControlDriverType  # noqa: E402
+from engine.contracts import (  # noqa: E402
+    ActionResult,
+    ActionStatus,
+    ControlDriverType,
+    ErrorInfo,
+    Evidence,
+    Request,
+    Response,
+    ResponseStatus,
+    normalize_action_status,
+)
 from engine.application import UiAutoApplication  # noqa: E402
-from engine.flow import FlowError  # noqa: E402
+from engine.flow import FlowError, load_and_validate_flow  # noqa: E402
 from engine.reasoning import Selector  # noqa: E402
-from engine.adapters.android.runtime_factory import create_android_runtime  # noqa: E402
+
+
+EXIT_BY_STATUS = {
+    ResponseStatus.VERIFIED: 0,
+    ResponseStatus.FAILED: 1,
+    ResponseStatus.REJECTED: 2,
+    ResponseStatus.UNKNOWN: 4,
+    ResponseStatus.EXECUTED_UNVERIFIED: 5,
+}
+
+SELECTOR_FIELDS = {
+    "text", "exact", "regex", "resource_id", "content_desc",
+    "require_clickable", "require_enabled",
+}
+
+OPERATION_OPTIONS = {
+    "doctor": set(),
+    "scan": {"enable_ocr", "keep_tmp"},
+    "find": {"enable_ocr", "max_scrolls", "scroll_dir"},
+    "tap": {"enable_ocr", "max_scrolls", "scroll_dir", "settle_sec"},
+    "type_text": {"clear_first", "settle_sec"},
+    "long_press": {"duration_ms", "settle_sec"},
+    "swipe": {"duration_ms", "settle_sec"},
+    "keyevent": {"settle_sec"},
+    "wait_for": {"expect_present", "timeout_sec", "poll_sec"},
+    "run_flow_file": {"flow_path"},
+}
+
+COMMON_OPTIONS = {"serial", "driver"}
+
+
+def _create_android_runtime(serial: Optional[str], driver: str) -> Any:
+    # Không import adapter Android cho tới khi Request đã được kiểm tra.
+    from engine.adapters.android.runtime_factory import create_android_runtime
+    return create_android_runtime(serial=serial, driver=driver)
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="ui-auto", description="ui-auto CLI (YADB + UI2/ADB + Flow)")
-    p.add_argument("--serial", default=None, help="Explicit ADB device serial")
-    p.add_argument(
-        "--driver",
-        choices=[d.value for d in ControlDriverType],
-        default=ControlDriverType.ADB.value,
-        help="Explicit control driver for tap/long-press/swipe/keyevent (default: adb)",
+    parser = argparse.ArgumentParser(
+        prog="ui-auto",
+        description="ui-auto CLI (YADB + UI2/ADB + Flow)",
     )
-    sub = p.add_subparsers(dest="cmd", required=True)
+    parser.add_argument("--serial", default=None, help="Explicit ADB device serial")
+    parser.add_argument(
+        "--driver",
+        choices=[item.value for item in ControlDriverType],
+        default=ControlDriverType.ADB.value,
+        help="Control driver (default: adb)",
+    )
+    sub = parser.add_subparsers(dest="cmd", required=True)
 
-    sub.add_parser("doctor", help="Check ADB device, YADB binary, and UI2 availability")
-
-    p_scan = sub.add_parser("scan", help="Capture YADB snapshot and list nodes")
-    p_scan.add_argument("--ocr", action="store_true", help="Also run OCR over YADB screenshot")
+    sub.add_parser("doctor", help="Check ADB, YADB and UI2")
+    scan = sub.add_parser("scan", help="Capture UI snapshot")
+    scan.add_argument("--ocr", action="store_true")
 
     for name in ("find", "tap", "wait"):
-        ps = sub.add_parser(name, help=f"{name} target by selector")
-        ps.add_argument("--text", default=None)
-        ps.add_argument("--exact", action="store_true")
-        ps.add_argument("--regex", default=None)
-        ps.add_argument("--resource-id", default=None)
-        ps.add_argument("--content-desc", default=None)
-        ps.add_argument("--require-clickable", action="store_true")
-        ps.add_argument("--require-enabled", action="store_true")
+        item = sub.add_parser(name, help=f"{name} target by selector")
+        item.add_argument("--text", default=None)
+        item.add_argument("--exact", action="store_true")
+        item.add_argument("--regex", default=None)
+        item.add_argument("--resource-id", default=None)
+        item.add_argument("--content-desc", default=None)
+        item.add_argument("--require-clickable", action="store_true")
+        item.add_argument("--require-enabled", action="store_true")
         if name in ("find", "tap"):
-            ps.add_argument("--ocr", action="store_true")
-            ps.add_argument("--scroll", type=int, default=0, help="Max scroll steps if target not immediately visible")
-            ps.add_argument("--scroll-dir", choices=["down", "up"], default="down")
+            item.add_argument("--ocr", action="store_true")
+            item.add_argument("--scroll", type=int, default=0)
+            item.add_argument("--scroll-dir", choices=["down", "up"], default="down")
         if name == "wait":
-            ps.add_argument("--absent", action="store_true", help="Wait until target is absent")
-            ps.add_argument("--timeout-sec", type=float, default=5.0)
-            ps.add_argument("--poll-sec", type=float, default=0.4)
+            item.add_argument("--absent", action="store_true")
+            item.add_argument("--timeout-sec", type=float, default=5.0)
+            item.add_argument("--poll-sec", type=float, default=0.4)
 
-    p_type = sub.add_parser("type", help="Input Unicode text via YADB -keyboard")
-    p_type.add_argument("text", help="Text to input")
-    p_type.add_argument("--clear", action="store_true", help="Clear field via YADB -keyboardClear first")
+    item = sub.add_parser("type", help="Input Unicode text")
+    item.add_argument("text")
+    item.add_argument("--clear", action="store_true")
 
-    p_lp = sub.add_parser("long-press", help="Long press coordinates via selected control driver (UI2/ADB)")
-    p_lp.add_argument("x", type=int)
-    p_lp.add_argument("y", type=int)
-    p_lp.add_argument("--duration-ms", type=int, default=600)
+    item = sub.add_parser("long-press", help="Long press coordinates")
+    item.add_argument("x", type=int)
+    item.add_argument("y", type=int)
+    item.add_argument("--duration-ms", type=int, default=600)
 
-    p_swipe = sub.add_parser("swipe", help="Swipe via selected control driver (UI2/ADB)")
-    p_swipe.add_argument("x1", type=int)
-    p_swipe.add_argument("y1", type=int)
-    p_swipe.add_argument("x2", type=int)
-    p_swipe.add_argument("y2", type=int)
-    p_swipe.add_argument("--duration-ms", type=int, default=300)
+    item = sub.add_parser("swipe", help="Swipe coordinates")
+    for name in ("x1", "y1", "x2", "y2"):
+        item.add_argument(name, type=int)
+    item.add_argument("--duration-ms", type=int, default=300)
 
-    p_key = sub.add_parser("keyevent", help="Send keyevent via selected control driver (UI2/ADB)")
-    p_key.add_argument("key", help="Key name or code (e.g. BACK, HOME, 4)")
+    item = sub.add_parser("keyevent", help="Send keyevent")
+    item.add_argument("key")
 
-    p_run = sub.add_parser("run", help="Validate and execute a JSON flow file")
-    p_run.add_argument("flow_file", help="Path to flow JSON file")
+    item = sub.add_parser("run", help="Execute a JSON flow file")
+    item.add_argument("flow_file")
+    return parser
 
-    return p
+
+def _strict_json_loads(raw: str) -> Any:
+    def pairs_hook(pairs: list) -> Dict[str, Any]:
+        result: Dict[str, Any] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"duplicate JSON object key: {key}")
+            result[key] = value
+        return result
+
+    def reject_constant(value: str) -> None:
+        raise ValueError(f"invalid JSON numeric constant: {value}")
+
+    return json.loads(
+        raw,
+        object_pairs_hook=pairs_hook,
+        parse_constant=reject_constant,
+    )
+
+
+def _request_id(raw: Any) -> str:
+    if isinstance(raw, dict):
+        value = raw.get("request_id")
+        if isinstance(value, str) and value.strip():
+            return value
+    return "invalid-request"
+
+
+def _error(
+    request_id: str,
+    status: ResponseStatus,
+    code: str,
+    message: str,
+    stage: str,
+    duration_ms: float = 0.0,
+    details: Optional[Dict[str, Any]] = None,
+) -> Response:
+    return Response(
+        request_id=request_id,
+        status=status,
+        error=ErrorInfo(
+            code=code,
+            message=message or code,
+            stage=stage,
+            details=details or {},
+        ),
+        duration_ms=max(0.0, duration_ms),
+    )
+
+
+def _exit_code(response: Response) -> int:
+    if response.error is not None:
+        if response.error.code == "policy_rejected" or response.error.stage == "policy":
+            return 3
+        if response.error.stage in {"adapter", "environment"}:
+            return 6
+    return EXIT_BY_STATUS[response.status]
+
+
+def _emit(response: Response) -> int:
+    print(json.dumps(
+        response.to_dict(),
+        ensure_ascii=False,
+        separators=(",", ":"),
+        allow_nan=False,
+    ))
+    sys.stdout.flush()
+    if response.error is not None:
+        print(
+            f"ui-auto: {response.error.stage}: {response.error.code}: "
+            f"{response.error.message}",
+            file=sys.stderr,
+        )
+    return _exit_code(response)
+
+
+def _expect_object(value: Any, name: str) -> Dict[str, Any]:
+    if not isinstance(value, dict):
+        raise ValueError(f"{name} must be an object")
+    return value
+
+
+def _check_keys(value: Dict[str, Any], allowed: set, name: str) -> None:
+    unknown = set(value) - allowed
+    if unknown:
+        raise ValueError(f"{name} contains unsupported fields: {', '.join(sorted(unknown))}")
+
+
+def _string(value: Any, name: str, allow_empty: bool = False) -> str:
+    if not isinstance(value, str) or (not allow_empty and not value.strip()):
+        raise ValueError(f"{name} must be a {'string' if allow_empty else 'non-empty string'}")
+    return value
+
+
+def _integer(value: Any, name: str, minimum: int = 0) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
+        raise ValueError(f"{name} must be an integer >= {minimum}")
+    return value
+
+
+def _number(value: Any, name: str, minimum: float, exclusive: bool = False) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{name} must be numeric")
+    if not math.isfinite(value) or (value <= minimum if exclusive else value < minimum):
+        raise ValueError(f"{name} is outside its allowed range")
+    return float(value)
+
+
+def _boolean(value: Any, name: str) -> bool:
+    if not isinstance(value, bool):
+        raise ValueError(f"{name} must be boolean")
+    return value
+
+
+def _selector(target: Any) -> Selector:
+    raw = _expect_object(target, "target")
+    _check_keys(raw, SELECTOR_FIELDS, "target")
+    if not any(raw.get(key) for key in ("text", "regex", "resource_id", "content_desc")):
+        raise ValueError("target requires text, regex, resource_id or content_desc")
+
+    for key in ("text", "regex", "resource_id", "content_desc"):
+        if key in raw:
+            _string(raw[key], f"target.{key}", allow_empty=(key == "text"))
+    for key in ("exact", "require_clickable", "require_enabled"):
+        if key in raw:
+            _boolean(raw[key], f"target.{key}")
+
+    if raw.get("regex"):
+        re.compile(raw["regex"])
+
+    return Selector(
+        text=raw.get("text"),
+        exact=raw.get("exact", False),
+        regex=raw.get("regex"),
+        resource_id=raw.get("resource_id"),
+        content_desc=raw.get("content_desc"),
+        require_clickable=raw.get("require_clickable", False),
+        require_enabled=raw.get("require_enabled", False),
+    )
+
+
+def _validate_request(request: Request) -> Tuple[Optional[Selector], Dict[str, Any]]:
+    op = request.operation
+    if op not in OPERATION_OPTIONS:
+        raise ValueError(f"unsupported operation: {op}")
+
+    options = dict(request.options)
+    _check_keys(options, COMMON_OPTIONS | OPERATION_OPTIONS[op], "options")
+
+    if "serial" in options and options["serial"] is not None:
+        _string(options["serial"], "options.serial")
+    driver = options.get("driver", ControlDriverType.ADB.value)
+    if driver not in {item.value for item in ControlDriverType}:
+        raise ValueError(f"unsupported driver: {driver!r}")
+
+    target = request.target
+    selector = None
+
+    if op in {"doctor", "scan"}:
+        if target is not None:
+            raise ValueError(f"{op} does not accept target")
+    elif op in {"find", "tap", "wait_for"}:
+        selector = _selector(target)
+    elif op == "type_text":
+        raw = _expect_object(target, "target")
+        _check_keys(raw, {"text"}, "target")
+        _string(raw.get("text"), "target.text", allow_empty=False)
+    elif op == "long_press":
+        raw = _expect_object(target, "target")
+        _check_keys(raw, {"x", "y"}, "target")
+        _integer(raw.get("x"), "target.x")
+        _integer(raw.get("y"), "target.y")
+    elif op == "swipe":
+        raw = _expect_object(target, "target")
+        _check_keys(raw, {"x1", "y1", "x2", "y2"}, "target")
+        for key in ("x1", "y1", "x2", "y2"):
+            _integer(raw.get(key), f"target.{key}")
+    elif op == "keyevent":
+        raw = _expect_object(target, "target")
+        _check_keys(raw, {"key"}, "target")
+        _string(raw.get("key"), "target.key")
+    elif op == "run_flow_file":
+        if target is not None:
+            raise ValueError("run_flow_file does not accept target")
+        path = _string(options.get("flow_path"), "options.flow_path")
+        # Validate Flow before opening the Android Runtime.
+        load_and_validate_flow(path)
+
+    for key in ("enable_ocr", "keep_tmp", "clear_first", "expect_present"):
+        if key in options:
+            _boolean(options[key], f"options.{key}")
+    if "max_scrolls" in options:
+        _integer(options["max_scrolls"], "options.max_scrolls")
+    if "scroll_dir" in options and options["scroll_dir"] not in {"down", "up"}:
+        raise ValueError("options.scroll_dir must be down or up")
+    if "duration_ms" in options:
+        _integer(options["duration_ms"], "options.duration_ms", minimum=1)
+    if "settle_sec" in options:
+        _number(options["settle_sec"], "options.settle_sec", 0.0)
+    if "timeout_sec" in options:
+        _number(options["timeout_sec"], "options.timeout_sec", 0.0, exclusive=True)
+    if "poll_sec" in options:
+        _number(options["poll_sec"], "options.poll_sec", 0.0, exclusive=True)
+
+    return selector, options
+
+
+def _action_response(request_id: str, result: ActionResult, elapsed: float) -> Response:
+    status = normalize_action_status(result.status)
+    evidence = None
+    error = None
+
+    if result.status == ActionStatus.VERIFIED:
+        refs = [
+            result.evidence[key]
+            for key in ("before_snapshot", "after_snapshot", "snapshot_id")
+            if isinstance(result.evidence.get(key), str) and result.evidence[key]
+        ]
+        evidence = Evidence(
+            source=result.verified_by or "verification",
+            snapshot_refs=list(dict.fromkeys(refs)),
+            details=dict(result.evidence),
+        )
+    else:
+        stage = {
+            ActionStatus.REJECTED: "reasoning",
+            ActionStatus.FAILED: "adapter" if result.exit_code not in (None, 0) else "verification",
+            ActionStatus.UNKNOWN: "verification",
+            ActionStatus.EXECUTED_UNVERIFIED: "execution",
+        }.get(result.status, "application")
+        error = ErrorInfo(
+            code=result.reason or result.status.value.lower(),
+            message=result.reason or result.status.value,
+            stage=stage,
+            details={
+                "action": result.action,
+                "adapter": result.adapter,
+                "adapter_exit_code": result.exit_code,
+            },
+        )
+
+    return Response(
+        request_id=request_id,
+        status=status,
+        data=result.to_dict(),
+        evidence=evidence,
+        error=error,
+        duration_ms=elapsed,
+    )
+
+
+def _dict_response(request_id: str, op: str, data: Dict[str, Any], elapsed: float) -> Response:
+    if op == "doctor":
+        if data.get("ok") is True:
+            return Response(
+                request_id=request_id,
+                status=ResponseStatus.VERIFIED,
+                data=data,
+                evidence=Evidence(source="android_diagnostics", details=data),
+                duration_ms=elapsed,
+            )
+        return _error(request_id, ResponseStatus.FAILED, "diagnostics_failed",
+                      str(data.get("error") or "Android diagnostics failed"),
+                      "adapter", elapsed, data)
+
+    if op == "scan":
+        snapshot_id = data.get("snapshot_id")
+        if data.get("ok") is True and isinstance(snapshot_id, str) and snapshot_id:
+            return Response(
+                request_id=request_id,
+                status=ResponseStatus.VERIFIED,
+                data=data,
+                evidence=Evidence(
+                    source="yadb_snapshot",
+                    snapshot_refs=[snapshot_id],
+                    details={
+                        "xml_status": data.get("xml_status"),
+                        "screenshot_status": data.get("screenshot_status"),
+                        "node_count": data.get("node_count"),
+                    },
+                ),
+                duration_ms=elapsed,
+            )
+        return _error(request_id, ResponseStatus.FAILED, "snapshot_unusable",
+                      "Scan did not produce a usable snapshot with an ID",
+                      "adapter", elapsed, data)
+
+    if op == "find":
+        if data.get("ok") is True and isinstance(data.get("selected"), dict):
+            refs = [data["snapshot_id"]] if isinstance(data.get("snapshot_id"), str) else []
+            return Response(
+                request_id=request_id,
+                status=ResponseStatus.VERIFIED,
+                data=data,
+                evidence=Evidence(
+                    source="yadb_selector_match",
+                    snapshot_refs=refs,
+                    details={
+                        "selected": data["selected"],
+                        "candidate_count": data.get("candidate_count"),
+                    },
+                ),
+                duration_ms=elapsed,
+            )
+        if data.get("ambiguous") is True:
+            return _error(request_id, ResponseStatus.UNKNOWN, "ambiguous_target",
+                          str(data.get("reason") or "Target is ambiguous"),
+                          "reasoning", elapsed, data)
+        return _error(request_id, ResponseStatus.FAILED, "target_not_found",
+                      str(data.get("reason") or "Target was not found"),
+                      "reasoning", elapsed, data)
+
+    # run_flow_file: only aggregate evidence from verified individual steps.
+    if op == "run_flow_file":
+        if data.get("ok") is True:
+            refs = []
+            step_evidence = []
+            all_verified = True
+            for record in data.get("steps", []):
+                result = record.get("result") if isinstance(record, dict) else None
+                if not isinstance(result, dict) or result.get("status") != "VERIFIED":
+                    all_verified = False
+                    continue
+                source = result.get("verified_by")
+                proof = result.get("evidence")
+                if not isinstance(source, str) or not source or not isinstance(proof, dict):
+                    all_verified = False
+                    continue
+                step_evidence.append({"source": source, "details": proof})
+                for key in ("before_snapshot", "after_snapshot", "snapshot_id"):
+                    value = proof.get(key)
+                    if isinstance(value, str) and value:
+                        refs.append(value)
+            if all_verified and step_evidence:
+                return Response(
+                    request_id=request_id,
+                    status=ResponseStatus.VERIFIED,
+                    data=data,
+                    evidence=Evidence(
+                        source="flow_step_verification",
+                        snapshot_refs=list(dict.fromkeys(refs)),
+                        details={"steps": step_evidence},
+                    ),
+                    duration_ms=elapsed,
+                )
+            return _error(request_id, ResponseStatus.EXECUTED_UNVERIFIED,
+                          "flow_evidence_incomplete",
+                          "Flow completed without complete step verification evidence",
+                          "verification", elapsed, data)
+
+        statuses = {
+            record.get("status")
+            for record in data.get("steps", [])
+            if isinstance(record, dict)
+        }
+        if "UNKNOWN" in statuses:
+            status = ResponseStatus.UNKNOWN
+        elif "REJECTED" in statuses:
+            status = ResponseStatus.REJECTED
+        elif "EXECUTED_UNVERIFIED" in statuses:
+            status = ResponseStatus.EXECUTED_UNVERIFIED
+        else:
+            status = ResponseStatus.FAILED
+        return _error(request_id, status, "flow_failed",
+                      "One or more Flow steps did not complete successfully",
+                      "workflow", elapsed, data)
+
+    return _error(request_id, ResponseStatus.REJECTED, "unsupported_operation",
+                  f"unsupported operation: {op}", "interface", elapsed)
+
+
+def _dispatch(app: UiAutoApplication, request: Request, selector: Optional[Selector],
+              options: Dict[str, Any]) -> Any:
+    op = request.operation
+    target = request.target or {}
+
+    if op == "doctor":
+        return app.doctor()
+    if op == "scan":
+        return app.scan(
+            enable_ocr=options.get("enable_ocr", False),
+            keep_tmp=options.get("keep_tmp", False),
+        )
+    if op == "find":
+        return app.find(
+            selector,
+            enable_ocr=options.get("enable_ocr", False),
+            max_scrolls=options.get("max_scrolls", 0),
+            scroll_dir=options.get("scroll_dir", "down"),
+        )
+    if op == "tap":
+        return app.tap_selector(
+            selector,
+            enable_ocr=options.get("enable_ocr", False),
+            max_scrolls=options.get("max_scrolls", 0),
+            scroll_dir=options.get("scroll_dir", "down"),
+            settle_sec=options.get("settle_sec", 0.4),
+        )
+    if op == "type_text":
+        return app.type_text(
+            target["text"],
+            clear_first=options.get("clear_first", False),
+            settle_sec=options.get("settle_sec", 0.4),
+        )
+    if op == "long_press":
+        return app.long_press(
+            target["x"], target["y"],
+            duration_ms=options.get("duration_ms", 600),
+            settle_sec=options.get("settle_sec", 0.4),
+        )
+    if op == "swipe":
+        return app.swipe(
+            target["x1"], target["y1"], target["x2"], target["y2"],
+            duration_ms=options.get("duration_ms", 300),
+            settle_sec=options.get("settle_sec", 0.4),
+        )
+    if op == "keyevent":
+        return app.keyevent(
+            target["key"],
+            settle_sec=options.get("settle_sec", 0.4),
+        )
+    if op == "wait_for":
+        return app.wait_for(
+            selector,
+            expect_present=options.get("expect_present", True),
+            timeout_sec=options.get("timeout_sec", 5.0),
+            poll_sec=options.get("poll_sec", 0.4),
+        )
+    if op == "run_flow_file":
+        return app.run_flow_file(options["flow_path"])
+    raise ValueError(f"unsupported operation: {op}")
+
+
+def _exception_response(request_id: str, exc: Exception, elapsed: float) -> Response:
+    adapter_error = (
+        type(exc).__name__ in {"DeviceError", "YadbError"}
+        or type(exc).__module__.startswith("engine.adapters.android")
+    )
+    return _error(
+        request_id,
+        ResponseStatus.FAILED,
+        "adapter_error" if adapter_error else "execution_error",
+        str(exc) or type(exc).__name__,
+        "adapter" if adapter_error else "application",
+        elapsed,
+        {"exception_type": type(exc).__name__},
+    )
+
+
+def _main_json() -> int:
+    started = time.monotonic()
+    raw: Any = None
+    try:
+        raw = _strict_json_loads(sys.stdin.read())
+    except Exception as exc:
+        response = _error(
+            "invalid-request", ResponseStatus.REJECTED,
+            "invalid_json", str(exc), "interface",
+            (time.monotonic() - started) * 1000.0,
+        )
+        return _emit(response)
+
+    request_id = _request_id(raw)
+    try:
+        request = Request.from_dict(raw)
+        selector, options = _validate_request(request)
+    except Exception as exc:
+        response = _error(
+            request_id, ResponseStatus.REJECTED,
+            "invalid_request", str(exc), "interface",
+            (time.monotonic() - started) * 1000.0,
+        )
+        return _emit(response)
+
+    try:
+        runtime = _create_android_runtime(
+            serial=options.get("serial"),
+            driver=options.get("driver", ControlDriverType.ADB.value),
+        )
+    except Exception as exc:
+        response = _exception_response(
+            request_id, exc, (time.monotonic() - started) * 1000.0
+        )
+        return _emit(response)
+
+    app = UiAutoApplication(runtime)
+    try:
+        result = _dispatch(app, request, selector, options)
+        elapsed = (time.monotonic() - started) * 1000.0
+        if isinstance(result, ActionResult):
+            response = _action_response(request_id, result, elapsed)
+        elif isinstance(result, dict):
+            response = _dict_response(request_id, request.operation, result, elapsed)
+        else:
+            response = _error(
+                request_id, ResponseStatus.FAILED,
+                "invalid_application_result",
+                f"Unsupported result type: {type(result).__name__}",
+                "application", elapsed,
+            )
+    except FlowError as exc:
+        response = _error(
+            request_id, ResponseStatus.REJECTED,
+            "invalid_flow", str(exc), "interface",
+            (time.monotonic() - started) * 1000.0,
+        )
+    except Exception as exc:
+        response = _exception_response(
+            request_id, exc, (time.monotonic() - started) * 1000.0
+        )
+    return _emit(response)
 
 
 def main(argv: list[str]) -> int:
+    if argv == ["--json-stdin"]:
+        return _main_json()
+    if "--json-stdin" in argv:
+        raise SystemExit("--json-stdin must be used alone")
+
     args = build_parser().parse_args(argv)
-    app = UiAutoApplication(
-        create_android_runtime(serial=args.serial, driver=args.driver)
-    )
+    app = UiAutoApplication(_create_android_runtime(args.serial, args.driver))
 
     if args.cmd == "doctor":
         out = app.doctor()
@@ -105,7 +667,10 @@ def main(argv: list[str]) -> int:
         return 0 if res.ok else 1
 
     if args.cmd == "swipe":
-        res = app.swipe(args.x1, args.y1, args.x2, args.y2, duration_ms=args.duration_ms)
+        res = app.swipe(
+            args.x1, args.y1, args.x2, args.y2,
+            duration_ms=args.duration_ms,
+        )
         print(json.dumps(res.to_dict(), ensure_ascii=False, indent=2))
         return 0 if res.ok else 1
 
@@ -118,12 +683,14 @@ def main(argv: list[str]) -> int:
         try:
             out = app.run_flow_file(args.flow_file)
         except FlowError as exc:
-            print(json.dumps({"ok": False, "status": "REJECTED", "error": str(exc)}, ensure_ascii=False, indent=2))
+            print(json.dumps({
+                "ok": False, "status": "REJECTED", "error": str(exc)
+            }, ensure_ascii=False, indent=2))
             return 1
         print(json.dumps(out, ensure_ascii=False, indent=2))
         return 0 if out.get("ok") else 1
 
-    sel = Selector(
+    selector = Selector(
         text=args.text,
         exact=args.exact,
         regex=args.regex,
@@ -132,27 +699,27 @@ def main(argv: list[str]) -> int:
         require_clickable=args.require_clickable,
         require_enabled=args.require_enabled,
     )
-
     if args.cmd == "find":
-        out = app.find(sel, enable_ocr=args.ocr, max_scrolls=args.scroll, scroll_dir=args.scroll_dir)
+        out = app.find(
+            selector, enable_ocr=args.ocr,
+            max_scrolls=args.scroll, scroll_dir=args.scroll_dir,
+        )
         print(json.dumps(out, ensure_ascii=False, indent=2))
         return 0 if out.get("ok") else 1
-
     if args.cmd == "tap":
-        res = app.tap_selector(sel, enable_ocr=args.ocr, max_scrolls=args.scroll, scroll_dir=args.scroll_dir)
-        print(json.dumps(res.to_dict(), ensure_ascii=False, indent=2))
-        return 0 if res.ok else 1
-
-    if args.cmd == "wait":
-        res = app.wait_for(
-            sel,
-            expect_present=not args.absent,
-            timeout_sec=args.timeout_sec,
-            poll_sec=args.poll_sec,
+        res = app.tap_selector(
+            selector, enable_ocr=args.ocr,
+            max_scrolls=args.scroll, scroll_dir=args.scroll_dir,
         )
         print(json.dumps(res.to_dict(), ensure_ascii=False, indent=2))
         return 0 if res.ok else 1
-
+    if args.cmd == "wait":
+        res = app.wait_for(
+            selector, expect_present=not args.absent,
+            timeout_sec=args.timeout_sec, poll_sec=args.poll_sec,
+        )
+        print(json.dumps(res.to_dict(), ensure_ascii=False, indent=2))
+        return 0 if res.ok else 1
     return 2
 
 
