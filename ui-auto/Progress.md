@@ -57,7 +57,7 @@ ui-auto/
 
 Validation JSON tập trung tại `_require_dict()` và `_require_json_value()`: kiểm tra đệ quy dict/list, yêu cầu object key là chuỗi, chỉ chấp nhận giá trị JSON hợp lệ, số thực hữu hạn; từ chối kiểu không hỗ trợ và circular reference. Shared reference không tạo chu trình vẫn hợp lệ.
 
-Các contracts đã có serialize/deserialize qua JSON thực tế trong test. Việc tích hợp đầy đủ JSON stdin/stdout và exit code ở Thin CLI vẫn là phạm vi riêng, chưa được coi là hoàn thành.
+Các contracts đã có serialize/deserialize qua JSON thực tế trong test. Thin CLI đã tích hợp JSON stdin/stdout, strict request validation, stdout/stderr separation và exit code chuẩn hóa; Stage 6 được nghiệm thu theo bằng chứng Local ghi tại mục Stage 6.
 
 ### `engine/ports.py`
 
@@ -170,7 +170,7 @@ Kiểm thử Runtime bao gồm fake Ports và AST import-boundary, kiểm tra c�
 | 3 | Decouple Core from Android | PASS |
 | 4 | Extract Application | PASS |
 | 5 | Normalize Contracts | PASS |
-| 6 | Thin CLI | Chưa bắt đầu |
+| 6 | Thin CLI | PASS |
 | 7 | Architecture tests | Chưa bắt đầu |
 
 ## 9. Stage 3 — phạm vi đã thực hiện
@@ -194,10 +194,10 @@ Kiểm thử Runtime bao gồm fake Ports và AST import-boundary, kiểm tra c�
 
 ## 10. Giới hạn và UNKNOWN
 
-- Public Request/Response contracts, schema version và strict JSON validation đã có trong source. Tuy nhiên, Thin CLI cho JSON stdin/stdout cùng exit code chuẩn hóa vẫn chưa được triển khai/nghiệm thu.
+- Stage 6 — Thin CLI đã triển khai và nghiệm thu PASS theo bằng chứng Local tại mục Stage 6.
 - Chưa có adapter ngoài Android.
 - Chưa có observability thống nhất xuyên Interface/Application/Core/Adapters.
-- Stage 5 đã PASS; Stage 6–7 chưa bắt đầu.
+- Stage 5 và Stage 6 đã PASS; Stage 7 chưa bắt đầu.
 
 ## 10. Stage 4 — Extract Application
 
@@ -256,6 +256,39 @@ Các kết quả kiểm thử là bằng chứng Local do người dùng gửi. 
 - Không trộn trạng thái nội bộ `ActionStatus` với public `ResponseStatus`.
 - Không coi việc hoàn thiện Contracts là hoàn thiện Thin CLI.
 - JSON stdin/stdout, stdout/stderr separation và exit code chuẩn hóa vẫn thuộc Stage 6.
+
+## Stage 6 — Thin CLI
+
+### Phạm vi đã triển khai trong source
+
+1. CLI hỗ trợ chế độ machine interface qua `--json-stdin`, nhận một JSON request từ stdin.
+2. Strict JSON parser từ chối duplicate keys và giá trị số không hữu hạn.
+3. Request được kiểm tra schema, operation, target và options trước khi tạo Android Runtime.
+4. Application dispatch các operation được hỗ trợ; CLI chuyển kết quả thành public Response contract.
+5. stdout chỉ xuất một JSON object trên một dòng; chẩn đoán được đưa qua stderr.
+6. Exit code được chuẩn hóa theo kết quả: `0` verified, `1` failed, `2` rejected/invalid request, `3` policy rejected, `4` unknown, `5` executed but unverified, `6` adapter/environment failure.
+7. Legacy CLI tiếp tục được giữ lại.
+8. `tests/test_cli.py` kiểm thử contract output, status/exit mapping, strict JSON rejection, validation trước runtime creation, ambiguous target và legacy CLI.
+
+### Bằng chứng kiểm thử Local do người dùng cung cấp
+
+- CLI-focused tests: **17 passed**.
+- Toàn bộ test suite: **77 passed in 0.46s**.
+- Môi trường kiểm thử: Python 3.14.10, pytest 9.2.0.
+- Điều kiện chạy toàn bộ suite đã PASS: working directory tại Source root `ui-auto/` và `PYTHONPATH` trỏ tới Source root.
+- Lần chạy từ thư mục home trước đó lỗi collection `ModuleNotFoundError: No module named 'engine'`; chạy lại đúng working directory và PYTHONPATH thì toàn bộ 77 tests PASS. Đây là khác biệt về import path khi khởi chạy pytest, không phải bằng chứng lỗi logic source.
+- Cloud HEAD được người dùng đồng bộ và xác nhận: `74ac0ae2f5d7c086d3eda4b09cf14f456ee0384e`.
+- Output Local sau đồng bộ ghi nhận working tree sạch và `git diff HEAD --stat` rỗng trước lần cập nhật hồ sơ này.
+
+Các kết quả kiểm thử là bằng chứng Local do người dùng gửi. Source Cloud xác nhận implementation và test coverage; không thay thế bằng chứng runtime.
+
+### Ranh giới bảo toàn
+
+- Không thay đổi Contracts đã chuẩn hóa ở Stage 5.
+- Không đưa logic nghiệp vụ vào CLI; CLI chỉ tiếp nhận, validate, dispatch và serialize kết quả qua Application.
+- Không xóa hoặc thay thế legacy CLI.
+- Stage 7 — Architecture tests vẫn chưa bắt đầu.
+- PASS của Stage 6 không đồng nghĩa toàn bộ kiến trúc đích đã hoàn thành.
 
 ## 11. Nguyên tắc bằng chứng
 
