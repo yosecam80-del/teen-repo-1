@@ -400,7 +400,7 @@ Khi hai nguồn mâu thuẫn, ghi nhận riêng và xác minh tại đúng đi�
 <!-- TEMP-STAGE-11-ANCHOR:BEGIN -->
 ## TEMP — Stage 11: Runtime Intelligence & Quality Validation
 
-**Session hiện tại:** `stage-11-2-20261221T123622-31010`
+**Session hiện tại:** `stage-11-3-20261221T123911-620`
 **11.1 Runtime Baseline:** PASS trong phạm vi khảo sát môi trường và regression.
 - Android 17 / SDK 37; thiết bị Xiaomi ARM64.
 - ADB 37.0.0; một thiết bị online tại serial được xác minh `127.0.0.1:5555`.
@@ -410,14 +410,18 @@ Khi hai nguồn mâu thuẫn, ghi nhận riêng và xác minh tại đúng đi�
 - CLI help PASS; không cài package, không sửa source.
 - Serial lịch sử trong hồ sơ không còn là serial của phiên khảo sát mới; luôn dùng serial được runtime xác nhận.
 
-**11.2 Observation Integrity:** Đang kiểm chứng bằng ba lượt capture chỉ đọc.
+**11.2 Observation Integrity:** PASS — ba lượt capture chỉ đọc.
 - Kiểm tra XML/PNG, SHA-256, PNG dimensions và XML bounds.
-- Đối chiếu rotation XML với Snapshot.orientation.
-- Kiểm tra snapshot ID/timestamp, local cleanup và remote cleanup.
+- XML rotation đọc được; Snapshot.orientation hiện luôn None trong source. Đây là thiếu sót ánh xạ dữ liệu, chưa kiểm chứng màn hình xoay khác.
+- Snapshot ID/timestamp hợp lệ; local và remote cleanup đều PASS trong ba lượt.
+- Không phát hành thao tác UI.
+
+**11.3 Context & Reasoning Accuracy:** IN_PROGRESS — chỉ quan sát và kiểm thử selector bằng dữ liệu tổng hợp.
+- Kiểm tra tiếng Việt có dấu/không dấu, resource ID, content description và selector mơ hồ.
+- Kiểm tra OCR-only node, class, scrollable và stale snapshot.
 - Không phát hành thao tác UI.
 
 ### Các chặng tiếp theo
-- 11.3 Context & Reasoning Accuracy.
 - 11.4 Execution & Verification Integrity.
 - 11.5 Performance & Efficiency.
 - 11.6 Resilience & Recovery.
