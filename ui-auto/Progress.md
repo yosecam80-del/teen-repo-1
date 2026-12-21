@@ -77,8 +77,8 @@ Các Port biểu diễn capability trung lập; không chứa implementation And
 
 - `engine/adapters/android/device.py`: `AdbDevice`, `DeviceError`, giao tiếp ADB.
 - `engine/adapters/android/yadb.py`: `YadbProvider`, quan sát UI, screenshot, nhập liệu và cleanup.
-- `engine/adapters/android/control.py`: các control driver và `create_control_driver`.
-- `engine/adapters/android/runtime_factory.py`: composition factory tạo Device/YADB/control driver, đóng gói diagnostics Android và inject capability vào Runtime.
+- `engine/adapters/android/control.py`: `AdbControlDriver` hiện thực `ControlPort` bằng `adb shell input`; `create_control_driver()` luôn tạo adapter ADB duy nhất.
+- `engine/adapters/android/runtime_factory.py`: composition factory tạo `AdbDevice`, `YadbProvider` và `AdbControlDriver`, đóng gói diagnostics Android rồi inject capability vào Runtime.
 - `engine/device.py`, `engine/yadb.py`, `engine/control_drivers.py`: compatibility re-export; được giữ lại trong Stage 3.
 
 ## 5. Core hiện tại và quan hệ phụ thuộc
@@ -116,13 +116,12 @@ Xử lý Snapshot, Node, lựa chọn mục tiêu, điều hướng và xác min
 
 ### `bin/ui-auto`
 
-CLI gọi `create_android_runtime(serial=args.serial, driver=args.driver)` để tạo Android Runtime, bọc Runtime trong `UiAutoApplication`, sau đó ủy quyền các use case cho Application. Tham số `--serial`, `--driver` và giao diện lệnh hiện hữu được giữ lại.
+CLI gọi `create_android_runtime(serial=args.serial)` để tạo Android Runtime, bọc Runtime trong `UiAutoApplication`, sau đó ủy quyền các use case cho Application. CLI vẫn giữ `--serial` và `--driver` vì tương thích giao diện; `--driver` chỉ chấp nhận `adb`. Factory không nhận tham số chọn driver và không có backend điều khiển thay thế.
 
 ## 6. Đồ thị phụ thuộc thực tế sau Stage 3
 
 ```text
 bin/ui-auto
-    ├── engine.contracts.ControlDriverType
     ├── engine.application.UiAutoApplication
     │     ├── ApplicationRuntimePort
     │     └── engine.flow
@@ -131,7 +130,7 @@ bin/ui-auto
     └── engine.adapters.android.runtime_factory
           ├── AdbDevice
           ├── YadbProvider
-          ├── Android ControlDriver
+          ├── AdbControlDriver
           └── UiAutoRuntime(Ports + diagnostics callback)
 
 engine.application
@@ -150,7 +149,6 @@ engine.runtime
 engine.runtime -X-> engine.flow
 engine.runtime -X-> Android implementations
 engine.runtime -X-> compatibility modules
-engine.runtime -X-> ControlDriverType
 engine.application -X-> Android implementations
 ```
 
@@ -179,6 +177,7 @@ Kiểm thử Runtime bao gồm fake Ports và AST import-boundary, kiểm tra c�
 | 7 | Architecture tests | PASS |
 | 8 | Lightweight CLI Lifecycle Observability | PASS |
 | 9 | Runtime Initialization Observability | PASS |
+| 10 | Android control consolidation (ADB-only) | PASS |
 
 ## 9. Stage 3 — phạm vi đã thực hiện
 
@@ -389,6 +388,11 @@ Khi hai nguồn mâu thuẫn, ghi nhận riêng và xác minh tại đúng đi�
 5. Observation sau hành động và Verification đánh giá hậu điều kiện. Gửi lệnh thành công chỉ là `EXECUTED_UNVERIFIED`, không tự nâng thành `VERIFIED`.
 
 ### Trạng thái nghiệm thu
-- Source mutation và kiểm thử Stage 10 đang chờ kết quả chạy Local.
-- Chỉ ghi PASS sau khi legacy control-backend references không còn trong source, test suite đúng Source root thành công và diff được kiểm tra.
-- Cloud source chỉ được cập nhật sau khi Bosz đồng bộ Local; output Local là bằng chứng thực thi, không được suy diễn từ source Cloud.
+- Stage 10: **PASS** theo bằng chứng Local do Bosz cung cấp.
+- Toàn bộ test suite tại Source root: **93 passed**, exit code `0`.
+- Quét source Python và Markdown không còn tham chiếu `ui2` hoặc `uiautomator2`.
+- `git diff --check`: exit code `0`.
+- Android control chỉ có `AdbControlDriver`; `runtime_factory.py` inject adapter này vào `ControlPort`. CLI giữ `--driver` để tương thích nhưng chỉ chấp nhận `adb`; factory chỉ nhận `serial`.
+- YADB tiếp tục đảm nhiệm quan sát UI, screenshot và nhập/xóa văn bản; ADB đảm nhiệm tap, long-press, swipe và keyevent.
+- Gửi lệnh thành công không tự chứng minh mục tiêu hoàn tất; chỉ nâng thành `VERIFIED` khi có bằng chứng hậu điều kiện.
+- Kết quả kiểm thử là bằng chứng Local; Cloud source chỉ phản ánh hồ sơ sau khi Bosz đồng bộ Local lên repository.
