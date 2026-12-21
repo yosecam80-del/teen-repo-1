@@ -396,3 +396,34 @@ Khi hai nguồn mâu thuẫn, ghi nhận riêng và xác minh tại đúng đi�
 - YADB tiếp tục đảm nhiệm quan sát UI, screenshot và nhập/xóa văn bản; ADB đảm nhiệm tap, long-press, swipe và keyevent.
 - Gửi lệnh thành công không tự chứng minh mục tiêu hoàn tất; chỉ nâng thành `VERIFIED` khi có bằng chứng hậu điều kiện.
 - Kết quả kiểm thử là bằng chứng Local; Cloud source chỉ phản ánh hồ sơ sau khi Bosz đồng bộ Local lên repository.
+
+<!-- TEMP-STAGE-11-ANCHOR:BEGIN -->
+## TEMP — Stage 11: Runtime Intelligence & Quality Validation
+
+**Session:** `stage-11-1-20261221T123051-27116`
+**Trạng thái:** Đang khảo sát 11.1; chưa có kết luận nghiệm thu.
+**Phạm vi:** Kiểm chứng runtime và chất lượng bằng bằng chứng Local. Không tự mở rộng backend, dependency, Contracts hoặc hành vi UI.
+
+### Mục tiêu
+Đánh giá hệ thống theo 7 trục: hiểu ngữ cảnh, độ chính xác, tốc độ, chất lượng, hiệu quả, độ hoàn thiện giao diện CLI/máy-máy và độ ổn định luồng.
+
+### Các chặng
+- **11.1 Runtime Baseline:** Python, dependency, ADB, thiết bị, YADB, CLI, regression baseline.
+- **11.2 Observation Integrity:** XML/ảnh, bounds, kích thước/orientation, snapshot ID/timestamp/hash, cleanup và lỗi capture.
+- **11.3 Context & Reasoning Accuracy:** tiếng Việt có/không dấu, selector đa thuộc tính, phần tử trùng, OCR-only, snapshot cũ và vùng cuộn.
+- **11.4 Execution & Verification Integrity:** phân vai YADB/ADB, hậu điều kiện, trạng thái EXECUTED_UNVERIFIED/VERIFIED, chống retry mù.
+- **11.5 Performance & Efficiency:** đo P50/P95, thời gian từng tầng, capture/retry và tài nguyên nếu đo được.
+- **11.6 Resilience & Recovery:** mất ADB, YADB timeout, snapshot lỗi, mục tiêu biến mất, timeout và Flow bị gián đoạn.
+- **11.7 Acceptance & Optimization Decision:** tổng hợp PASS/FAIL/UNKNOWN, nguyên nhân gốc và quyết định tối ưu dựa trên số đo.
+
+### Ranh giới an toàn
+- 11.1 chỉ khảo sát và chạy regression test; không gửi thao tác UI.
+- Không cài đặt hoặc nâng cấp package.
+- Không thay đổi source, Contracts, dependency hay kiến trúc trong các bước kiểm chứng nếu chưa có phê duyệt riêng.
+- Mọi thử nghiệm có tác dụng phụ trên thiết bị phải được tách riêng và xin duyệt trước.
+- Không suy ra VERIFIED chỉ từ việc lệnh ADB trả mã 0.
+- Khi chặng hoàn tất, thay khối TEMP này bằng kết luận kỹ thuật có bằng chứng; không giữ nhật ký lệnh hoặc output thô trong hồ sơ kiến trúc.
+
+### Điểm dừng hiện tại
+Đang thực hiện **11.1 Runtime Baseline**. Chờ output Local để phân loại PASS/FAIL/UNKNOWN và xác định bước tiếp theo.
+<!-- TEMP-STAGE-11-ANCHOR:END -->
