@@ -5,11 +5,11 @@ from __future__ import annotations
 from pathlib import Path
 
 from engine.actions import ActionEngine
-from engine.contracts import ActionStatus, BranchStatus, CommandResult, Snapshot
+from engine.contracts import ActionStatus, Bounds, BranchStatus, CommandResult, Node, Provenance, Snapshot
 from engine.control_drivers import AdbControlDriver
 from engine.device import AdbDevice
 from engine.perception import parse_yadb_xml
-from engine.reasoning import Selector, select_target
+from engine.reasoning import Selector, normalize_text, select_target
 from engine.verification import verify_snapshot_changed
 from engine.yadb import YadbProvider
 
@@ -78,3 +78,44 @@ def test_adb_control_driver_routing_and_verification_gate() -> None:
     assert res_diff.status == ActionStatus.VERIFIED
     assert res_diff.ok is True
     assert res_diff.verified_by == "yadb_snapshot_diff"
+
+
+def test_normalize_text_removes_vietnamese_d_stroke() -> None:
+    assert normalize_text("Đăng nhập") == "dang nhap"
+    assert normalize_text("đĂNG NHẬP") == "dang nhap"
+    assert normalize_text("  Đăng   nhập  ") == "dang nhap"
+
+
+def test_select_target_matches_vietnamese_d_stroke_without_exact_mode() -> None:
+    node = Node(
+        node_id="login",
+        provenance=Provenance.YADB_TREE,
+        bounds=Bounds(10, 20, 110, 80),
+        text="Đăng nhập",
+        clickable=True,
+        enabled=True,
+        confidence=1.0,
+    )
+
+    result = select_target([node], Selector(text="dang nhap"))
+
+    assert result.ambiguous is False
+    assert result.selected is not None
+    assert result.selected.node.node_id == "login"
+
+
+def test_select_target_exact_text_remains_accent_sensitive() -> None:
+    node = Node(
+        node_id="login",
+        provenance=Provenance.YADB_TREE,
+        bounds=Bounds(10, 20, 110, 80),
+        text="Đăng nhập",
+        clickable=True,
+        enabled=True,
+        confidence=1.0,
+    )
+
+    result = select_target([node], Selector(text="dang nhap", exact=True))
+
+    assert result.selected is None
+    assert result.reason == "no_match"

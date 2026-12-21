@@ -33,7 +33,7 @@ class SelectionResult:
 def normalize_text(value: str) -> str:
     nfkd = unicodedata.normalize("NFKD", value)
     stripped = "".join(ch for ch in nfkd if not unicodedata.combining(ch))
-    return " ".join(stripped.lower().split())
+    return " ".join(stripped.lower().replace("đ", "d").split())
 
 
 def is_snapshot_stale(snapshot: Snapshot, max_age_ms: int = 5000, now_ms: Optional[int] = None) -> bool:
