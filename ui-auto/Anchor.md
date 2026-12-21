@@ -239,8 +239,8 @@ Stage 3 — Decouple Core from Android — đã hoàn tất và được kiểm 
 - `engine/runtime.py` nhận `ObservationPort`, `TextInputPort`, `ControlPort` và diagnostics callback qua constructor.
 - Runtime tạo `ObservationManager` và `ActionEngine` từ capability được inject; `doctor()` ủy quyền diagnostics callback.
 - Runtime không tự tạo Android implementation, không import compatibility modules và không phụ thuộc `ControlDriverType`.
-- Android composition nằm tại `engine/adapters/android/runtime_factory.py`; factory tạo Device/YADB/control driver và inject vào Runtime.
-- `bin/ui-auto` gọi `create_android_runtime(serial=args.serial, driver=args.driver)`, giữ giao diện CLI hiện có.
+- Android composition nằm tại `engine/adapters/android/runtime_factory.py`; factory nhận `serial`, tạo `AdbDevice`, `YadbProvider` và `AdbControlDriver`, rồi inject các capability vào Runtime. ADB là control backend duy nhất.
+- `bin/ui-auto` gọi `create_android_runtime(serial=args.serial)`. CLI vẫn giữ `--serial` và `--driver` vì tương thích giao diện; `--driver` chỉ chấp nhận `adb`. Factory không nhận tham số chọn driver.
 - `tests/test_runtime_injection.py` kiểm thử fake Ports và ranh giới import bằng AST, gồm cả module lẫn symbol bị cấm.
 - Kiểm thử Runtime bao gồm fake Ports và AST import-boundary, kiểm tra cả module lẫn symbol Android bị cấm.
 
