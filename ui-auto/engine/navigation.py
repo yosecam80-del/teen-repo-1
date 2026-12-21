@@ -1,6 +1,4 @@
-"""Smart scroll helper: selects scrollable container by evidence, swipes via
-ActionEngine (UI2/ADB), and re-observes via ObservationManager (YADB).
-"""
+"""Smart scroll helper: selects scrollable containers by evidence, dispatches via ActionEngine, and re-observes through YADB."""
 
 from __future__ import annotations
 

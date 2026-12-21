@@ -1,4 +1,4 @@
-"""Runtime orchestrator: YADB observation/input + explicit UI2/ADB control + Verification + Flow."""
+"""Runtime orchestrator: YADB observation/input + ADB control + verification + Flow."""
 
 from __future__ import annotations
 

@@ -390,5 +390,5 @@ Khi hai nguồn mâu thuẫn, ghi nhận riêng và xác minh tại đúng đi�
 
 ### Trạng thái nghiệm thu
 - Source mutation và kiểm thử Stage 10 đang chờ kết quả chạy Local.
-- Chỉ ghi PASS sau khi UI2 references không còn trong source thuộc phạm vi, test suite đúng Source root thành công và diff được kiểm tra.
+- Chỉ ghi PASS sau khi legacy control-backend references không còn trong source, test suite đúng Source root thành công và diff được kiểm tra.
 - Cloud source chỉ được cập nhật sau khi Bosz đồng bộ Local; output Local là bằng chứng thực thi, không được suy diễn từ source Cloud.

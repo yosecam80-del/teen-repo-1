@@ -25,7 +25,7 @@ class ControlDriver(Protocol):
 class AdbControlDriver:
     """Raw ADB input driver (`adb shell input ...`)."""
 
-    name = ControlDriverType.ADB.value
+    name = "adb"
 
     def __init__(self, device: DevicePort) -> None:
         self.device = device
