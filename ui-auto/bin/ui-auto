@@ -19,7 +19,6 @@ if str(ROOT) not in sys.path:
 from engine.contracts import (  # noqa: E402
     ActionResult,
     ActionStatus,
-    ControlDriverType,
     ErrorInfo,
     Evidence,
     Request,
@@ -62,27 +61,27 @@ OPERATION_OPTIONS = {
 COMMON_OPTIONS = {"serial", "driver"}
 
 
-def _create_android_runtime(serial: Optional[str], driver: str) -> Any:
+def _create_android_runtime(serial: Optional[str]) -> Any:
     # Không import adapter Android cho tới khi Request đã được kiểm tra.
     from engine.adapters.android.runtime_factory import create_android_runtime
-    return create_android_runtime(serial=serial, driver=driver)
+    return create_android_runtime(serial=serial)
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="ui-auto",
-        description="ui-auto CLI (YADB + UI2/ADB + Flow)",
+        description="ui-auto CLI (YADB + ADB + Flow)",
     )
     parser.add_argument("--serial", default=None, help="Explicit ADB device serial")
     parser.add_argument(
         "--driver",
-        choices=[item.value for item in ControlDriverType],
-        default=ControlDriverType.ADB.value,
-        help="Control driver (default: adb)",
+        choices=["adb"],
+        default="adb",
+        help="Android control driver (ADB only)",
     )
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    sub.add_parser("doctor", help="Check ADB, YADB and UI2")
+    sub.add_parser("doctor", help="Check ADB and YADB")
     scan = sub.add_parser("scan", help="Capture UI snapshot")
     scan.add_argument("--ocr", action="store_true")
 
@@ -292,8 +291,8 @@ def _validate_request(request: Request) -> Tuple[Optional[Selector], Dict[str, A
 
     if "serial" in options and options["serial"] is not None:
         _string(options["serial"], "options.serial")
-    driver = options.get("driver", ControlDriverType.ADB.value)
-    if driver not in {item.value for item in ControlDriverType}:
+    driver = options.get("driver", "adb")
+    if driver != "adb":
         raise ValueError(f"unsupported driver: {driver!r}")
 
     target = request.target
@@ -664,7 +663,6 @@ def _main_json() -> int:
     try:
         runtime = _create_android_runtime(
             serial=options.get("serial"),
-            driver=options.get("driver", ControlDriverType.ADB.value),
         )
     except Exception as exc:
         runtime_duration = (time.monotonic() - runtime_started) * 1000.0
@@ -776,7 +774,7 @@ def main(argv: list[str]) -> int:
         raise SystemExit("--json-stdin must be used alone")
 
     args = build_parser().parse_args(argv)
-    app = UiAutoApplication(_create_android_runtime(args.serial, args.driver))
+    app = UiAutoApplication(_create_android_runtime(args.serial))
 
     if args.cmd == "doctor":
         out = app.doctor()

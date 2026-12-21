@@ -1,4 +1,4 @@
-"""Action Engine: routes text input to YADB and touch/swipe/key to UI2/ADB control driver.
+"""Action Engine: routes text input to YADB and touch/swipe/key to ADB control.
 
 Never self-certifies ActionStatus.VERIFIED and never falls back silently.
 """

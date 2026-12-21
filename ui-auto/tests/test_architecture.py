@@ -35,7 +35,6 @@ FORBIDDEN_SYMBOLS = {
     "DeviceError",
     "YadbProvider",
     "create_control_driver",
-    "Ui2ControlDriver",
 }
 
 
@@ -201,8 +200,7 @@ def test_android_composition_is_owned_by_runtime_factory() -> None:
         "AdbDevice",
         "YadbProvider",
         "create_control_driver",
-        "Ui2ControlDriver",
-    }
+        }
     assert not forbidden_cli_calls.intersection(cli_calls), sorted(
         forbidden_cli_calls.intersection(cli_calls)
     )

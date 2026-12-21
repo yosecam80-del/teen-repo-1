@@ -1,15 +1,13 @@
-"""Compatibility exports for Android control drivers."""
+"""Compatibility exports for the Android ADB control adapter."""
 
 from .adapters.android.control import (
     AdbControlDriver,
     ControlDriver,
-    Ui2ControlDriver,
     create_control_driver,
 )
 
 __all__ = [
     "AdbControlDriver",
     "ControlDriver",
-    "Ui2ControlDriver",
     "create_control_driver",
 ]

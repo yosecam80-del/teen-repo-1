@@ -1,7 +1,7 @@
 """YADB provider strictly scoped to UI Tree, Screenshot, and Unicode Input.
 
 Control actions (tap/long_press/swipe/keyevent) are forbidden here and belong
-exclusively to engine/control_drivers.py (UI2 / ADB input).
+exclusively to the ADB control adapter.
 No silent fallback to uiautomator/screencap is permitted.
 """
 

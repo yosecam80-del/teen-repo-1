@@ -65,7 +65,7 @@ Tiếp nhận yêu cầu đã được Interface chuyển đổi, chịu trách 
 - Quản lý timeout, retry và trạng thái toàn tác vụ.
 - Tổng hợp kết quả, lỗi và bằng chứng để trả về Interface.
 
-Application không trực tiếp gọi ADB, YADB, UI2 hoặc công cụ riêng của nền tảng.
+Application không trực tiếp gọi ADB, YADB hoặc công cụ riêng của nền tảng.
 
 ### 3.3. Core Engine
 
@@ -80,7 +80,7 @@ Các miền năng lực:
 - Verification: đánh giá hậu điều kiện và tạo bằng chứng.
 - Workflow: mô hình hóa quy trình gồm nhiều bước.
 
-Core chỉ phụ thuộc Contracts và các Ports cần thiết. Core không được import hoặc gọi trực tiếp adapter Android, ADB, YADB, UI2 hay thư viện đặc thù nền tảng.
+Core chỉ phụ thuộc Contracts và các Ports cần thiết. Core không được import hoặc gọi trực tiếp adapter Android, ADB, YADB hay thư viện đặc thù nền tảng.
 
 ### 3.4. Ports & Adapters
 
@@ -94,7 +94,7 @@ Ports là hợp đồng năng lực mà Core cần, ví dụ:
 
 Adapters hiện thực các Ports trên nền tảng cụ thể.
 
-Android là adapter đầu tiên, hiện sử dụng các thành phần ADB, YADB và UI2. Adapter nền tảng mới chỉ được bổ sung khi có thiết kế, triển khai và kiểm thử riêng; không được coi là năng lực đã có chỉ vì kiến trúc cho phép mở rộng.
+Android là adapter đầu tiên, hiện sử dụng ADB cho giao tiếp thiết bị và điều khiển, YADB cho quan sát giao diện và nhập văn bản. ADB là control backend duy nhất trong adapter Android hiện tại. Adapter nền tảng mới chỉ được bổ sung khi có thiết kế, triển khai và kiểm thử riêng; không được coi là năng lực đã có chỉ vì kiến trúc cho phép mở rộng.
 
 Adapter chịu trách nhiệm chuyển đổi yêu cầu trung lập của Core thành thao tác nền tảng và chuẩn hóa kết quả trả về. Adapter không tự quyết định mục tiêu nghiệp vụ hoặc thay thế logic Reasoning/Verification.
 
@@ -215,7 +215,7 @@ Android là nền tảng đầu tiên.
 Triển khai Android hiện tại sử dụng:
 - ADB cho giao tiếp thiết bị và một số thao tác điều khiển.
 - YADB cho UI hierarchy, screenshot và nhập văn bản.
-- UI2 thông qua `uiautomator2` cho một nhánh điều khiển.
+- ADB (`adb shell input`) là control backend duy nhất; YADB đảm nhiệm UI hierarchy, screenshot và nhập văn bản.
 - Python engine cho quan sát, nhận thức, hợp nhất, suy luận, điều phối và xác minh.
 
 Các nền tảng khác như desktop hoặc browser là hướng mở rộng kiến trúc, chưa phải năng lực đã triển khai hoặc nghiệm thu.

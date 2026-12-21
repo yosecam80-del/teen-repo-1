@@ -1,4 +1,4 @@
-"""Core data contracts for ui-auto (YADB observation/input + UI2/ADB control)."""
+"""Core data contracts for ui-auto (YADB observation/input + ADB control)."""
 
 from __future__ import annotations
 
@@ -22,11 +22,6 @@ class BranchStatus(str, Enum):
     OK = "OK"
     FAILED = "FAILED"
     SKIPPED = "SKIPPED"
-
-
-class ControlDriverType(str, Enum):
-    ADB = "adb"
-    UI2 = "ui2"
 
 
 class Provenance(str, Enum):

@@ -1,4 +1,4 @@
-"""Pipeline tests: XML parsing, ambiguity rejection, UI2/ADB routing, Verification gate."""
+"""Pipeline tests: XML parsing, ambiguity rejection, ADB routing and Verification gate."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from pathlib import Path
 
 from engine.actions import ActionEngine
 from engine.contracts import ActionStatus, BranchStatus, CommandResult, Snapshot
-from engine.control_drivers import AdbControlDriver, Ui2ControlDriver
+from engine.control_drivers import AdbControlDriver
 from engine.device import AdbDevice
 from engine.perception import parse_yadb_xml
 from engine.reasoning import Selector, select_target
@@ -78,43 +78,3 @@ def test_adb_control_driver_routing_and_verification_gate() -> None:
     assert res_diff.status == ActionStatus.VERIFIED
     assert res_diff.ok is True
     assert res_diff.verified_by == "yadb_snapshot_diff"
-
-
-def test_ui2_control_driver_coordinate_only_and_no_fallback() -> None:
-    events = []
-
-    class FakeUi2Client:
-        def click(self, x: int, y: int) -> None:
-            events.append(("click", x, y))
-
-        def swipe(self, x1: int, y1: int, x2: int, y2: int, duration: float = 0.3) -> None:
-            raise RuntimeError("ui2 swipe error")
-
-        def press(self, key: str) -> None:
-            events.append(("press", key))
-
-    adb_shell_calls = []
-
-    class GuardDevice(AdbDevice):
-        def shell(self, shell_cmd: str, timeout: float = 15.0) -> CommandResult:
-            adb_shell_calls.append(shell_cmd)
-            return CommandResult(("adb", "shell", shell_cmd), 0, "", "", 1.0)
-
-    dev = GuardDevice(serial="fake:5555")
-    ui2_driver = Ui2ControlDriver(dev, connector=lambda _s: FakeUi2Client())
-    engine = ActionEngine(YadbProvider(dev), ui2_driver)
-
-    r_tap = engine.tap(100, 200)
-    assert r_tap.status == ActionStatus.EXECUTED_UNVERIFIED
-    assert r_tap.adapter == "ui2"
-    assert events[-1] == ("click", 100, 200)
-
-    r_key = engine.keyevent("KEYCODE_BACK")
-    assert r_key.status == ActionStatus.EXECUTED_UNVERIFIED
-    assert events[-1] == ("press", "back")
-
-    # UI2 loi phai tra FAILED, tuyet doi khong fallback sang adb shell input
-    r_swipe = engine.swipe(10, 20, 30, 40)
-    assert r_swipe.status == ActionStatus.FAILED
-    assert r_swipe.adapter == "ui2"
-    assert adb_shell_calls == []
