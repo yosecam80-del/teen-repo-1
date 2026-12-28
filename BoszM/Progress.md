@@ -7,7 +7,7 @@
 - Source root: `BoszM/`
 - Cloud repository: `yosecam80-del/teen-repo-1`
 - Cloud branch: `main`
-- Cloud baseline commit: `e36e1e45766b43b79bab80be830878c60272bea0`
+- Cloud baseline commit: `2b662b9a2a0e11cfdbeb9cd1e12228ab34403d3a`
 - Cloud tree: đã xác nhận có Progress và command-history.
 - Source implementation: CHƯA KHỞI TẠO
 
@@ -32,7 +32,7 @@ Tài liệu kiến trúc là baseline đặc tả, không chứng minh source co
 - Tạo Progress.md.
 - Xác nhận bootstrap chạy thành công qua output Termux.
 - Xác nhận hai file hồ sơ đã được đồng bộ lên GitHub main.
-- Xác nhận Cloud tree tại commit `e36e1e45766b43b79bab80be830878c60272bea0`.
+- Xác nhận Cloud tree tại commit `2b662b9a2a0e11cfdbeb9cd1e12228ab34403d3a`.
 
 ### Đang thực hiện
 - Chưa có source implementation.
