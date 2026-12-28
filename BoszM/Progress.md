@@ -259,3 +259,14 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - `-r` yêu cầu cập nhật và giữ dữ liệu ứng dụng hiện có.
 - Build result và install result được báo cáo độc lập.
 - Runtime implementation status: chờ output Termux.
+
+
+## Build runner execution — 20261229-005300-BOSZM-BUILD-RUN-01
+
+- Mode: build thông thường, không yêu cầu cài APK.
+- Execution status: FAIL.
+- Runner exit: 3.
+- BUILD_RESULT: UNKNOWN.
+- INSTALL_RESULT: UNKNOWN.
+- Install execution: NOT REQUESTED.
+- Full runner output: None/tmp/BoszM/20261229-005300-BOSZM-BUILD-RUN-01/build-runner.output.
