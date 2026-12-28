@@ -7,7 +7,7 @@
 - Source root: `BoszM/`
 - Cloud repository: `yosecam80-del/teen-repo-1`
 - Cloud branch: `main`
-- Cloud baseline commit: `ac489bf34071ec66a59dacfea92bd3ba0abcbd0c`
+- Cloud baseline commit: `f1125f10eb0b3091cc00502d5ae47389c1a34e18`
 - Cloud tree: có Progress, build runner, command-history và AndroidX temporary smoke lab.
 - Source implementation: CHƯA KHỞI TẠO
 - Android build runner: ĐÃ ĐỒNG BỘ CLOUD; prerequisite check PASS; smoke lab đang được kiểm thử.
@@ -111,7 +111,7 @@ Không ghi nội dung nguyên văn lệnh hoặc SHA vào Progress.
 - Session: `20261228-172500-androidx-stack-minor-api-retry`
 - Runner exit observed: `0`
 - Log: `/data/data/com.termux/files/home/None/tmp/BoszM/20261228-172500-androidx-stack-minor-api-retry/runner-output.log`
-- Status: EXIT_0; awaiting user output review and artifact confirmation.
+- Status: PASS; Bosz output confirmed Gradle BUILD_RESULT=PASS, one debug APK, zipalign and apksigner verification.
 - Command-history: `artifacts/command-history/20261228-172500-ANDROIDX-STACK-SMOKE-03.md`
 
 ## Git Hygiene: Ignore Generated Build State
@@ -122,5 +122,26 @@ Không ghi nội dung nguyên văn lệnh hoặc SHA vào Progress.
 - Untracked generated cache/build paths under the AndroidX smoke lab using `git rm --cached`.
 - Local cache, APK and build output bytes are preserved; no generated directory was deleted.
 - Smoke lab Gradle configuration and Kotlin source remain tracked.
-- Runtime status: awaiting user review of Git report.
-- Cloud sync: LOCAL ONLY / NOT SYNCED.
+- Runtime status: PASS; Bosz output confirmed Git hygiene command exit 0.
+- Cloud sync: PASS; GitHub API confirmed commit `f1125f10eb0b3091cc00502d5ae47389c1a34e18` on `main`.
+
+## AndroidX Stack Smoke: AGP 9.6 Configuration Retry
+
+- Session: `20261228-212712-ANDROIDX-AGP96-REBUILD-01`
+- Cloud baseline: `f1125f10eb0b3091cc00502d5ae47389c1a34e18`.
+- Toolchain target: AGP `9.6.0`, Compose Compiler plugin `2.5.0`, Gradle runtime `9.9.4`, JDK runtime `21`.
+- Android target: compileSdk API `37`, minor API level `2`; targetSdk `37`.
+- Java/Kotlin bytecode target: `17`.
+- AndroidX dependency declarations: unchanged.
+- Scope: existing temporary smoke lab only; production source untouched.
+- Build command: `bash BoszM/tools/boszm-build.sh --project <lab-path>`.
+- Build log: `/data/data/com.termux/files/home/None/tmp/BoszM/20261228-212712-ANDROIDX-AGP96-REBUILD-01/build-runner-output.log`.
+- Runtime result: pending execution output review.
+- Command-history: `artifacts/command-history/20261228-212712-ANDROIDX-AGP96-REBUILD-01.md`.
+
+## AndroidX Stack Smoke AGP 9.6 Build Attempt
+
+- Session: `20261228-212712-ANDROIDX-AGP96-REBUILD-01`
+- Runner exit observed: `1`
+- Build output: `/data/data/com.termux/files/home/None/tmp/BoszM/20261228-212712-ANDROIDX-AGP96-REBUILD-01/build-runner-output.log`
+- Status: execution recorded; awaiting Bosz output review.

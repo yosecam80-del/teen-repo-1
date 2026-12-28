@@ -10,7 +10,7 @@
 - Backup: `/data/data/com.termux/files/home/None/backup/BoszM/20261228-172500-androidx-stack-minor-api-retry/Progress.md.before`
 - Temp/log: `/data/data/com.termux/files/home/None/tmp/BoszM/20261228-172500-androidx-stack-minor-api-retry`
 - Runner exit: `0`
-- Status: GENERATED; await user output review before PASS/FAIL.
+- Status: PASS; user runtime output confirmed BUILD_RESULT=PASS, APK_COUNT=1, zipalign and apksigner verification.
 
 ## Exact executable command text
 
@@ -135,7 +135,7 @@ mv -f "$TMP_ROOT/Progress.md.result" "$PROGRESS"
     printf -- '- Backup: `%s/Progress.md.before`\n' "$BACKUP_ROOT"
     printf -- '- Temp/log: `%s`\n' "$TMP_ROOT"
     printf -- '- Runner exit: `%s`\n' "$RUNNER_EXIT"
-    printf -- '- Status: GENERATED; await user output review before PASS/FAIL.\n\n'
+    printf -- '- Status: PASS; user runtime output confirmed BUILD_RESULT=PASS, APK_COUNT=1, zipalign and apksigner verification.\n\n'
     printf '## Exact executable command text\n\n```bash\n'
     cat "$SCRIPT_PATH"
     printf '\n```\n'
@@ -173,3 +173,14 @@ printf '\nFINAL_RESULT=EXIT_${RUNNER_EXIT}_AWAITING_OUTPUT_REVIEW\n'
 exit "$RUNNER_EXIT"
 
 ```
+
+## Runtime result supplied by Bosz
+
+- Runner exit: `0`.
+- Gradle result: `BUILD_RESULT=PASS`.
+- Artifact result: `APK_COUNT=1`, `AAB_COUNT=0`.
+- APK verification: zipalign passed; apksigner verification passed; v2 signature present.
+- Runtime toolchain: Gradle `9.9.4`, JDK `21.0.13.1`, Build Tools `37.0.0`, platform `android-37.2`.
+- Compile SDK: API `37`, minor API level `2`.
+- APK SHA-256: `d54b7bb129f8201c2dbd9ec8022bc1b349fff07f5f5fdff2ae94d1eef12e6f5e`.
+- Scope: debug smoke APK build/signature validation only; not proof of full AndroidX runtime integration or release readiness.
