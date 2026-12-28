@@ -321,3 +321,16 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - UI runtime: NOT VERIFIED.
 - Command-history build: `artifacts/command-history/20261229-005940-BOSZM-PROGRESS-BUILD-01.md`.
 - Hồ sơ được đồng bộ trạng thái sau khi nhận output Termux.
+
+
+## Home runtime installation — 20261229-010639-BOSZM-HOME-INSTALL-01
+
+- Completed: 2026-12-29T01:06:59+07:00.
+- Build result: PASS.
+- Install result: PASS.
+- Home launch result: PASS.
+- Runner exit: 0.
+- Home launch exit: 0.
+- Package: com.boszm.
+- Runtime UI visual inspection: NOT VERIFIED; cần đối chiếu màn hình thực tế.
+- Command history: artifacts/command-history/20261229-010639-BOSZM-HOME-INSTALL-01.md.
