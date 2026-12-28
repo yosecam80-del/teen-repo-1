@@ -1,2 +1,139 @@
+# BoszM Progress
 
-- Lệnh `20261228-223548-BOSZM-UIUX-RULES-01` FAIL do biến `COMMAND_NAME` không được truyền vào payload; bản sửa tiếp nối: `20261228-224315-BOSZM-UIUX-RULES-FIX-01`.
+## 1. Trạng thái hiện tại
+
+- Production source: CHƯA KHỞI TẠO.
+- Android build runner: `tools/BoszMbuild`.
+- Build baseline: AndroidX temporary smoke lab đã PASS.
+- Smoke lab là môi trường kiểm chứng cấu hình, không phải production source.
+- Sổ neo kiến trúc: `Sổ neo đặc tả BoszM.md`, Version 1.0, Architecture Baseline / Proposed.
+
+## 2. Build configuration đã PASS
+
+Phạm vi xác nhận: temporary AndroidX smoke lab.
+
+| Thành phần | Cấu hình đã PASS |
+|---|---|
+| Android Gradle Plugin | `9.6.0-rc01` |
+| Compose Compiler plugin | `2.5.0` |
+| Gradle runtime | `9.9.4` |
+| JDK | `21` |
+| Android SDK | API `37`, minor API `2` |
+| Build Tools | `37.0.0` |
+| compileSdk | API `37`, minor API `2` |
+| targetSdk | `37` |
+| minSdk | `24` trong smoke lab, chưa khóa cho production |
+| Java source/target | `17` |
+| Kotlin JVM target | `17` |
+| Compose BOM | `2026.12.00` |
+| Repository | Google, Maven Central |
+| Gradle repository policy | `FAIL_ON_PROJECT_REPOS` |
+| Default build task | `:app:assembleDebug` |
+
+### AndroidX dependencies đã được smoke build
+
+- Compose: UI, Runtime, Foundation, Material, Material3 qua Compose BOM.
+- UI/platform: Activity Compose `1.13.1`, Core KTX `1.20.0`, AppCompat `1.8.0`.
+- Architecture: Lifecycle Runtime KTX, Runtime Compose, ViewModel Compose `2.11.1`; SavedState KTX `1.5.0`.
+- Navigation: Navigation Compose `2.10.2`; Navigation3 Runtime/UI `1.2.2`.
+- Database: Room3 Runtime `3.0.3`; SQLite, SQLite KTX, SQLite Framework `2.7.1`.
+- Storage: DataStore Preferences `1.3.0`.
+- Background: Work Runtime KTX `2.12.0`.
+- Paging: Paging Runtime, Paging Compose `3.5.3`.
+- Security: Security Crypto `1.1.0`.
+- Media: Media3 ExoPlayer, Media3 UI `1.11.2`.
+- System: DocumentFile `1.1.0`, WebKit `1.18.0`, Fragment KTX `1.9.2`, Window `1.5.1`.
+
+### Ranh giới kết quả build
+
+- PASS xác nhận dependency resolution, compilation, APK packaging, zipalign và APK signature verification trong smoke lab.
+- Không đồng nghĩa mọi thư viện đã được kiểm chứng hành vi runtime.
+- Room3 mới kiểm tra runtime dependency; DAO/compiler integration chưa được xác nhận.
+- AGP `9.6.0-rc01` là release candidate, không phải stable.
+- Không tự suy rộng cấu hình smoke lab thành cấu hình production.
+
+## 3. Kiến trúc nền tảng
+
+- Android Native.
+- Modular Monolith + Clean Architecture + Ports and Adapters.
+- Dependency direction: Presentation → Application → Domain.
+- Infrastructure triển khai Domain contracts; Domain không phụ thuộc Infrastructure.
+- Domain Core độc lập Android, UI, Compose, Termux, AI, Cloud và thư viện bên thứ ba.
+- Hai Storage Domain độc lập: `LOCAL` và `TERMUX`.
+- Phân biệt Permission, Capability và Operation Authorization.
+- Bảo toàn resource locator, provider semantics và data integrity.
+- Lỗi phải tường minh; operation phải quan sát được và kiểm thử theo contract.
+
+## 4. Phạm vi hiện hành
+
+### Đã hoàn tất
+
+- Khảo sát và tạo AndroidX temporary smoke lab.
+- Kiểm chứng build baseline và dependency declarations.
+- Tạo runner `tools/BoszMbuild`.
+- Xác nhận runner smoke build PASS.
+- Lưu build log và command-history trong repository.
+
+### Chưa triển khai
+
+- Production Android Gradle project.
+- Production module structure.
+- Domain Core implementation.
+- Storage provider adapters.
+- Application use cases và Presentation.
+
+### Tiếp theo
+
+1. Thiết kế cấu trúc production project theo sổ neo kiến trúc.
+2. Chốt module boundaries, dependency graph và composition root.
+3. Chỉ tạo production source sau khi thiết kế được duyệt.
+4. Giữ smoke lab và runner làm công cụ tham chiếu build.
+
+## 5. Hồ sơ và đồng bộ
+
+- Command history: `artifacts/command-history/`.
+- Build logs: `artifacts/command-history/build_log/`.
+- Runner: `tools/BoszMbuild`.
+- Local là nơi thực thi; GitHub Cloud là baseline chỉ đọc trong quy trình khảo sát.
+- Chỉ xác nhận Cloud sync sau khi GitHub API xác nhận file tương ứng.
+- Không ghi SHA vào Progress.
+- Phiên dọn Progress trước: `20261228-220416-BOSZM-PROGRESS-CLEAN-01`, FAIL do biến `PROGRESS` không được truyền vào tiến trình con.
+- Phiên `20261228-221355-BOSZM-CTRL1-REPAIR-01`: trạng thái LOCAL ONLY cho tới khi đồng bộ phiên đó.
+- Recovery trước: `20261228-220845-BOSZM-PROGRESS-RECOVERY-01`, FAIL do shell diễn giải backtick thành command substitution.
+- Lệnh `20261228-223548-BOSZM-UIUX-RULES-01` FAIL do `COMMAND_NAME` không được truyền vào payload.
+- Lệnh `20261228-224315-BOSZM-UIUX-RULES-FIX-01` chạy exit 0 nhưng gây mất nội dung Progress do thay file bằng temp chưa chứa bản gốc.
+- Phục hồi Progress từ cloud baseline trước sự cố; incident được ghi riêng trong command-history.
+
+## 6. Quy trình thiết kế UI/UX theo từng lát cắt
+
+### Phạm vi và thứ tự thực hiện
+
+- Thiết kế tuần tự từng trang, trang con hoặc nhánh chức năng.
+- Mỗi lượt chỉ tập trung vào lát cắt đang được thiết kế; không tự mở rộng sang phần chưa đến lượt.
+- Sau khi thiết kế một lát cắt, dừng chờ Bosz duyệt trước khi tạo hoặc gắn source tương ứng.
+- Chỉ triển khai source cho thiết kế đã được duyệt; tiếp tục theo từng lát cắt, không triển khai trước các phần chưa được duyệt.
+
+### Vòng đời trạng thái
+
+`NOT DESIGNED` → `DESIGNING` → `WAITING APPROVAL` → `APPROVED` → `IMPLEMENTING` → `IMPLEMENTED`
+
+- `NOT DESIGNED`: chưa tới lượt thiết kế.
+- `DESIGNING`: đang xây dựng thiết kế.
+- `WAITING APPROVAL`: thiết kế hoàn tất, chờ Bosz duyệt.
+- `APPROVED`: Bosz đã duyệt thiết kế của lát cắt đó.
+- `IMPLEMENTING`: đang triển khai source theo thiết kế đã duyệt.
+- `IMPLEMENTED`: source của lát cắt đã được triển khai; chưa tự động đồng nghĩa runtime PASS.
+
+### Quy tắc đánh giá
+
+- Chỉ đánh giá source và kết quả thuộc trang, trang con hoặc nhánh đã được Bosz duyệt.
+- Phần chưa tới lượt thiết kế hoặc chưa được duyệt không bị đánh giá FAIL chỉ vì chưa có thiết kế hoặc source.
+- Không suy diễn rằng một trang hoặc nhánh đã tồn tại khi chưa có bằng chứng source.
+- Chỉ xác nhận PASS khi có bằng chứng kiểm tra tương ứng; phân biệt rõ trạng thái thiết kế, triển khai và runtime.
+- Khi phát hiện lỗi, khoanh vùng đúng lát cắt đã triển khai; không kéo các phần chưa tới lượt vào phạm vi đánh giá.
+
+### Ranh giới tài liệu
+
+- `Progress.md` là nơi ghi nhận trạng thái vận hành, kế hoạch tạm và tiến độ.
+- Sổ neo đặc tả BoszM và Bộ 3 File Kiến Thức Termux là tài liệu nền bất biến; không chỉnh sửa chúng để ghi tiến độ.
+- Command history tiếp tục được lưu riêng tại `artifacts/command-history/` theo CTRL-1.
