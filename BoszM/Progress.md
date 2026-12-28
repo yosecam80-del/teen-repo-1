@@ -144,4 +144,17 @@ Không ghi nội dung nguyên văn lệnh hoặc SHA vào Progress.
 - Session: `20261228-212712-ANDROIDX-AGP96-REBUILD-01`
 - Runner exit observed: `1`
 - Build output: `/data/data/com.termux/files/home/None/tmp/BoszM/20261228-212712-ANDROIDX-AGP96-REBUILD-01/build-runner-output.log`
-- Status: execution recorded; awaiting Bosz output review.
+- Status: FAIL; Gradle plugin resolution failed for com.android.application:9.6.0 before compilation. Corrective retry uses 9.6.0-rc01.
+
+## AndroidX Stack Smoke: AGP 9.6.0-rc01 Retry
+
+- Session: `20261228-213627-ANDROIDX-AGP96-RC01-REBUILD-01`
+- AGP: `9.6.0-rc01`; Compose plugin: `2.5.0`.
+- Gradle runtime: `9.9.4`; JDK runtime: `21`.
+- compileSdk: API `37`, minor API level `2`; targetSdk: `37`.
+- AndroidX dependency declarations: unchanged.
+- Runner exit: `0`.
+- Status: `PASS`.
+- Build log: `/data/data/com.termux/files/home/None/tmp/BoszM/20261228-213627-ANDROIDX-AGP96-RC01-REBUILD-01/build-runner-output.log`.
+- Command-history: `artifacts/command-history/20261228-213627-ANDROIDX-AGP96-RC01-REBUILD-01.md`.
+- Scope: temporary smoke lab only; production source untouched.
