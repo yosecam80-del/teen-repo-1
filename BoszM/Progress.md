@@ -66,3 +66,14 @@ Không ghi nội dung nguyên văn lệnh hoặc SHA vào Progress.
 - Chỉ xác nhận đồng bộ khi GitHub API trả về file tương ứng.
 - AI không ghi, commit hoặc push GitHub.
 - Runner đã được xác nhận Cloud. Cập nhật Progress trong phiên kiểm tra này là LOCAL ONLY cho đến lần đồng bộ tiếp theo.
+
+## AndroidX Stack Smoke Lab
+
+- Session: `20261228-170737-androidx-stack-smoke`
+- Temporary source: `.build-lab/androidx-stack-smoke-20261228-170737-androidx-stack-smoke`
+- Build runner: `tools/boszm-build.sh --project <lab-path>`
+- Gradle version observed: `9.9.4`
+- Runner exit observed: `1`
+- Command-history: `artifacts/command-history/20261228-170737-ANDROIDX-STACK-SMOKE-01.md`
+- Status: GENERATED; await user output review before PASS/FAIL.
+- Production source: untouched.
