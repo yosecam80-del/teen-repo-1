@@ -3,12 +3,8 @@ package com.boszm.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.Composable
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -21,23 +17,59 @@ class MainActivity : ComponentActivity() {
         setContent {
             BoszMTheme {
                 val navController = rememberNavController()
+                BoszMNavigation(navController)
+            }
+        }
+    }
+}
 
-                NavHost(
-                    navController = navController,
-                    startDestination = "foundation"
-                ) {
-                    composable("foundation") {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "BOSZM",
-                                style = MaterialTheme.typography.headlineMedium
-                            )
-                        }
-                    }
-                }
+@Composable
+private fun BoszMNavigation(
+    navController: NavHostController
+) {
+    NavHost(
+        navController = navController,
+        startDestination = "home"
+    ) {
+        composable("home") {
+            HomeScreen(onNavigate = { route ->
+                navController.navigate(route)
+            })
+        }
+
+        composable("local_files") {
+            DestinationPlaceholder("Tệp LOCAL") {
+                navController.popBackStack()
+            }
+        }
+
+        composable("local_media") {
+            DestinationPlaceholder("Phương tiện LOCAL") {
+                navController.popBackStack()
+            }
+        }
+
+        composable("termux_files") {
+            DestinationPlaceholder("Tệp TERMUX") {
+                navController.popBackStack()
+            }
+        }
+
+        composable("termux_media") {
+            DestinationPlaceholder("Phương tiện TERMUX") {
+                navController.popBackStack()
+            }
+        }
+
+        composable("settings") {
+            DestinationPlaceholder("Cài đặt") {
+                navController.popBackStack()
+            }
+        }
+
+        composable("activity") {
+            DestinationPlaceholder("Hoạt động") {
+                navController.popBackStack()
             }
         }
     }

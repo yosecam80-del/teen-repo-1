@@ -193,3 +193,17 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Existing tracked build logs are preserved; no historical log is deleted or untracked automatically.
 - Build output directories remain ignored by root `.gitignore`.
 - Change session: `20261228-233934-BOSZM-BUILD-LOG-HYGIENE-01`.
+
+## 9. Home Presentation — triển khai theo phạm vi đã duyệt
+
+- Approval: Bosz duyệt triển khai Home Presentation trong phiên hiện tại.
+- Cloud baseline: 3b04bf59335273710e09b8245f00b4e520f259ed.
+- Home là trang điều hướng, không chứa nghiệp vụ storage hoặc filesystem.
+- Home có thương hiệu BOSZM, menu phụ Cài đặt/Hoạt động và hai nhóm LOCAL/TERMUX.
+- Bốn lối vào độc lập: Tệp LOCAL, Phương tiện LOCAL, Tệp TERMUX, Phương tiện TERMUX.
+- Mỗi lối vào mở một route/page riêng.
+- Các page đích hiện chỉ là placeholder; chưa có storage adapter, permission flow hoặc dữ liệu giả.
+- LOCAL và TERMUX tiếp tục giữ ranh giới Storage Domain riêng.
+- Source dự kiến: android/app/src/main/java/com/boszm/app/HomeScreen.kt và MainActivity.kt.
+- Session: 20261228-235423-BOSZM-HOME-PRESENTATION-01.
+- Implementation status: chờ build và kiểm tra runtime bằng output Bosz.
