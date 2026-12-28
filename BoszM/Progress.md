@@ -2,10 +2,12 @@
 
 ## 1. Trạng thái hiện tại
 
-- Production source: CHƯA KHỞI TẠO.
+- Production Android project: ĐÃ KHỞI TẠO tại `android/`.
+- App Foundation: source đã được tạo; module boundaries gồm `:app`, `:core:domain`, `:core:application`, `:core:designsystem`.
+- Home Presentation: source đã được tạo theo thiết kế đã duyệt; các page chức năng hiện vẫn là placeholder.
 - Android build runner: `tools/BoszMbuild`.
-- Build baseline: AndroidX temporary smoke lab đã PASS.
-- Smoke lab là môi trường kiểm chứng cấu hình, không phải production source.
+- AndroidX temporary smoke lab: baseline kiểm chứng cấu hình, không phải production source.
+- Build production gần nhất: chờ kết quả phiên `20261229-005940-BOSZM-PROGRESS-BUILD-01`.
 - Sổ neo kiến trúc: `Sổ neo đặc tả BoszM.md`, Version 1.0, Architecture Baseline / Proposed.
 
 ## 2. Build configuration đã PASS
@@ -71,22 +73,24 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Khảo sát và tạo AndroidX temporary smoke lab.
 - Kiểm chứng build baseline và dependency declarations.
 - Tạo runner `tools/BoszMbuild`.
-- Xác nhận runner smoke build PASS.
+- Tạo production Android Gradle project tại `android/`.
+- Tạo module foundation: `:app`, `:core:domain`, `:core:application`, `:core:designsystem`.
+- Tạo Home Presentation và các route/page placeholder theo phạm vi đã duyệt.
 - Lưu build log và command-history trong repository.
 
 ### Chưa triển khai
 
-- Production Android Gradle project.
-- Production module structure.
-- Domain Core implementation.
-- Storage provider adapters.
-- Application use cases và Presentation.
+- Domain Core nghiệp vụ hoàn chỉnh.
+- Storage contracts và provider adapters cho LOCAL/TERMUX.
+- Application use cases quản lý storage.
+- Nội dung nghiệp vụ thực tế của các page chức năng.
+- Kiểm chứng giao diện runtime trên thiết bị.
 
 ### Tiếp theo
 
-1. Thiết kế cấu trúc production project theo sổ neo kiến trúc.
-2. Chốt module boundaries, dependency graph và composition root.
-3. Chỉ tạo production source sau khi thiết kế được duyệt.
+1. Xác nhận build production sau cập nhật hồ sơ.
+2. Cài APK và kiểm tra UI runtime khi được yêu cầu.
+3. Tiếp tục thiết kế và triển khai từng page chức năng theo phạm vi được duyệt.
 4. Giữ smoke lab và runner làm công cụ tham chiếu build.
 
 ## 5. Hồ sơ và đồng bộ
@@ -159,7 +163,7 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Hai lối vào Phương tiện không được mặc định đồng nhất cơ chế truy cập hoặc capability giữa hai domain.
 - Trạng thái quyền, khả dụng và lỗi phải được thể hiện trung thực; không tạo dữ liệu giả.
 - UI thuần tiếng Việt; định danh kỹ thuật giữ nguyên trong source/backend.
-- Chưa có production source. APPROVED chỉ xác nhận thiết kế, không xác nhận IMPLEMENTED hoặc runtime PASS.
+- Home Presentation source đã được tạo. Thiết kế APPROVED và source IMPLEMENTED không đồng nghĩa runtime UI đã được xác minh.
 
 ### Trình tự tiếp theo
 
@@ -178,7 +182,7 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - App là composition root và Presentation entry point.
 - Domain và Application là Kotlin/JVM modules; Domain không phụ thuộc Android hoặc UI.
 - DesignSystem chứa nền tảng giao diện Cosmic Black.
-- Navigation Host mới có route nền `foundation`; chưa triển khai Home.
+- Navigation Host đã điều hướng Home và các route riêng cho LOCAL/TERMUX, Cài đặt và Hoạt động.
 - LOCAL/TERMUX adapters, storage contracts và Home UI chưa thuộc lát cắt này.
 - Build configuration tham chiếu smoke lab; minSdk 24 hiện chỉ là giá trị tạm, chưa khóa production.
 - AGP 9.6.0-rc01 là release candidate; cần đánh giá lại trước khi khóa nền tảng ổn định.
@@ -206,7 +210,7 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - LOCAL và TERMUX tiếp tục giữ ranh giới Storage Domain riêng.
 - Source dự kiến: android/app/src/main/java/com/boszm/app/HomeScreen.kt và MainActivity.kt.
 - Session: 20261228-235423-BOSZM-HOME-PRESENTATION-01.
-- Implementation status: chờ build và kiểm tra runtime bằng output Bosz.
+- Implementation status: source đã được tạo; build và runtime UI phải được ghi nhận riêng theo output Bosz.
 
 ## Home Presentation repair — 20261228-235955-BOSZM-HOME-WEIGHT-FIX-01
 
@@ -288,3 +292,21 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - INSTALL_EXIT: 0.
 - Install execution: NOT REQUESTED.
 - Output: None/tmp/BoszM/20261229-005432-BOSZM-BUILD-PROJECT-FIX-01/build-runner.output.
+
+
+## Progress correction and build — 20261229-005940-BOSZM-PROGRESS-BUILD-01
+
+- Corrected stale overview to reflect the existing production Android project.
+- App Foundation and Home Presentation source are recorded as created.
+- Domain Core implementation and LOCAL/TERMUX storage adapters remain incomplete.
+- Build project: android/.
+- Execution status: PASS.
+- Runner exit: 0.
+- BUILD_RESULT: PASS.
+- GRADLE_EXIT: 0.
+- APK_COUNT: 1.
+- AAB_COUNT: 0.
+- INSTALL_RESULT: NOT_REQUESTED.
+- INSTALL_EXIT: 0.
+- Install execution: NOT REQUESTED.
+- Output: None/tmp/BoszM/20261229-005940-BOSZM-PROGRESS-BUILD-01/build-runner.output.
