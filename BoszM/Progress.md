@@ -3,13 +3,14 @@
 ## 1. Trạng thái hiện tại
 
 - Trạng thái khởi tạo Local: PASS
-- Đồng bộ Cloud: PASS
+- Đồng bộ Cloud: PASS tại baseline đã xác nhận bên dưới.
 - Source root: `BoszM/`
 - Cloud repository: `yosecam80-del/teen-repo-1`
 - Cloud branch: `main`
-- Cloud baseline commit: `2b662b9a2a0e11cfdbeb9cd1e12228ab34403d3a`
-- Cloud tree: đã xác nhận có Progress và command-history.
+- Cloud baseline commit: `c366f52c55178ccf39a33dab135185fa1c5fc106`
+- Cloud tree: có Progress và command-history; chưa có Gradle project.
 - Source implementation: CHƯA KHỞI TẠO
+- Android build runner: ĐÃ TẠO LOCAL, chờ chạy `--check`.
 
 ## 2. Baseline kiến trúc
 
@@ -31,26 +32,30 @@ Tài liệu kiến trúc là baseline đặc tả, không chứng minh source co
 - Khởi tạo khu vực lưu lịch sử khối lệnh.
 - Tạo Progress.md.
 - Xác nhận bootstrap chạy thành công qua output Termux.
-- Xác nhận hai file hồ sơ đã được đồng bộ lên GitHub main.
-- Xác nhận Cloud tree tại commit `2b662b9a2a0e11cfdbeb9cd1e12228ab34403d3a`.
+- Xác nhận Cloud baseline tại commit hiện hành.
+- Khảo sát cây source BoszM và runner `android-build`.
+- Tạo runner độc lập `tools/boszm-build.sh` tại Local.
 
 ### Đang thực hiện
-- Chưa có source implementation.
-- Chưa có cấu hình build riêng cho BoszM.
+- Chạy kiểm tra prerequisite bằng `bash BoszM/tools/boszm-build.sh --check`.
+- Source implementation và Gradle project chưa được khởi tạo.
 
 ### Tiếp theo
-1. Khảo sát và chốt cấu hình công nghệ/build dựa trên môi trường Termux thực tế.
-2. Đối chiếu script của `android-build`, chỉ tái sử dụng qua interface hiện có.
-3. Thiết kế cấu trúc source phù hợp sổ neo đặc tả.
-4. Tạo source sau khi phạm vi được chốt.
+1. Chạy `--check`, gửi output để xác nhận toolchain runtime.
+2. Khi Gradle project được tạo, chạy build qua runner BoszM.
+3. Đối chiếu lỗi build theo log thực tế, không sửa SDK/cache tự động.
+4. Thiết kế source theo sổ neo đặc tả sau khi chốt cấu trúc.
 
 ## 4. Hồ sơ lệnh
 
 Lịch sử khối lệnh được lưu tại:
 `artifacts/command-history/`
 
-- Bootstrap: `20261228-151952-LOCAL-BOOTSTRAP-01.md` (kết quả thực thi PASS, đã xác nhận Cloud sync).
-- Bản ghi đối soát: `20261228-153120-RECONCILE-BOOTSTRAP-01.md` (GENERATED, chờ output xác nhận).
+- Bootstrap: `20261228-151952-LOCAL-BOOTSTRAP-01.md`.
+- Bản ghi đối soát: `20261228-153120-RECONCILE-BOOTSTRAP-01.md`.
+- Android build survey fix: `20261228-154005-ANDROID-BUILD-SURVEY-FIX-02-01.md`.
+- Local build survey: `20261228-154343-BOSZM-LOCAL-BUILD-SURVEY-01.md`.
+- Build runner: được ghi riêng trong command-history của phiên tạo runner này; trạng thái ban đầu GENERATED.
 
 Không ghi nội dung nguyên văn lệnh hoặc SHA vào Progress.
 
@@ -60,3 +65,4 @@ Không ghi nội dung nguyên văn lệnh hoặc SHA vào Progress.
 - GitHub là baseline Cloud chỉ đọc trong quy trình khảo sát của AI.
 - Chỉ xác nhận đồng bộ khi GitHub API trả về file tương ứng.
 - AI không ghi, commit hoặc push GitHub.
+- Thay đổi runner và Progress ở phiên này là LOCAL ONLY cho đến khi người dùng đồng bộ.
