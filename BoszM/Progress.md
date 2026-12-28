@@ -7,7 +7,7 @@
 - Home Presentation: source đã được tạo theo thiết kế đã duyệt; các page chức năng hiện vẫn là placeholder.
 - Android build runner: `tools/BoszMbuild`.
 - AndroidX temporary smoke lab: baseline kiểm chứng cấu hình, không phải production source.
-- Build production gần nhất: chờ kết quả phiên `20261229-005940-BOSZM-PROGRESS-BUILD-01`.
+- Build production gần nhất: PASS, phiên `20261229-005940-BOSZM-PROGRESS-BUILD-01`.
 - Sổ neo kiến trúc: `Sổ neo đặc tả BoszM.md`, Version 1.0, Architecture Baseline / Proposed.
 
 ## 2. Build configuration đã PASS
@@ -88,7 +88,7 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 
 ### Tiếp theo
 
-1. Xác nhận build production sau cập nhật hồ sơ.
+1. Build production đã PASS; APK đã được đóng gói và xác minh chữ ký.
 2. Cài APK và kiểm tra UI runtime khi được yêu cầu.
 3. Tiếp tục thiết kế và triển khai từng page chức năng theo phạm vi được duyệt.
 4. Giữ smoke lab và runner làm công cụ tham chiếu build.
@@ -167,11 +167,9 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 
 ### Trình tự tiếp theo
 
-1. Khảo sát production architecture, build configuration và dependency boundaries trên Cloud.
-2. Đề xuất cấu trúc production project, module boundaries và composition root.
-3. Thiết kế chi tiết luồng điều hướng Home và contract dữ liệu cần trình bày.
-4. Triển khai riêng Home Page theo thiết kế đã duyệt.
-5. Build và kiểm tra lát cắt Home; ghi nhận IMPLEMENTED và runtime PASS riêng biệt theo bằng chứng.
+1. Kiểm tra UI runtime của Home trên thiết bị sau khi APK được cài đặt và mở thành công.
+2. Đối chiếu giao diện thực tế với thiết kế Home đã duyệt.
+3. Sau khi chốt Home runtime, thiết kế lát cắt chức năng tiếp theo theo đúng quy trình duyệt từng trang.
 
 
 ## 8. App Foundation — đang triển khai
@@ -237,7 +235,7 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Runtime UI status: NOT VERIFIED; no device installation/opening or screenshot evidence recorded.
 - Approved header alignment: hamburger menu at upper-left, BOSZM brand adjacent to it.
 - This change moves the menu to the left of the brand; menu destinations remain Cài đặt and Hoạt động.
-- Rebuild result for this correction: pending Termux execution output.
+- Rebuild result for this correction: PASS trong phiên `20261229-005940-BOSZM-PROGRESS-BUILD-01`; UI runtime vẫn NOT VERIFIED.
 
 ## Home header repair — 20261229-REPAIR-HOME-HEADER-02
 
@@ -310,3 +308,16 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - INSTALL_EXIT: 0.
 - Install execution: NOT REQUESTED.
 - Output: None/tmp/BoszM/20261229-005940-BOSZM-PROGRESS-BUILD-01/build-runner.output.
+
+
+## Hồ sơ build production — 20261229-010208-BOSZM-PROGRESS-BUILD-RECORD-FIX-01
+
+- Build session: `20261229-005940-BOSZM-PROGRESS-BUILD-01`.
+- Build result: PASS.
+- Gradle exit: 0.
+- APK count: 1; AAB count: 0.
+- APK alignment và signature verification: PASS.
+- Install: NOT REQUESTED.
+- UI runtime: NOT VERIFIED.
+- Command-history build: `artifacts/command-history/20261229-005940-BOSZM-PROGRESS-BUILD-01.md`.
+- Hồ sơ được đồng bộ trạng thái sau khi nhận output Termux.
