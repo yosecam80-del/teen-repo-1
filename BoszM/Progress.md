@@ -270,3 +270,21 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - INSTALL_RESULT: UNKNOWN.
 - Install execution: NOT REQUESTED.
 - Full runner output: None/tmp/BoszM/20261229-005300-BOSZM-BUILD-RUN-01/build-runner.output.
+
+
+## Build project path correction — 20261229-005432-BOSZM-BUILD-PROJECT-FIX-01
+
+- Continues: 20261229-005300-BOSZM-BUILD-RUN-01.
+- Root cause: runner mặc định tìm Gradle settings tại Source root.
+- Android Gradle project thực tế: android/.
+- Repair: gọi runner với --project android/.
+- Execution status: PASS.
+- Runner exit: 0.
+- BUILD_RESULT: PASS.
+- GRADLE_EXIT: 0.
+- APK_COUNT: 1.
+- AAB_COUNT: 0.
+- INSTALL_RESULT: NOT_REQUESTED.
+- INSTALL_EXIT: 0.
+- Install execution: NOT REQUESTED.
+- Output: None/tmp/BoszM/20261229-005432-BOSZM-BUILD-PROJECT-FIX-01/build-runner.output.
