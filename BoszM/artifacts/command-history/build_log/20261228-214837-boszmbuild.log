@@ -1,0 +1,710 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Warning: Unable to set daemon's environment variables to match the client because: 
+  There is no native integration with this operating environment.
+  If the daemon was started with a significantly different environment from the client, and your build 
+  relies on environment variables, you may experience unexpected behavior.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app
+WARNING: The option setting 'android.aapt2FromMavenOverride=/data/data/com.termux/files/home/android-sdk/build-tools/37.0.0/aapt2' is experimental.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:processDebugNavigationResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:generateDebugRFile UP-TO-DATE
+> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:compressDebugAssets UP-TO-DATE
+> Task :app:generateDebugGlobalSynthetics UP-TO-DATE
+> Task :app:compressDebugJavaRes UP-TO-DATE
+> Task :app:mergeDebugJavaResource UP-TO-DATE
+> Task :app:checkDebugDuplicateClasses UP-TO-DATE
+> Task :app:desugarDebugFileDependencies UP-TO-DATE
+> Task :app:mergeExtDexDebug UP-TO-DATE
+> Task :app:mergeLibDexDebug UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:dexBuilderDebug UP-TO-DATE
+> Task :app:mergeProjectDexDebug UP-TO-DATE
+> Task :app:mergeDebugJniLibFolders UP-TO-DATE
+> Task :app:mergeDebugNativeLibs UP-TO-DATE
+> Task :app:stripDebugDebugSymbols UP-TO-DATE
+> Task :app:validateSigningDebug UP-TO-DATE
+> Task :app:writeDebugAppMetadata UP-TO-DATE
+> Task :app:writeDebugSigningConfigVersions UP-TO-DATE
+> Task :app:packageDebug UP-TO-DATE
+> Task :app:createDebugApkListingFileRedirect UP-TO-DATE
+> Task :app:assembleDebug UP-TO-DATE
+
+BUILD SUCCESSFUL in 13s
+36 actionable tasks: 36 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
+Verifying alignment of /data/data/com.termux/files/home/teen-repo-1/BoszM/.build-lab/androidx-stack-smoke-20261228-170737-androidx-stack-smoke/app/build/outputs/apk/debug/app-debug.apk (4)...
+      87 META-INF/com/android/build/gradle/app-metadata.properties (OK - compressed)
+     185 classes.dex (OK - compressed)
+ 7364057 classes2.dex (OK - compressed)
+ 7421593 classes3.dex (OK - compressed)
+ 7427783 classes4.dex (OK - compressed)
+ 7461466 classes5.dex (OK - compressed)
+12723193 classes6.dex (OK - compressed)
+17245348 classes7.dex (OK - compressed)
+19955712 lib/arm64-v8a/libandroidx.graphics.path.so (OK)
+19972096 lib/arm64-v8a/libdatastore_shared_counter.so (OK)
+19988480 lib/armeabi-v7a/libandroidx.graphics.path.so (OK)
+20004864 lib/armeabi-v7a/libdatastore_shared_counter.so (OK)
+20021248 lib/x86/libandroidx.graphics.path.so (OK)
+20037632 lib/x86/libdatastore_shared_counter.so (OK)
+20054016 lib/x86_64/libandroidx.graphics.path.so (OK)
+20070400 lib/x86_64/libdatastore_shared_counter.so (OK)
+20077865 AndroidManifest.xml (OK - compressed)
+20080142 res/anim/abc_fade_in.xml (OK - compressed)
+20080413 res/anim/abc_fade_out.xml (OK - compressed)
+20080702 res/anim/abc_grow_fade_in_from_bottom.xml (OK - compressed)
+20081136 res/anim/abc_popup_enter.xml (OK - compressed)
+20081451 res/anim/abc_popup_exit.xml (OK - compressed)
+20081784 res/anim/abc_shrink_fade_out_from_bottom.xml (OK - compressed)
+20082223 res/anim/abc_slide_in_bottom.xml (OK - compressed)
+20082510 res/anim/abc_slide_in_top.xml (OK - compressed)
+20082802 res/anim/abc_slide_out_bottom.xml (OK - compressed)
+20083089 res/anim/abc_slide_out_top.xml (OK - compressed)
+20083377 res/anim/abc_tooltip_enter.xml (OK - compressed)
+20083654 res/anim/abc_tooltip_exit.xml (OK - compressed)
+20083964 res/anim/btn_checkbox_to_checked_box_inner_merged_animation.xml (OK - compressed)
+20084698 res/anim/btn_checkbox_to_checked_box_outer_merged_animation.xml (OK - compressed)
+20085525 res/anim/btn_checkbox_to_checked_icon_null_animation.xml (OK - compressed)
+20086017 res/anim/btn_checkbox_to_unchecked_box_inner_merged_animation.xml (OK - compressed)
+20086773 res/anim/btn_checkbox_to_unchecked_check_path_merged_animation.xml (OK - compressed)
+20087592 res/anim/btn_checkbox_to_unchecked_icon_null_animation.xml (OK - compressed)
+20088073 res/anim/btn_radio_to_off_mtrl_dot_group_animation.xml (OK - compressed)
+20088588 res/anim/btn_radio_to_off_mtrl_ring_outer_animation.xml (OK - compressed)
+20089111 res/anim/btn_radio_to_off_mtrl_ring_outer_path_animation.xml (OK - compressed)
+20089567 res/anim/btn_radio_to_on_mtrl_dot_group_animation.xml (OK - compressed)
+20090072 res/anim/btn_radio_to_on_mtrl_ring_outer_animation.xml (OK - compressed)
+20090589 res/anim/btn_radio_to_on_mtrl_ring_outer_path_animation.xml (OK - compressed)
+20091043 res/anim/fragment_fast_out_extra_slow_in.xml (OK - compressed)
+20091328 res/animator/fragment_close_enter.xml (OK - compressed)
+20091789 res/animator/fragment_close_exit.xml (OK - compressed)
+20092250 res/animator/fragment_fade_enter.xml (OK - compressed)
+20092580 res/animator/fragment_fade_exit.xml (OK - compressed)
+20092911 res/animator/fragment_open_enter.xml (OK - compressed)
+20093364 res/animator/fragment_open_exit.xml (OK - compressed)
+20093844 res/color-v23/abc_btn_colored_borderless_text_material.xml (OK - compressed)
+20094162 res/color-v23/abc_btn_colored_text_material.xml (OK - compressed)
+20094480 res/color-v23/abc_color_highlight_material.xml (OK - compressed)
+20094806 res/color-v23/abc_tint_btn_checkable.xml (OK - compressed)
+20095141 res/color-v23/abc_tint_default.xml (OK - compressed)
+20095573 res/color-v23/abc_tint_edittext.xml (OK - compressed)
+20095921 res/color-v23/abc_tint_seek_thumb.xml (OK - compressed)
+20096225 res/color-v23/abc_tint_spinner.xml (OK - compressed)
+20096575 res/color-v23/abc_tint_switch_track.xml (OK - compressed)
+20096948 res/color/abc_background_cache_hint_selector_material_dark.xml (OK - compressed)
+20097272 res/color/abc_background_cache_hint_selector_material_light.xml (OK - compressed)
+20097580 res/color/abc_hint_foreground_material_dark.xml (OK - compressed)
+20097919 res/color/abc_hint_foreground_material_light.xml (OK - compressed)
+20098267 res/color/abc_primary_text_disable_only_material_dark.xml (OK - compressed)
+20098583 res/color/abc_primary_text_disable_only_material_light.xml (OK - compressed)
+20098885 res/color/abc_primary_text_material_dark.xml (OK - compressed)
+20099188 res/color/abc_primary_text_material_light.xml (OK - compressed)
+20099479 res/color/abc_search_url_text.xml (OK - compressed)
+20099805 res/color/abc_secondary_text_material_dark.xml (OK - compressed)
+20100110 res/color/abc_secondary_text_material_light.xml (OK - compressed)
+20100408 res/color/switch_thumb_material_dark.xml (OK - compressed)
+20100708 res/color/switch_thumb_material_light.xml (OK - compressed)
+20100998 res/color/vector_tint_color.xml (OK - compressed)
+20101245 res/color/vector_tint_theme_color.xml (OK - compressed)
+20101503 res/drawable-anydpi-v21/exo_edit_mode_logo.xml (OK - compressed)
+20103144 res/drawable-anydpi-v21/exo_ic_audiotrack.xml (OK - compressed)
+20103743 res/drawable-anydpi-v21/exo_ic_check.xml (OK - compressed)
+20104176 res/drawable-anydpi-v21/exo_ic_chevron_left.xml (OK - compressed)
+20104575 res/drawable-anydpi-v21/exo_ic_chevron_right.xml (OK - compressed)
+20104988 res/drawable-anydpi-v21/exo_ic_default_album_image.xml (OK - compressed)
+20105483 res/drawable-anydpi-v21/exo_ic_forward.xml (OK - compressed)
+20106012 res/drawable-anydpi-v21/exo_ic_fullscreen_enter.xml (OK - compressed)
+20106449 res/drawable-anydpi-v21/exo_ic_fullscreen_exit.xml (OK - compressed)
+20106894 res/drawable-anydpi-v21/exo_ic_pause_circle_filled.xml (OK - compressed)
+20107333 res/drawable-anydpi-v21/exo_ic_play_circle_filled.xml (OK - compressed)
+20107756 res/drawable-anydpi-v21/exo_ic_rewind.xml (OK - compressed)
+20108275 res/drawable-anydpi-v21/exo_ic_settings.xml (OK - compressed)
+20109003 res/drawable-anydpi-v21/exo_ic_skip_next.xml (OK - compressed)
+20109397 res/drawable-anydpi-v21/exo_ic_skip_previous.xml (OK - compressed)
+20109782 res/drawable-anydpi-v21/exo_ic_speed.xml (OK - compressed)
+20110457 res/drawable-anydpi-v21/exo_ic_subtitle_off.xml (OK - compressed)
+20111054 res/drawable-anydpi-v21/exo_ic_subtitle_on.xml (OK - compressed)
+20111599 res/drawable-anydpi-v21/exo_icon_circular_play.xml (OK - compressed)
+20112182 res/drawable-anydpi-v21/exo_icon_fastforward.xml (OK - compressed)
+20112579 res/drawable-anydpi-v21/exo_icon_fullscreen_enter.xml (OK - compressed)
+20113016 res/drawable-anydpi-v21/exo_icon_fullscreen_exit.xml (OK - compressed)
+20113443 res/drawable-anydpi-v21/exo_icon_next.xml (OK - compressed)
+20113830 res/drawable-anydpi-v21/exo_icon_pause.xml (OK - compressed)
+20114219 res/drawable-anydpi-v21/exo_icon_play.xml (OK - compressed)
+20114595 res/drawable-anydpi-v21/exo_icon_previous.xml (OK - compressed)
+20114987 res/drawable-anydpi-v21/exo_icon_repeat_all.xml (OK - compressed)
+20115409 res/drawable-anydpi-v21/exo_icon_repeat_off.xml (OK - compressed)
+20115832 res/drawable-anydpi-v21/exo_icon_repeat_one.xml (OK - compressed)
+20116270 res/drawable-anydpi-v21/exo_icon_rewind.xml (OK - compressed)
+20116667 res/drawable-anydpi-v21/exo_icon_shuffle_off.xml (OK - compressed)
+20117150 res/drawable-anydpi-v21/exo_icon_shuffle_on.xml (OK - compressed)
+20117625 res/drawable-anydpi-v21/exo_icon_stop.xml (OK - compressed)
+20118023 res/drawable-anydpi-v21/exo_icon_vr.xml (OK - compressed)
+20118684 res/drawable-hdpi-v4/abc_ab_share_pack_mtrl_alpha.9.png (OK)
+20119040 res/drawable-hdpi-v4/abc_btn_check_to_on_mtrl_000.png (OK)
+20119352 res/drawable-hdpi-v4/abc_btn_check_to_on_mtrl_015.png (OK)
+20119840 res/drawable-hdpi-v4/abc_btn_radio_to_on_mtrl_000.png (OK)
+20120388 res/drawable-hdpi-v4/abc_btn_radio_to_on_mtrl_015.png (OK)
+20121040 res/drawable-hdpi-v4/abc_btn_switch_to_on_mtrl_00001.9.png (OK)
+20122224 res/drawable-hdpi-v4/abc_btn_switch_to_on_mtrl_00012.9.png (OK)
+20123560 res/drawable-hdpi-v4/abc_cab_background_top_mtrl_alpha.9.png (OK)
+20123876 res/drawable-hdpi-v4/abc_ic_commit_search_api_mtrl_alpha.png (OK)
+20124132 res/drawable-hdpi-v4/abc_list_divider_mtrl_alpha.9.png (OK)
+20124380 res/drawable-hdpi-v4/abc_list_focused_holo.9.png (OK)
+20124708 res/drawable-hdpi-v4/abc_list_longpressed_holo.9.png (OK)
+20125004 res/drawable-hdpi-v4/abc_list_pressed_holo_dark.9.png (OK)
+20125296 res/drawable-hdpi-v4/abc_list_pressed_holo_light.9.png (OK)
+20125600 res/drawable-hdpi-v4/abc_list_selector_disabled_holo_dark.9.png (OK)
+20125924 res/drawable-hdpi-v4/abc_list_selector_disabled_holo_light.9.png (OK)
+20126244 res/drawable-hdpi-v4/abc_menu_hardkey_panel_mtrl_mult.9.png (OK)
+20127072 res/drawable-hdpi-v4/abc_popup_background_mtrl_mult.9.png (OK)
+20128260 res/drawable-hdpi-v4/abc_scrubber_control_off_mtrl_alpha.png (OK)
+20128556 res/drawable-hdpi-v4/abc_scrubber_control_to_pressed_mtrl_000.png (OK)
+20128848 res/drawable-hdpi-v4/abc_scrubber_control_to_pressed_mtrl_005.png (OK)
+20129208 res/drawable-hdpi-v4/abc_scrubber_primary_mtrl_alpha.9.png (OK)
+20129500 res/drawable-hdpi-v4/abc_scrubber_track_mtrl_alpha.9.png (OK)
+20129780 res/drawable-hdpi-v4/abc_spinner_mtrl_am_alpha.9.png (OK)
+20130212 res/drawable-hdpi-v4/abc_switch_track_mtrl_alpha.9.png (OK)
+20130784 res/drawable-hdpi-v4/abc_tab_indicator_mtrl_alpha.9.png (OK)
+20131064 res/drawable-hdpi-v4/abc_text_select_handle_left_mtrl.png (OK)
+20131432 res/drawable-hdpi-v4/abc_text_select_handle_middle_mtrl.png (OK)
+20131916 res/drawable-hdpi-v4/abc_text_select_handle_right_mtrl.png (OK)
+20132272 res/drawable-hdpi-v4/abc_textfield_activated_mtrl_alpha.9.png (OK)
+20132548 res/drawable-hdpi-v4/abc_textfield_default_mtrl_alpha.9.png (OK)
+20132840 res/drawable-hdpi-v4/abc_textfield_search_activated_mtrl_alpha.9.png (OK)
+20133116 res/drawable-hdpi-v4/abc_textfield_search_default_mtrl_alpha.9.png (OK)
+20133380 res/drawable-hdpi-v4/notification_bg_low_normal.9.png (OK)
+20133676 res/drawable-hdpi-v4/notification_bg_low_pressed.9.png (OK)
+20133980 res/drawable-hdpi-v4/notification_bg_normal.9.png (OK)
+20134280 res/drawable-hdpi-v4/notification_bg_normal_pressed.9.png (OK)
+20134596 res/drawable-hdpi-v4/notification_oversize_large_icon_bg.png (OK)
+20135596 res/drawable-hdpi-v4/notify_panel_notification_icon_bg.png (OK)
+20135792 res/drawable-ldrtl-hdpi-v17/abc_spinner_mtrl_am_alpha.9.png (OK)
+20136228 res/drawable-ldrtl-mdpi-v17/abc_spinner_mtrl_am_alpha.9.png (OK)
+20136636 res/drawable-ldrtl-xhdpi-v17/abc_spinner_mtrl_am_alpha.9.png (OK)
+20137144 res/drawable-ldrtl-xxhdpi-v17/abc_spinner_mtrl_am_alpha.9.png (OK)
+20137764 res/drawable-ldrtl-xxxhdpi-v17/abc_spinner_mtrl_am_alpha.9.png (OK)
+20138288 res/drawable-mdpi-v4/abc_ab_share_pack_mtrl_alpha.9.png (OK)
+20138640 res/drawable-mdpi-v4/abc_btn_check_to_on_mtrl_000.png (OK)
+20138940 res/drawable-mdpi-v4/abc_btn_check_to_on_mtrl_015.png (OK)
+20139344 res/drawable-mdpi-v4/abc_btn_radio_to_on_mtrl_000.png (OK)
+20139752 res/drawable-mdpi-v4/abc_btn_radio_to_on_mtrl_015.png (OK)
+20140196 res/drawable-mdpi-v4/abc_btn_switch_to_on_mtrl_00001.9.png (OK)
+20141040 res/drawable-mdpi-v4/abc_btn_switch_to_on_mtrl_00012.9.png (OK)
+20141956 res/drawable-mdpi-v4/abc_cab_background_top_mtrl_alpha.9.png (OK)
+20142264 res/drawable-mdpi-v4/abc_ic_commit_search_api_mtrl_alpha.png (OK)
+20142524 res/drawable-mdpi-v4/abc_list_divider_mtrl_alpha.9.png (OK)
+20142772 res/drawable-mdpi-v4/abc_list_focused_holo.9.png (OK)
+20143076 res/drawable-mdpi-v4/abc_list_longpressed_holo.9.png (OK)
+20143372 res/drawable-mdpi-v4/abc_list_pressed_holo_dark.9.png (OK)
+20143664 res/drawable-mdpi-v4/abc_list_pressed_holo_light.9.png (OK)
+20143964 res/drawable-mdpi-v4/abc_list_selector_disabled_holo_dark.9.png (OK)
+20144276 res/drawable-mdpi-v4/abc_list_selector_disabled_holo_light.9.png (OK)
+20144584 res/drawable-mdpi-v4/abc_menu_hardkey_panel_mtrl_mult.9.png (OK)
+20145212 res/drawable-mdpi-v4/abc_popup_background_mtrl_mult.9.png (OK)
+20146080 res/drawable-mdpi-v4/abc_scrubber_control_off_mtrl_alpha.png (OK)
+20146336 res/drawable-mdpi-v4/abc_scrubber_control_to_pressed_mtrl_000.png (OK)
+20146576 res/drawable-mdpi-v4/abc_scrubber_control_to_pressed_mtrl_005.png (OK)
+20146864 res/drawable-mdpi-v4/abc_scrubber_primary_mtrl_alpha.9.png (OK)
+20147156 res/drawable-mdpi-v4/abc_scrubber_track_mtrl_alpha.9.png (OK)
+20147432 res/drawable-mdpi-v4/abc_spinner_mtrl_am_alpha.9.png (OK)
+20147844 res/drawable-mdpi-v4/abc_switch_track_mtrl_alpha.9.png (OK)
+20148324 res/drawable-mdpi-v4/abc_tab_indicator_mtrl_alpha.9.png (OK)
+20148600 res/drawable-mdpi-v4/abc_text_select_handle_left_mtrl.png (OK)
+20148892 res/drawable-mdpi-v4/abc_text_select_handle_middle_mtrl.png (OK)
+20149292 res/drawable-mdpi-v4/abc_text_select_handle_right_mtrl.png (OK)
+20149572 res/drawable-mdpi-v4/abc_textfield_activated_mtrl_alpha.9.png (OK)
+20149844 res/drawable-mdpi-v4/abc_textfield_default_mtrl_alpha.9.png (OK)
+20150120 res/drawable-mdpi-v4/abc_textfield_search_activated_mtrl_alpha.9.png (OK)
+20150396 res/drawable-mdpi-v4/abc_textfield_search_default_mtrl_alpha.9.png (OK)
+20150660 res/drawable-mdpi-v4/notification_bg_low_normal.9.png (OK)
+20150960 res/drawable-mdpi-v4/notification_bg_low_pressed.9.png (OK)
+20151264 res/drawable-mdpi-v4/notification_bg_normal.9.png (OK)
+20151568 res/drawable-mdpi-v4/notification_bg_normal_pressed.9.png (OK)
+20151880 res/drawable-mdpi-v4/notify_panel_notification_icon_bg.png (OK)
+20152068 res/drawable-v21/abc_action_bar_item_background_material.xml (OK - compressed)
+20152295 res/drawable-v21/abc_btn_colored_material.xml (OK - compressed)
+20152927 res/drawable-v21/abc_dialog_material_background.xml (OK - compressed)
+20153325 res/drawable-v21/abc_edit_text_material.xml (OK - compressed)
+20153861 res/drawable-v21/abc_list_divider_material.xml (OK - compressed)
+20154189 res/drawable-v23/abc_control_background_material.xml (OK - compressed)
+20154450 res/drawable-watch-v20/abc_dialog_material_background.xml (OK - compressed)
+20154724 res/drawable-xhdpi-v4/abc_ab_share_pack_mtrl_alpha.9.png (OK)
+20155088 res/drawable-xhdpi-v4/abc_btn_check_to_on_mtrl_000.png (OK)
+20155456 res/drawable-xhdpi-v4/abc_btn_check_to_on_mtrl_015.png (OK)
+20155972 res/drawable-xhdpi-v4/abc_btn_radio_to_on_mtrl_000.png (OK)
+20156708 res/drawable-xhdpi-v4/abc_btn_radio_to_on_mtrl_015.png (OK)
+20157584 res/drawable-xhdpi-v4/abc_btn_switch_to_on_mtrl_00001.9.png (OK)
+20159200 res/drawable-xhdpi-v4/abc_btn_switch_to_on_mtrl_00012.9.png (OK)
+20161024 res/drawable-xhdpi-v4/abc_cab_background_top_mtrl_alpha.9.png (OK)
+20161344 res/drawable-xhdpi-v4/abc_ic_commit_search_api_mtrl_alpha.png (OK)
+20161660 res/drawable-xhdpi-v4/abc_list_divider_mtrl_alpha.9.png (OK)
+20161908 res/drawable-xhdpi-v4/abc_list_focused_holo.9.png (OK)
+20162236 res/drawable-xhdpi-v4/abc_list_longpressed_holo.9.png (OK)
+20162536 res/drawable-xhdpi-v4/abc_list_pressed_holo_dark.9.png (OK)
+20162832 res/drawable-xhdpi-v4/abc_list_pressed_holo_light.9.png (OK)
+20163136 res/drawable-xhdpi-v4/abc_list_selector_disabled_holo_dark.9.png (OK)
+20163468 res/drawable-xhdpi-v4/abc_list_selector_disabled_holo_light.9.png (OK)
+20163796 res/drawable-xhdpi-v4/abc_menu_hardkey_panel_mtrl_mult.9.png (OK)
+20164852 res/drawable-xhdpi-v4/abc_popup_background_mtrl_mult.9.png (OK)
+20166488 res/drawable-xhdpi-v4/abc_scrubber_control_off_mtrl_alpha.png (OK)
+20166852 res/drawable-xhdpi-v4/abc_scrubber_control_to_pressed_mtrl_000.png (OK)
+20167216 res/drawable-xhdpi-v4/abc_scrubber_control_to_pressed_mtrl_005.png (OK)
+20167696 res/drawable-xhdpi-v4/abc_scrubber_primary_mtrl_alpha.9.png (OK)
+20167992 res/drawable-xhdpi-v4/abc_scrubber_track_mtrl_alpha.9.png (OK)
+20168276 res/drawable-xhdpi-v4/abc_spinner_mtrl_am_alpha.9.png (OK)
+20168812 res/drawable-xhdpi-v4/abc_switch_track_mtrl_alpha.9.png (OK)
+20169516 res/drawable-xhdpi-v4/abc_tab_indicator_mtrl_alpha.9.png (OK)
+20169800 res/drawable-xhdpi-v4/abc_text_select_handle_left_mtrl.png (OK)
+20170228 res/drawable-xhdpi-v4/abc_text_select_handle_middle_mtrl.png (OK)
+20170904 res/drawable-xhdpi-v4/abc_text_select_handle_right_mtrl.png (OK)
+20171316 res/drawable-xhdpi-v4/abc_textfield_activated_mtrl_alpha.9.png (OK)
+20171596 res/drawable-xhdpi-v4/abc_textfield_default_mtrl_alpha.9.png (OK)
+20171884 res/drawable-xhdpi-v4/abc_textfield_search_activated_mtrl_alpha.9.png (OK)
+20172168 res/drawable-xhdpi-v4/abc_textfield_search_default_mtrl_alpha.9.png (OK)
+20172436 res/drawable-xhdpi-v4/notification_bg_low_normal.9.png (OK)
+20172744 res/drawable-xhdpi-v4/notification_bg_low_pressed.9.png (OK)
+20173076 res/drawable-xhdpi-v4/notification_bg_normal.9.png (OK)
+20173388 res/drawable-xhdpi-v4/notification_bg_normal_pressed.9.png (OK)
+20173724 res/drawable-xhdpi-v4/notify_panel_notification_icon_bg.png (OK)
+20173952 res/drawable-xxhdpi-v4/abc_ab_share_pack_mtrl_alpha.9.png (OK)
+20174324 res/drawable-xxhdpi-v4/abc_btn_check_to_on_mtrl_000.png (OK)
+20174716 res/drawable-xxhdpi-v4/abc_btn_check_to_on_mtrl_015.png (OK)
+20175396 res/drawable-xxhdpi-v4/abc_btn_radio_to_on_mtrl_000.png (OK)
+20176468 res/drawable-xxhdpi-v4/abc_btn_radio_to_on_mtrl_015.png (OK)
+20177768 res/drawable-xxhdpi-v4/abc_btn_switch_to_on_mtrl_00001.9.png (OK)
+20180324 res/drawable-xxhdpi-v4/abc_btn_switch_to_on_mtrl_00012.9.png (OK)
+20183252 res/drawable-xxhdpi-v4/abc_cab_background_top_mtrl_alpha.9.png (OK)
+20183584 res/drawable-xxhdpi-v4/abc_ic_commit_search_api_mtrl_alpha.png (OK)
+20183896 res/drawable-xxhdpi-v4/abc_list_divider_mtrl_alpha.9.png (OK)
+20184148 res/drawable-xxhdpi-v4/abc_list_focused_holo.9.png (OK)
+20184480 res/drawable-xxhdpi-v4/abc_list_longpressed_holo.9.png (OK)
+20184788 res/drawable-xxhdpi-v4/abc_list_pressed_holo_dark.9.png (OK)
+20185088 res/drawable-xxhdpi-v4/abc_list_pressed_holo_light.9.png (OK)
+20185396 res/drawable-xxhdpi-v4/abc_list_selector_disabled_holo_dark.9.png (OK)
+20185752 res/drawable-xxhdpi-v4/abc_list_selector_disabled_holo_light.9.png (OK)
+20186104 res/drawable-xxhdpi-v4/abc_menu_hardkey_panel_mtrl_mult.9.png (OK)
+20187972 res/drawable-xxhdpi-v4/abc_popup_background_mtrl_mult.9.png (OK)
+20190372 res/drawable-xxhdpi-v4/abc_scrubber_control_off_mtrl_alpha.png (OK)
+20190792 res/drawable-xxhdpi-v4/abc_scrubber_control_to_pressed_mtrl_000.png (OK)
+20191292 res/drawable-xxhdpi-v4/abc_scrubber_control_to_pressed_mtrl_005.png (OK)
+20191980 res/drawable-xxhdpi-v4/abc_scrubber_primary_mtrl_alpha.9.png (OK)
+20192280 res/drawable-xxhdpi-v4/abc_scrubber_track_mtrl_alpha.9.png (OK)
+20192572 res/drawable-xxhdpi-v4/abc_spinner_mtrl_am_alpha.9.png (OK)
+20193184 res/drawable-xxhdpi-v4/abc_switch_track_mtrl_alpha.9.png (OK)
+20194124 res/drawable-xxhdpi-v4/abc_tab_indicator_mtrl_alpha.9.png (OK)
+20194420 res/drawable-xxhdpi-v4/abc_text_select_handle_left_mtrl.png (OK)
+20194932 res/drawable-xxhdpi-v4/abc_text_select_handle_middle_mtrl.png (OK)
+20195776 res/drawable-xxhdpi-v4/abc_text_select_handle_right_mtrl.png (OK)
+20196292 res/drawable-xxhdpi-v4/abc_textfield_activated_mtrl_alpha.9.png (OK)
+20196584 res/drawable-xxhdpi-v4/abc_textfield_default_mtrl_alpha.9.png (OK)
+20196884 res/drawable-xxhdpi-v4/abc_textfield_search_activated_mtrl_alpha.9.png (OK)
+20197172 res/drawable-xxhdpi-v4/abc_textfield_search_default_mtrl_alpha.9.png (OK)
+20197444 res/drawable-xxxhdpi-v4/abc_btn_check_to_on_mtrl_000.png (OK)
+20197808 res/drawable-xxxhdpi-v4/abc_btn_check_to_on_mtrl_015.png (OK)
+20198372 res/drawable-xxxhdpi-v4/abc_btn_radio_to_on_mtrl_000.png (OK)
+20199244 res/drawable-xxxhdpi-v4/abc_btn_radio_to_on_mtrl_015.png (OK)
+20200284 res/drawable-xxxhdpi-v4/abc_btn_switch_to_on_mtrl_00001.9.png (OK)
+20202880 res/drawable-xxxhdpi-v4/abc_btn_switch_to_on_mtrl_00012.9.png (OK)
+20205796 res/drawable-xxxhdpi-v4/abc_scrubber_control_to_pressed_mtrl_000.png (OK)
+20206312 res/drawable-xxxhdpi-v4/abc_scrubber_control_to_pressed_mtrl_005.png (OK)
+20207028 res/drawable-xxxhdpi-v4/abc_spinner_mtrl_am_alpha.9.png (OK)
+20207548 res/drawable-xxxhdpi-v4/abc_switch_track_mtrl_alpha.9.png (OK)
+20208452 res/drawable-xxxhdpi-v4/abc_tab_indicator_mtrl_alpha.9.png (OK)
+20208744 res/drawable-xxxhdpi-v4/abc_text_select_handle_left_mtrl.png (OK)
+20209348 res/drawable-xxxhdpi-v4/abc_text_select_handle_right_mtrl.png (OK)
+20209935 res/drawable/abc_btn_borderless_material.xml (OK - compressed)
+20210256 res/drawable/abc_btn_check_material.xml (OK - compressed)
+20210560 res/drawable/abc_btn_check_material_anim.xml (OK - compressed)
+20210975 res/drawable/abc_btn_default_mtrl_shape.xml (OK - compressed)
+20211438 res/drawable/abc_btn_radio_material.xml (OK - compressed)
+20211742 res/drawable/abc_btn_radio_material_anim.xml (OK - compressed)
+20212162 res/drawable/abc_cab_background_internal_bg.xml (OK - compressed)
+20212425 res/drawable/abc_cab_background_top_material.xml (OK - compressed)
+20212669 res/drawable/abc_ic_ab_back_material.xml (OK - compressed)
+20213131 res/drawable/abc_ic_arrow_drop_right_black_24dp.xml (OK - compressed)
+20213690 res/drawable/abc_ic_clear_material.xml (OK - compressed)
+20214125 res/drawable/abc_ic_go_search_api_material.xml (OK - compressed)
+20214541 res/drawable/abc_ic_menu_copy_mtrl_am_alpha.xml (OK - compressed)
+20215019 res/drawable/abc_ic_menu_cut_mtrl_alpha.xml (OK - compressed)
+20215649 res/drawable/abc_ic_menu_overflow_material.xml (OK - compressed)
+20216115 res/drawable/abc_ic_menu_paste_mtrl_am_alpha.xml (OK - compressed)
+20216629 res/drawable/abc_ic_menu_selectall_mtrl_alpha.xml (OK - compressed)
+20217175 res/drawable/abc_ic_menu_share_mtrl_alpha.xml (OK - compressed)
+20217762 res/drawable/abc_ic_search_api_material.xml (OK - compressed)
+20218292 res/drawable/abc_ic_voice_search_api_material.xml (OK - compressed)
+20218823 res/drawable/abc_item_background_holo_dark.xml (OK - compressed)
+20219219 res/drawable/abc_item_background_holo_light.xml (OK - compressed)
+20219634 res/drawable/abc_list_selector_background_transition_holo_dark.xml (OK - compressed)
+20219930 res/drawable/abc_list_selector_background_transition_holo_light.xml (OK - compressed)
+20220203 res/drawable/abc_list_selector_holo_dark.xml (OK - compressed)
+20220616 res/drawable/abc_list_selector_holo_light.xml (OK - compressed)
+20221033 res/drawable/abc_ratingbar_indicator_material.xml (OK - compressed)
+20221170 res/drawable/abc_ratingbar_material.xml (OK - compressed)
+20221313 res/drawable/abc_ratingbar_small_material.xml (OK - compressed)
+20221454 res/drawable/abc_seekbar_thumb_material.xml (OK - compressed)
+20221885 res/drawable/abc_seekbar_tick_mark_material.xml (OK - compressed)
+20222202 res/drawable/abc_seekbar_track_material.xml (OK - compressed)
+20222713 res/drawable/abc_spinner_textfield_background_material.xml (OK - compressed)
+20223188 res/drawable/abc_star_black_48dp.xml (OK - compressed)
+20223620 res/drawable/abc_star_half_black_48dp.xml (OK - compressed)
+20224023 res/drawable/abc_switch_thumb_material.xml (OK - compressed)
+20224326 res/drawable/abc_tab_indicator_material.xml (OK - compressed)
+20224629 res/drawable/abc_text_cursor_material.xml (OK - compressed)
+20224946 res/drawable/abc_textfield_search_material.xml (OK - compressed)
+20225299 res/drawable/abc_vector_test.xml (OK - compressed)
+20225704 res/drawable/btn_checkbox_checked_mtrl.xml (OK - compressed)
+20226640 res/drawable/btn_checkbox_checked_to_unchecked_mtrl_animation.xml (OK - compressed)
+20227019 res/drawable/btn_checkbox_unchecked_mtrl.xml (OK - compressed)
+20227945 res/drawable/btn_checkbox_unchecked_to_checked_mtrl_animation.xml (OK - compressed)
+20228312 res/drawable/btn_radio_off_mtrl.xml (OK - compressed)
+20229096 res/drawable/btn_radio_off_to_on_mtrl_animation.xml (OK - compressed)
+20229461 res/drawable/btn_radio_on_mtrl.xml (OK - compressed)
+20230220 res/drawable/btn_radio_on_to_off_mtrl_animation.xml (OK - compressed)
+20230589 res/drawable/exo_rounded_rectangle.xml (OK - compressed)
+20230871 res/drawable/ic_call_answer.xml (OK - compressed)
+20231600 res/drawable/ic_call_answer_low.xml (OK - compressed)
+20232311 res/drawable/ic_call_answer_video.xml (OK - compressed)
+20232807 res/drawable/ic_call_answer_video_low.xml (OK - compressed)
+20233270 res/drawable/ic_call_decline.xml (OK - compressed)
+20234072 res/drawable/ic_call_decline_low.xml (OK - compressed)
+20234861 res/drawable/notification_action_background.xml (OK - compressed)
+20235393 res/drawable/notification_bg.xml (OK - compressed)
+20235712 res/drawable/notification_bg_low.xml (OK - compressed)
+20236040 res/drawable/notification_icon_background.xml (OK - compressed)
+20236292 res/drawable/notification_tile_bg.xml (OK - compressed)
+20236532 res/drawable/test_level_drawable.xml (OK - compressed)
+20236815 res/drawable/tooltip_frame_dark.xml (OK - compressed)
+20237105 res/drawable/tooltip_frame_light.xml (OK - compressed)
+20237393 res/font/roboto_medium_numbers.ttf (OK - compressed)
+20239788 res/interpolator/btn_checkbox_checked_mtrl_animation_interpolator_0.xml (OK - compressed)
+20240076 res/interpolator/btn_checkbox_checked_mtrl_animation_interpolator_1.xml (OK - compressed)
+20240369 res/interpolator/btn_checkbox_unchecked_mtrl_animation_interpolator_0.xml (OK - compressed)
+20240659 res/interpolator/btn_checkbox_unchecked_mtrl_animation_interpolator_1.xml (OK - compressed)
+20240946 res/interpolator/btn_radio_to_off_mtrl_animation_interpolator_0.xml (OK - compressed)
+20241232 res/interpolator/btn_radio_to_on_mtrl_animation_interpolator_0.xml (OK - compressed)
+20241489 res/interpolator/fast_out_slow_in.xml (OK - compressed)
+20241770 res/layout-v26/abc_screen_toolbar.xml (OK - compressed)
+20242511 res/layout-watch-v20/abc_alert_dialog_button_bar_material.xml (OK - compressed)
+20243068 res/layout-watch-v20/abc_alert_dialog_title_material.xml (OK - compressed)
+20243686 res/layout/abc_action_bar_title_item.xml (OK - compressed)
+20244144 res/layout/abc_action_bar_up_container.xml (OK - compressed)
+20244467 res/layout/abc_action_menu_item_layout.xml (OK - compressed)
+20244928 res/layout/abc_action_menu_layout.xml (OK - compressed)
+20245287 res/layout/abc_action_mode_bar.xml (OK - compressed)
+20245636 res/layout/abc_action_mode_close_item_material.xml (OK - compressed)
+20246130 res/layout/abc_activity_chooser_view.xml (OK - compressed)
+20246806 res/layout/abc_activity_chooser_view_list_item.xml (OK - compressed)
+20247456 res/layout/abc_alert_dialog_button_bar_material.xml (OK - compressed)
+20248136 res/layout/abc_alert_dialog_material.xml (OK - compressed)
+20249048 res/layout/abc_alert_dialog_title_material.xml (OK - compressed)
+20249766 res/layout/abc_cascading_menu_item_layout.xml (OK - compressed)
+20250547 res/layout/abc_dialog_title_material.xml (OK - compressed)
+20251140 res/layout/abc_expanded_menu_layout.xml (OK - compressed)
+20251444 res/layout/abc_list_menu_item_checkbox.xml (OK - compressed)
+20251796 res/layout/abc_list_menu_item_icon.xml (OK - compressed)
+20252248 res/layout/abc_list_menu_item_layout.xml (OK - compressed)
+20252913 res/layout/abc_list_menu_item_radio.xml (OK - compressed)
+20253279 res/layout/abc_popup_menu_header_item_layout.xml (OK - compressed)
+20253781 res/layout/abc_popup_menu_item_layout.xml (OK - compressed)
+20254659 res/layout/abc_screen_content_include.xml (OK - compressed)
+20255018 res/layout/abc_screen_simple.xml (OK - compressed)
+20255494 res/layout/abc_screen_simple_overlay_action_mode.xml (OK - compressed)
+20255933 res/layout/abc_screen_toolbar.xml (OK - compressed)
+20256637 res/layout/abc_search_dropdown_item_icons_2line.xml (OK - compressed)
+20257362 res/layout/abc_search_view.xml (OK - compressed)
+20258537 res/layout/abc_select_dialog_material.xml (OK - compressed)
+20259129 res/layout/abc_tooltip.xml (OK - compressed)
+20259688 res/layout/custom_dialog.xml (OK - compressed)
+20260072 res/layout/exo_legacy_player_control_view.xml (OK - compressed)
+20260906 res/layout/exo_list_divider.xml (OK - compressed)
+20261191 res/layout/exo_player_control_ffwd_button.xml (OK - compressed)
+20261493 res/layout/exo_player_control_rewind_button.xml (OK - compressed)
+20261787 res/layout/exo_player_control_view.xml (OK - compressed)
+20262986 res/layout/exo_player_view.xml (OK - compressed)
+20263809 res/layout/exo_styled_settings_list.xml (OK - compressed)
+20264147 res/layout/exo_styled_settings_list_item.xml (OK - compressed)
+20264835 res/layout/exo_styled_sub_settings_list_item.xml (OK - compressed)
+20265482 res/layout/exo_track_selection_dialog.xml (OK - compressed)
+20265817 res/layout/ime_base_split_test_activity.xml (OK - compressed)
+20266096 res/layout/ime_secondary_split_test_activity.xml (OK - compressed)
+20266578 res/layout/notification_action.xml (OK - compressed)
+20267138 res/layout/notification_action_tombstone.xml (OK - compressed)
+20267752 res/layout/notification_template_custom_big.xml (OK - compressed)
+20268621 res/layout/notification_template_icon_group.xml (OK - compressed)
+20269126 res/layout/notification_template_part_chronometer.xml (OK - compressed)
+20269462 res/layout/notification_template_part_time.xml (OK - compressed)
+20269796 res/layout/select_dialog_item_material.xml (OK - compressed)
+20270227 res/layout/select_dialog_multichoice_material.xml (OK - compressed)
+20270753 res/layout/select_dialog_singlechoice_material.xml (OK - compressed)
+20271280 res/layout/support_simple_spinner_dropdown_item.xml (OK - compressed)
+20271596 resources.arsc (OK)
+21277927 DebugProbesKt.bin (OK - compressed)
+21278785 META-INF/androidx.activity_activity-compose.version (OK - compressed)
+21278871 META-INF/androidx.activity_activity-ktx.version (OK - compressed)
+21278953 META-INF/androidx.activity_activity.version (OK - compressed)
+21279052 META-INF/androidx.annotation_annotation-experimental.version (OK - compressed)
+21279145 META-INF/androidx.appcompat_appcompat-resources.version (OK - compressed)
+21279228 META-INF/androidx.appcompat_appcompat.version (OK - compressed)
+21279314 META-INF/androidx.arch.core_core-runtime.version (OK - compressed)
+21279448 META-INF/androidx.autofill_autofill.version (OK - compressed)
+21279544 META-INF/androidx.compose.animation_animation-core.version (OK - compressed)
+21279636 META-INF/androidx.compose.animation_animation.version (OK - compressed)
+21279737 META-INF/androidx.compose.foundation_foundation-layout.version (OK - compressed)
+21279831 META-INF/androidx.compose.foundation_foundation.version (OK - compressed)
+21279930 META-INF/androidx.compose.material3_material3-ripple.version (OK - compressed)
+21280021 META-INF/androidx.compose.material3_material3.version (OK - compressed)
+21280117 META-INF/androidx.compose.material_material-ripple.version (OK - compressed)
+21280207 META-INF/androidx.compose.material_material.version (OK - compressed)
+21280306 META-INF/androidx.compose.runtime_runtime-annotation.version (OK - compressed)
+21280401 META-INF/androidx.compose.runtime_runtime-retain.version (OK - compressed)
+21280498 META-INF/androidx.compose.runtime_runtime-saveable.version (OK - compressed)
+21280586 META-INF/androidx.compose.runtime_runtime.version (OK - compressed)
+21280673 META-INF/androidx.compose.ui_ui-geometry.version (OK - compressed)
+21280760 META-INF/androidx.compose.ui_ui-graphics.version (OK - compressed)
+21280843 META-INF/androidx.compose.ui_ui-text.version (OK - compressed)
+21280926 META-INF/androidx.compose.ui_ui-unit.version (OK - compressed)
+21281009 META-INF/androidx.compose.ui_ui-util.version (OK - compressed)
+21281087 META-INF/androidx.compose.ui_ui.version (OK - compressed)
+21281165 META-INF/androidx.core_core-ktx.version (OK - compressed)
+21281248 META-INF/androidx.core_core-viewtree.version (OK - compressed)
+21281321 META-INF/androidx.core_core.version (OK - compressed)
+21281413 META-INF/androidx.cursoradapter_cursoradapter.version (OK - compressed)
+21281515 META-INF/androidx.customview_customview-poolingcontainer.version (OK - compressed)
+21281600 META-INF/androidx.customview_customview.version (OK - compressed)
+21281688 META-INF/androidx.datastore_datastore-core.version (OK - compressed)
+21281788 META-INF/androidx.datastore_datastore-preferences-core.version (OK - compressed)
+21281883 META-INF/androidx.datastore_datastore-preferences.version (OK - compressed)
+21281966 META-INF/androidx.datastore_datastore.version (OK - compressed)
+21282055 META-INF/androidx.documentfile_documentfile.version (OK - compressed)
+21282144 META-INF/androidx.drawerlayout_drawerlayout.version (OK - compressed)
+21282234 META-INF/androidx.emoji2_emoji2-views-helper.version (OK - compressed)
+21282311 META-INF/androidx.emoji2_emoji2.version (OK - compressed)
+21282402 META-INF/androidx.exifinterface_exifinterface.version (OK - compressed)
+21282487 META-INF/androidx.fragment_fragment-ktx.version (OK - compressed)
+21282568 META-INF/androidx.fragment_fragment.version (OK - compressed)
+21282654 META-INF/androidx.graphics_graphics-path.version (OK - compressed)
+21282742 META-INF/androidx.graphics_graphics-shapes.version (OK - compressed)
+21282831 META-INF/androidx.interpolator_interpolator.version (OK - compressed)
+21282932 META-INF/androidx.lifecycle_lifecycle-livedata-core-ktx.version (OK - compressed)
+21283030 META-INF/androidx.lifecycle_lifecycle-livedata-core.version (OK - compressed)
+21283127 META-INF/androidx.lifecycle_lifecycle-livedata-ktx.version (OK - compressed)
+21283220 META-INF/androidx.lifecycle_lifecycle-livedata.version (OK - compressed)
+21283312 META-INF/androidx.lifecycle_lifecycle-process.version (OK - compressed)
+21283412 META-INF/androidx.lifecycle_lifecycle-runtime-compose.version (OK - compressed)
+21283508 META-INF/androidx.lifecycle_lifecycle-runtime-ktx.version (OK - compressed)
+21283600 META-INF/androidx.lifecycle_lifecycle-runtime.version (OK - compressed)
+21283692 META-INF/androidx.lifecycle_lifecycle-service.version (OK - compressed)
+21283794 META-INF/androidx.lifecycle_lifecycle-viewmodel-compose.version (OK - compressed)
+21283892 META-INF/androidx.lifecycle_lifecycle-viewmodel-ktx.version (OK - compressed)
+21283997 META-INF/androidx.lifecycle_lifecycle-viewmodel-savedstate.version (OK - compressed)
+21284091 META-INF/androidx.lifecycle_lifecycle-viewmodel.version (OK - compressed)
+21284169 META-INF/androidx.loader_loader.version (OK - compressed)
+21284264 META-INF/androidx.navigation3_navigation3-runtime.version (OK - compressed)
+21284354 META-INF/androidx.navigation3_navigation3-ui.version (OK - compressed)
+21284446 META-INF/androidx.navigation_navigation-common.version (OK - compressed)
+21284540 META-INF/androidx.navigation_navigation-compose.version (OK - compressed)
+21284634 META-INF/androidx.navigation_navigation-runtime.version (OK - compressed)
+21284738 META-INF/androidx.navigationevent_navigationevent-compose.version (OK - compressed)
+21284833 META-INF/androidx.navigationevent_navigationevent.version (OK - compressed)
+21284917 META-INF/androidx.paging_paging-common.version (OK - compressed)
+21285002 META-INF/androidx.paging_paging-compose.version (OK - compressed)
+21285087 META-INF/androidx.paging_paging-runtime.version (OK - compressed)
+21285184 META-INF/androidx.profileinstaller_profileinstaller.version (OK - compressed)
+21285273 META-INF/androidx.recyclerview_recyclerview.version (OK - compressed)
+21285356 META-INF/androidx.room3_room3-runtime.version (OK - compressed)
+21285437 META-INF/androidx.room_room-runtime.version (OK - compressed)
+21285530 META-INF/androidx.savedstate_savedstate-compose.version (OK - compressed)
+21285619 META-INF/androidx.savedstate_savedstate-ktx.version (OK - compressed)
+21285704 META-INF/androidx.savedstate_savedstate.version (OK - compressed)
+21285792 META-INF/androidx.security_security-crypto.version (OK - compressed)
+21285875 META-INF/androidx.sqlite_sqlite-async.version (OK - compressed)
+21285962 META-INF/androidx.sqlite_sqlite-framework.version (OK - compressed)
+21286043 META-INF/androidx.sqlite_sqlite-ktx.version (OK - compressed)
+21286120 META-INF/androidx.sqlite_sqlite.version (OK - compressed)
+21286207 META-INF/androidx.startup_startup-runtime.version (OK - compressed)
+21286290 META-INF/androidx.tracing_tracing-ktx.version (OK - compressed)
+21286369 META-INF/androidx.tracing_tracing.version (OK - compressed)
+21286471 META-INF/androidx.vectordrawable_vectordrawable-animated.version (OK - compressed)
+21286564 META-INF/androidx.vectordrawable_vectordrawable.version (OK - compressed)
+21286667 META-INF/androidx.versionedparcelable_versionedparcelable.version (OK - compressed)
+21286750 META-INF/androidx.viewpager_viewpager.version (OK - compressed)
+21286827 META-INF/androidx.webkit_webkit.version (OK - compressed)
+21286910 META-INF/androidx.window_window-core.version (OK - compressed)
+21286987 META-INF/androidx.window_window.version (OK - compressed)
+21287072 META-INF/androidx.work_work-runtime-ktx.version (OK - compressed)
+21287154 META-INF/androidx.work_work-runtime.version (OK - compressed)
+21287244 META-INF/androidx/annotation/annotation/LICENSE.txt (OK - compressed)
+21290892 META-INF/androidx/collection/collection-ktx/LICENSE.txt (OK - compressed)
+21294536 META-INF/androidx/collection/collection/LICENSE.txt (OK - compressed)
+21298188 META-INF/androidx/datastore/datastore-core-okio/LICENSE.txt (OK - compressed)
+21301860 META-INF/androidx/datastore/datastore-preferences-external-protobuf/LICENSE.txt (OK - compressed)
+21302697 META-INF/androidx/datastore/datastore-preferences-proto/LICENSE.txt (OK - compressed)
+21306352 META-INF/androidx/lifecycle/lifecycle-common-java8/LICENSE.txt (OK - compressed)
+21310001 META-INF/androidx/lifecycle/lifecycle-common/LICENSE.txt (OK - compressed)
+21313648 META-INF/androidx/paging/paging-common-ktx/LICENSE.txt (OK - compressed)
+21317287 META-INF/androidx/room/room-common/LICENSE.txt (OK - compressed)
+21320928 META-INF/androidx/room3/room3-common/LICENSE.txt (OK - compressed)
+21324564 META-INF/kotlinx_coroutines_android.version (OK - compressed)
+21324641 META-INF/kotlinx_coroutines_core.version (OK - compressed)
+21324740 META-INF/services/kotlinx.coroutines.CoroutineExceptionHandler (OK - compressed)
+21324887 META-INF/services/kotlinx.coroutines.internal.MainDispatcherFactory (OK - compressed)
+21325010 kotlin/annotation/annotation.kotlin_builtins (OK - compressed)
+21325628 kotlin/collections/collections.kotlin_builtins (OK - compressed)
+21327597 kotlin/concurrent/atomics/atomics.kotlin_builtins (OK - compressed)
+21328782 kotlin/coroutines/coroutines.kotlin_builtins (OK - compressed)
+21328970 kotlin/internal/internal.kotlin_builtins (OK - compressed)
+21329388 kotlin/kotlin.kotlin_builtins (OK - compressed)
+21335064 kotlin/ranges/ranges.kotlin_builtins (OK - compressed)
+21336512 kotlin/reflect/reflect.kotlin_builtins (OK - compressed)
+Verification successful
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V2 Signer: certificate DN: C=US, O=Android, CN=Android Debug
+V2 Signer: certificate SHA-256 digest: 82b6b03ebed2c81defd7120e282d3300a1c33f1b44d7ec3475e22a5096156c99
+V2 Signer: certificate SHA-1 digest: ca8692938ae975eddc04134383361a52c53bb919
+V2 Signer: certificate MD5 digest: af23bff35c5308fc972172e15e0b7076
+V2 Signer: key algorithm: RSA
+V2 Signer: key size (bits): 2048
+V2 Signer: public key SHA-256 digest: 3c3a7f5e802ef7ae85e38dc7014e3dd4fe10e1d913893aeec6e97a0e94ffac9c
+V2 Signer: public key SHA-1 digest: 2b5958b41318c574ee08fcda52359430aa0b24e4
+V2 Signer: public key MD5 digest: f3157d1a1e7ecf82fe2cc9355265f0bf
+package: name='com.boszm.stacksmoke' versionCode='1' versionName='1.0-smoke' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+sdkVersion:'24'
+targetSdkVersion:'37'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.RECEIVE_BOOT_COMPLETED'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+uses-permission: name='com.boszm.stacksmoke.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'BoszM Stack Smoke'
+application-label-af:'BoszM Stack Smoke'
+application-label-am:'BoszM Stack Smoke'
+application-label-ar:'BoszM Stack Smoke'
+application-label-as:'BoszM Stack Smoke'
+application-label-az:'BoszM Stack Smoke'
+application-label-be:'BoszM Stack Smoke'
+application-label-bg:'BoszM Stack Smoke'
+application-label-bn:'BoszM Stack Smoke'
+application-label-bs:'BoszM Stack Smoke'
+application-label-ca:'BoszM Stack Smoke'
+application-label-cs:'BoszM Stack Smoke'
+application-label-da:'BoszM Stack Smoke'
+application-label-de:'BoszM Stack Smoke'
+application-label-el:'BoszM Stack Smoke'
+application-label-en-AU:'BoszM Stack Smoke'
+application-label-en-CA:'BoszM Stack Smoke'
+application-label-en-GB:'BoszM Stack Smoke'
+application-label-en-IN:'BoszM Stack Smoke'
+application-label-en-XC:'BoszM Stack Smoke'
+application-label-es:'BoszM Stack Smoke'
+application-label-es-US:'BoszM Stack Smoke'
+application-label-et:'BoszM Stack Smoke'
+application-label-eu:'BoszM Stack Smoke'
+application-label-fa:'BoszM Stack Smoke'
+application-label-fi:'BoszM Stack Smoke'
+application-label-fr:'BoszM Stack Smoke'
+application-label-fr-CA:'BoszM Stack Smoke'
+application-label-gl:'BoszM Stack Smoke'
+application-label-gu:'BoszM Stack Smoke'
+application-label-hi:'BoszM Stack Smoke'
+application-label-hr:'BoszM Stack Smoke'
+application-label-hu:'BoszM Stack Smoke'
+application-label-hy:'BoszM Stack Smoke'
+application-label-in:'BoszM Stack Smoke'
+application-label-is:'BoszM Stack Smoke'
+application-label-it:'BoszM Stack Smoke'
+application-label-iw:'BoszM Stack Smoke'
+application-label-ja:'BoszM Stack Smoke'
+application-label-ka:'BoszM Stack Smoke'
+application-label-kk:'BoszM Stack Smoke'
+application-label-km:'BoszM Stack Smoke'
+application-label-kn:'BoszM Stack Smoke'
+application-label-ko:'BoszM Stack Smoke'
+application-label-ky:'BoszM Stack Smoke'
+application-label-lo:'BoszM Stack Smoke'
+application-label-lt:'BoszM Stack Smoke'
+application-label-lv:'BoszM Stack Smoke'
+application-label-mk:'BoszM Stack Smoke'
+application-label-ml:'BoszM Stack Smoke'
+application-label-mn:'BoszM Stack Smoke'
+application-label-mr:'BoszM Stack Smoke'
+application-label-ms:'BoszM Stack Smoke'
+application-label-my:'BoszM Stack Smoke'
+application-label-nb:'BoszM Stack Smoke'
+application-label-ne:'BoszM Stack Smoke'
+application-label-nl:'BoszM Stack Smoke'
+application-label-or:'BoszM Stack Smoke'
+application-label-pa:'BoszM Stack Smoke'
+application-label-pl:'BoszM Stack Smoke'
+application-label-pt:'BoszM Stack Smoke'
+application-label-pt-BR:'BoszM Stack Smoke'
+application-label-pt-PT:'BoszM Stack Smoke'
+application-label-ro:'BoszM Stack Smoke'
+application-label-ru:'BoszM Stack Smoke'
+application-label-si:'BoszM Stack Smoke'
+application-label-sk:'BoszM Stack Smoke'
+application-label-sl:'BoszM Stack Smoke'
+application-label-sq:'BoszM Stack Smoke'
+application-label-sr:'BoszM Stack Smoke'
+application-label-sr-Latn:'BoszM Stack Smoke'
+application-label-sv:'BoszM Stack Smoke'
+application-label-sw:'BoszM Stack Smoke'
+application-label-ta:'BoszM Stack Smoke'
+application-label-te:'BoszM Stack Smoke'
+application-label-th:'BoszM Stack Smoke'
+application-label-tl:'BoszM Stack Smoke'
+application-label-tr:'BoszM Stack Smoke'
+application-label-uk:'BoszM Stack Smoke'
+application-label-ur:'BoszM Stack Smoke'
+application-label-uz:'BoszM Stack Smoke'
+application-label-vi:'BoszM Stack Smoke'
+application-label-zh-CN:'BoszM Stack Smoke'
+application-label-zh-HK:'BoszM Stack Smoke'
+application-label-zh-TW:'BoszM Stack Smoke'
+application-label-zu:'BoszM Stack Smoke'
+application: label='BoszM Stack Smoke' icon=''
+application-debuggable
+launchable-activity: name='com.boszm.stacksmoke.MainActivity'  label='' icon=''
+uses-library-not-required:'androidx.window.extensions'
+uses-library-not-required:'androidx.window.sidecar'
+feature-group: label=''
+  uses-feature: name='android.hardware.faketouch'
+  uses-implied-feature: name='android.hardware.faketouch' reason='default feature for all apps'
+main
+other-receivers
+other-services
+supports-screens: 'small' 'normal' 'large' 'xlarge'
+supports-any-density: 'true'
+locales: '--_--' 'af' 'am' 'ar' 'as' 'az' 'be' 'bg' 'bn' 'bs' 'ca' 'cs' 'da' 'de' 'el' 'en-AU' 'en-CA' 'en-GB' 'en-IN' 'en-XC' 'es' 'es-US' 'et' 'eu' 'fa' 'fi' 'fr' 'fr-CA' 'gl' 'gu' 'hi' 'hr' 'hu' 'hy' 'in' 'is' 'it' 'iw' 'ja' 'ka' 'kk' 'km' 'kn' 'ko' 'ky' 'lo' 'lt' 'lv' 'mk' 'ml' 'mn' 'mr' 'ms' 'my' 'nb' 'ne' 'nl' 'or' 'pa' 'pl' 'pt' 'pt-BR' 'pt-PT' 'ro' 'ru' 'si' 'sk' 'sl' 'sq' 'sr' 'sr-Latn' 'sv' 'sw' 'ta' 'te' 'th' 'tl' 'tr' 'uk' 'ur' 'uz' 'vi' 'zh-CN' 'zh-HK' 'zh-TW' 'zu'
+densities: '160' '240' '320' '480' '640' '65534'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'

@@ -34,7 +34,7 @@ Tài liệu kiến trúc là baseline đặc tả, không chứng minh source co
 - Xác nhận bootstrap chạy thành công qua output Termux.
 - Xác nhận Cloud baseline tại commit hiện hành.
 - Khảo sát cây source BoszM và runner `android-build`.
-- Tạo runner độc lập `tools/boszm-build.sh` tại Local.
+- Tạo runner độc lập `tools/BoszMbuild` tại Local.
 
 ### Đang thực hiện
 - Đã xác nhận prerequisite check PASS; đang xử lý lỗi tương thích compileSdk của AndroidX stack lab.
@@ -71,7 +71,7 @@ Không ghi nội dung nguyên văn lệnh hoặc SHA vào Progress.
 
 - Session: `20261228-170737-androidx-stack-smoke`
 - Temporary source: `.build-lab/androidx-stack-smoke-20261228-170737-androidx-stack-smoke`
-- Build runner: `tools/boszm-build.sh --project <lab-path>`
+- Build runner: `tools/BoszMbuild --project <lab-path>`
 - Gradle version observed: `9.9.4`
 - Runner exit observed: `1`
 - Command-history: `artifacts/command-history/20261228-170737-ANDROIDX-STACK-SMOKE-01.md`
@@ -84,7 +84,7 @@ Không ghi nội dung nguyên văn lệnh hoặc SHA vào Progress.
 - Previous session: `20261228-170737-androidx-stack-smoke` (FAIL: deprecated Kotlin jvmTarget DSL).
 - Cloud baseline: `4dacaefad1be40a96dde21844ea20dfc16bd86e8`.
 - Repair: AGP 9.5.0, built-in Kotlin, Compose compiler plugin 2.4.10, compilerOptions JVM_17.
-- Build runner: `tools/boszm-build.sh --project <lab-path>`.
+- Build runner: `tools/BoszMbuild --project <lab-path>`.
 - Status: RETRY IN PROGRESS; await runtime output.
 - Production source: untouched.
 
@@ -102,7 +102,7 @@ Không ghi nội dung nguyên văn lệnh hoặc SHA vào Progress.
 - Previous retry: `20261228-171500-androidx-stack-smoke-retry` (FAIL: compileSdk 37.0 below AndroidX minimum 37.1).
 - Cloud baseline: `ac489bf34071ec66a59dacfea92bd3ba0abcbd0c`.
 - Repair: AGP compileSdk release(37), minorApiLevel 2; no dependency version changes.
-- Build runner: `tools/boszm-build.sh --project <lab-path>`.
+- Build runner: `tools/BoszMbuild --project <lab-path>`.
 - Status: RETRY IN PROGRESS.
 - Production source: untouched.
 
@@ -134,7 +134,7 @@ Không ghi nội dung nguyên văn lệnh hoặc SHA vào Progress.
 - Java/Kotlin bytecode target: `17`.
 - AndroidX dependency declarations: unchanged.
 - Scope: existing temporary smoke lab only; production source untouched.
-- Build command: `bash BoszM/tools/boszm-build.sh --project <lab-path>`.
+- Build command: `bash BoszM/tools/BoszMbuild --project <lab-path>`.
 - Build log: `/data/data/com.termux/files/home/None/tmp/BoszM/20261228-212712-ANDROIDX-AGP96-REBUILD-01/build-runner-output.log`.
 - Runtime result: pending execution output review.
 - Command-history: `artifacts/command-history/20261228-212712-ANDROIDX-AGP96-REBUILD-01.md`.
@@ -158,3 +158,54 @@ Không ghi nội dung nguyên văn lệnh hoặc SHA vào Progress.
 - Build log: `/data/data/com.termux/files/home/None/tmp/BoszM/20261228-213627-ANDROIDX-AGP96-RC01-REBUILD-01/build-runner-output.log`.
 - Command-history: `artifacts/command-history/20261228-213627-ANDROIDX-AGP96-RC01-REBUILD-01.md`.
 - Scope: temporary smoke lab only; production source untouched.
+
+## Android Build Baseline: Locked Smoke Configuration
+
+- Status: PASS for temporary AndroidX smoke build with AGP `9.6.0-rc01`.
+- Compose Compiler plugin: `2.5.0`.
+- Gradle runtime: `9.9.4`.
+- JDK runtime: `21`.
+- Android SDK: `37`, minor API level `2`.
+- Build Tools: `37.0.0`.
+- compileSdk: API `37`, minor API level `2`.
+- targetSdk: `37`.
+- minSdk in smoke lab: `24`.
+- Java source/target compatibility: `17`.
+- Kotlin JVM target: `17`.
+- Compose BOM: `2026.12.00`.
+- Dependency repositories: Google, Maven Central.
+- Gradle repository policy: `FAIL_ON_PROJECT_REPOS`.
+- Default build task: `:app:assembleDebug`.
+
+### AndroidX dependencies included in the PASS smoke build
+
+- Compose: UI, Runtime, Foundation, Material, Material3 via Compose BOM.
+- UI/platform: Activity Compose `1.13.1`, Core KTX `1.20.0`, AppCompat `1.8.0`.
+- Architecture: Lifecycle Runtime KTX, Runtime Compose and ViewModel Compose `2.11.1`; SavedState KTX `1.5.0`.
+- Navigation: Navigation Compose `2.10.2`; Navigation3 Runtime/UI `1.2.2`.
+- Database: Room3 Runtime `3.0.3`; SQLite, SQLite KTX and SQLite Framework `2.7.1`.
+- Storage: DataStore Preferences `1.3.0`.
+- Background: Work Runtime KTX `2.12.0`.
+- Paging: Paging Runtime and Compose `3.5.3`.
+- Security: Security Crypto `1.1.0`.
+- Media: Media3 ExoPlayer and UI `1.11.2`.
+- System: DocumentFile `1.1.0`, WebKit `1.18.0`, Fragment KTX `1.9.2`, Window `1.5.1`.
+
+### Verification boundary
+
+- PASS means dependency resolution, compilation, APK packaging, zipalign and APK signature verification in the temporary smoke lab.
+- It does not establish functional runtime coverage for every declared library.
+- Room3 is runtime-only in this smoke lab; DAO/compiler integration is not validated.
+- AGP `9.6.0-rc01` is a release candidate, not a stable release.
+
+## Android Build Runner: BoszMbuild
+
+- Runner path: `tools/BoszMbuild`.
+- Previous path: `tools/boszm-build.sh` renamed.
+- Heartbeat: every 5 seconds while Gradle runs.
+- Terminal output: bounded summary and failure context; full Gradle output is not streamed.
+- Full build logs: `artifacts/command-history/build_log/<SESSION>.log`.
+- Latest upgrade session: `20261228-214836-BOSZMBUILD-UPGRADE-01`.
+- Runtime result: `PASS`.
+- Runner exit: `0`.
+- Command-history: `artifacts/command-history/20261228-214836-BOSZMBUILD-UPGRADE-01.md`.

@@ -1,0 +1,271 @@
+#!/data/data/com.termux/files/usr/bin/bash
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+SOURCE_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd -P)"
+GIT_ROOT="$(git -C "$SOURCE_ROOT" rev-parse --show-toplevel)"
+
+SESSION="$(date +%Y%m%d-%H%M%S)-boszmbuild"
+TMP_ROOT="$HOME/None/tmp/BoszM/$SESSION"
+BUILD_LOG_DIR="$SOURCE_ROOT/artifacts/command-history/build_log"
+BUILD_LOG="$BUILD_LOG_DIR/$SESSION.log"
+EXIT_FILE="$TMP_ROOT/gradle.exit"
+
+mkdir -p "$TMP_ROOT" "$BUILD_LOG_DIR"
+
+PROJECT_DIR="$SOURCE_ROOT"
+USE_WRAPPER=0
+CHECK_ONLY=0
+TASKS=()
+
+usage() {
+    cat <<'HELP'
+BoszM Android Build Runner
+
+Usage:
+  bash BoszM/tools/BoszMbuild --check
+  bash BoszM/tools/BoszMbuild
+  bash BoszM/tools/BoszMbuild bundleRelease
+  bash BoszM/tools/BoszMbuild --project PATH [TASK...]
+  bash BoszM/tools/BoszMbuild --use-wrapper [TASK...]
+
+Options:
+  --check          Inspect build prerequisites.
+  --project PATH   Select Android Gradle project.
+  --use-wrapper    Use project ./gradlew.
+  --help           Show help.
+
+Default task: :app:assembleDebug
+SDK default: ~/android-sdk
+JDK default: $PREFIX/lib/jvm/java-21-openjdk
+Full logs: BoszM/artifacts/command-history/build_log/
+Heartbeat interval: 5 seconds.
+HELP
+}
+
+while (($#)); do
+    case "$1" in
+        --help|-h)
+            usage
+            exit 0
+            ;;
+        --check)
+            CHECK_ONLY=1
+            shift
+            ;;
+        --project)
+            PROJECT_DIR="${2:?Missing project path}"
+            shift 2
+            ;;
+        --use-wrapper)
+            USE_WRAPPER=1
+            shift
+            ;;
+        --)
+            shift
+            TASKS+=("$@")
+            break
+            ;;
+        -*)
+            printf 'ERROR: Unknown option: %s\n' "$1" >&2
+            usage >&2
+            exit 2
+            ;;
+        *)
+            TASKS+=("$1")
+            shift
+            ;;
+    esac
+done
+
+if ((${#TASKS[@]} == 0)); then
+    TASKS=(":app:assembleDebug")
+fi
+
+PROJECT_DIR="$(realpath -m "$PROJECT_DIR")"
+SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/android-sdk}}"
+SDK_ROOT="$(realpath -m "$SDK_ROOT")"
+JAVA_HOME="${JAVA_HOME:-${PREFIX:-/data/data/com.termux/files/usr}/lib/jvm/java-21-openjdk}"
+JAVA_HOME="$(realpath -m "$JAVA_HOME")"
+GRADLE_BIN="${GRADLE_BIN:-$(command -v gradle || true)}"
+
+printf '\n========== BOSZM BUILD ==========\n'
+printf 'SESSION=%s\n' "$SESSION"
+printf 'PROJECT=%s\n' "$PROJECT_DIR"
+printf 'SDK=%s\n' "$SDK_ROOT"
+printf 'JAVA_HOME=%s\n' "$JAVA_HOME"
+printf 'USE_WRAPPER=%s\n' "$USE_WRAPPER"
+printf 'TASKS='
+printf '%q ' "${TASKS[@]}"
+printf '\n'
+
+command -v java >/dev/null
+test -x "$JAVA_HOME/bin/java"
+test -d "$SDK_ROOT/platforms"
+test -d "$SDK_ROOT/build-tools"
+
+BUILD_TOOLS="$(find "$SDK_ROOT/build-tools" -mindepth 1 -maxdepth 1 -type d -print | sort -V | tail -n 1)"
+PLATFORM="$(find "$SDK_ROOT/platforms" -mindepth 1 -maxdepth 1 -type d -name 'android-*' -print | sort -V | tail -n 1)"
+
+test -n "$BUILD_TOOLS"
+test -n "$PLATFORM"
+test -f "$PLATFORM/android.jar"
+
+AAPT="$BUILD_TOOLS/aapt"
+AAPT2="$BUILD_TOOLS/aapt2"
+ZIPALIGN="$BUILD_TOOLS/zipalign"
+APKSIGNER="$BUILD_TOOLS/apksigner"
+JARSIGNER="$JAVA_HOME/bin/jarsigner"
+
+for tool in "$AAPT" "$AAPT2" "$ZIPALIGN" "$APKSIGNER" "$JARSIGNER"; do
+    test -x "$tool"
+done
+
+if ((USE_WRAPPER)); then
+    GRADLE="$PROJECT_DIR/gradlew"
+    test -f "$GRADLE"
+else
+    GRADLE="$GRADLE_BIN"
+    test -n "$GRADLE"
+    command -v "$GRADLE" >/dev/null
+fi
+
+export JAVA_HOME
+export ANDROID_HOME="$SDK_ROOT"
+export ANDROID_SDK_ROOT="$SDK_ROOT"
+export PATH="$JAVA_HOME/bin:$SDK_ROOT/platform-tools:$PATH"
+
+printf '\n--- Toolchain ---\n'
+printf 'JAVA_VERSION='
+java -version 2>&1 | head -n 1
+printf 'GRADLE=%s\n' "$GRADLE"
+printf 'BUILD_TOOLS=%s\n' "$BUILD_TOOLS"
+printf 'PLATFORM=%s\n' "$PLATFORM"
+
+if ((CHECK_ONLY)); then
+    if [ -f "$PROJECT_DIR/settings.gradle" ] || [ -f "$PROJECT_DIR/settings.gradle.kts" ]; then
+        printf 'PROJECT_GRADLE=FOUND\n'
+    else
+        printf 'PROJECT_GRADLE=NOT_INITIALIZED\n'
+    fi
+    printf 'CHECK_RESULT=PASS\n'
+    exit 0
+fi
+
+if [ ! -f "$PROJECT_DIR/settings.gradle" ] && [ ! -f "$PROJECT_DIR/settings.gradle.kts" ]; then
+    printf 'BUILD_STOP=Gradle settings file not found\n' >&2
+    exit 3
+fi
+
+if [ "$USE_WRAPPER" -eq 1 ]; then
+    if [ ! -x "$GRADLE" ]; then
+        printf 'BUILD_STOP=Gradle wrapper is not executable\n' >&2
+        exit 4
+    fi
+fi
+
+printf '\nBUILD_LOG=%s\n' "$BUILD_LOG"
+printf 'HEARTBEAT_INTERVAL=5s\n'
+printf 'GRADLE_START=RUNNING\n'
+
+START_TIME="$(date +%s)"
+
+(
+    set +e
+    "$GRADLE" \
+        --no-daemon \
+        --console=plain \
+        "-Pandroid.aapt2FromMavenOverride=$AAPT2" \
+        -p "$PROJECT_DIR" \
+        "${TASKS[@]}" > "$BUILD_LOG" 2>&1
+    RC=$?
+    printf '%s\n' "$RC" > "$EXIT_FILE.new"
+    mv -f "$EXIT_FILE.new" "$EXIT_FILE"
+    exit "$RC"
+) &
+
+BUILD_PID=$!
+
+while [ ! -f "$EXIT_FILE" ] && kill -0 "$BUILD_PID" 2>/dev/null; do
+    sleep 5
+
+    NOW="$(date +%s)"
+    ELAPSED=$((NOW - START_TIME))
+    LATEST="$(grep -E '^> Task |^Starting |^Downloading |^Transforming ' "$BUILD_LOG" 2>/dev/null | tail -n 1 | cut -c1-100 || true)"
+
+    if [ -z "$LATEST" ]; then
+        LATEST="Gradle đang xử lý"
+    fi
+
+    printf '[HEARTBEAT] %ss | %s\n' "$ELAPSED" "$LATEST"
+done
+
+wait "$BUILD_PID" || true
+
+if [ -f "$EXIT_FILE" ]; then
+    GRADLE_EXIT="$(cat "$EXIT_FILE")"
+else
+    GRADLE_EXIT=125
+fi
+
+APK_COUNT=0
+AAB_COUNT=0
+VERIFY_FAIL=0
+
+if [ "$GRADLE_EXIT" -eq 0 ]; then
+    while IFS= read -r -d '' artifact; do
+        case "$artifact" in
+            *.apk)
+                APK_COUNT=$((APK_COUNT + 1))
+                if "$ZIPALIGN" -c -v 4 "$artifact" >> "$BUILD_LOG" 2>&1 &&
+                   "$APKSIGNER" verify --verbose --print-certs "$artifact" >> "$BUILD_LOG" 2>&1 &&
+                   "$AAPT" dump badging "$artifact" >> "$BUILD_LOG" 2>&1; then
+                    printf 'APK_VERIFY=PASS | %s\n' "$artifact"
+                    sha256sum "$artifact"
+                else
+                    printf 'APK_VERIFY=FAIL | %s\n' "$artifact"
+                    VERIFY_FAIL=1
+                fi
+                ;;
+            *.aab)
+                AAB_COUNT=$((AAB_COUNT + 1))
+                if unzip -tqq "$artifact" >> "$BUILD_LOG" 2>&1 &&
+                   "$JARSIGNER" -verify -verbose -certs "$artifact" >> "$BUILD_LOG" 2>&1; then
+                    printf 'AAB_VERIFY=PASS | %s\n' "$artifact"
+                    sha256sum "$artifact"
+                else
+                    printf 'AAB_VERIFY=FAIL | %s\n' "$artifact"
+                    VERIFY_FAIL=1
+                fi
+                ;;
+        esac
+    done < <(find "$PROJECT_DIR" -type f \( -name '*.apk' -o -name '*.aab' \) -path '*/build/outputs/*' -print0)
+fi
+
+if [ "$GRADLE_EXIT" -ne 0 ]; then
+    RESULT=FAIL
+    RESULT_EXIT="$GRADLE_EXIT"
+elif [ "$VERIFY_FAIL" -ne 0 ] || [ "$((APK_COUNT + AAB_COUNT))" -eq 0 ]; then
+    RESULT=FAIL
+    RESULT_EXIT=5
+else
+    RESULT=PASS
+    RESULT_EXIT=0
+fi
+
+printf '\n--- BUILD SUMMARY ---\n'
+printf 'BUILD_RESULT=%s\n' "$RESULT"
+printf 'GRADLE_EXIT=%s\n' "$GRADLE_EXIT"
+printf 'APK_COUNT=%s\n' "$APK_COUNT"
+printf 'AAB_COUNT=%s\n' "$AAB_COUNT"
+printf 'BUILD_LOG=%s\n' "$BUILD_LOG"
+
+if [ "$RESULT" = "FAIL" ]; then
+    printf '\n--- Failure context (last 24 log lines) ---\n'
+    tail -n 24 "$BUILD_LOG"
+else
+    printf '\n--- Key build events ---\n'
+    grep -E '^(> Task |BUILD SUCCESSFUL|BUILD FAILED|WARNING:|e: |w: )' "$BUILD_LOG" | tail -n 18 || true
+fi
+
+exit "$RESULT_EXIT"
