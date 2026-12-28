@@ -16,6 +16,7 @@ mkdir -p "$TMP_ROOT" "$BUILD_LOG_DIR"
 PROJECT_DIR="$SOURCE_ROOT"
 USE_WRAPPER=0
 CHECK_ONLY=0
+INSTALL_REQUEST=0
 TASKS=()
 
 usage() {
@@ -33,6 +34,7 @@ Options:
   --check          Inspect build prerequisites.
   --project PATH   Select Android Gradle project.
   --use-wrapper    Use project ./gradlew.
+  --install        Install/update the verified APK using ADB.
   --help           Show help.
 
 Default task: :app:assembleDebug
@@ -59,6 +61,10 @@ while (($#)); do
             ;;
         --use-wrapper)
             USE_WRAPPER=1
+            shift
+            ;;
+        --install)
+            INSTALL_REQUEST=1
             shift
             ;;
         --)
@@ -212,12 +218,14 @@ fi
 APK_COUNT=0
 AAB_COUNT=0
 VERIFY_FAIL=0
+INSTALL_APK=''
 
 if [ "$GRADLE_EXIT" -eq 0 ]; then
     while IFS= read -r -d '' artifact; do
         case "$artifact" in
             *.apk)
                 APK_COUNT=$((APK_COUNT + 1))
+                INSTALL_APK="$artifact"
                 if "$ZIPALIGN" -c -v 4 "$artifact" >> "$BUILD_LOG" 2>&1 &&
                    "$APKSIGNER" verify --verbose --print-certs "$artifact" >> "$BUILD_LOG" 2>&1 &&
                    "$AAPT" dump badging "$artifact" >> "$BUILD_LOG" 2>&1; then
@@ -254,12 +262,58 @@ else
     RESULT_EXIT=0
 fi
 
+FINAL_EXIT="$RESULT_EXIT"
+INSTALL_RESULT=NOT_REQUESTED
+INSTALL_EXIT=0
+
+if ((INSTALL_REQUEST)); then
+    if [ "$RESULT" != "PASS" ]; then
+        INSTALL_RESULT=SKIPPED_BUILD_NOT_PASS
+        INSTALL_EXIT=6
+    elif [ "$APK_COUNT" -ne 1 ]; then
+        INSTALL_RESULT=FAIL_APK_COUNT_NOT_ONE
+        INSTALL_EXIT=6
+        printf 'INSTALL_ERROR=Expected exactly one APK, found %s\n' "$APK_COUNT"
+    elif ! command -v adb >/dev/null 2>&1; then
+        INSTALL_RESULT=FAIL_ADB_NOT_FOUND
+        INSTALL_EXIT=6
+        printf 'INSTALL_ERROR=ADB not found; no package was installed\n'
+    else
+        ADB_DEVICES="$(adb devices)" || ADB_DEVICES=""
+        DEVICE_ROWS="$(printf '%s\n' "$ADB_DEVICES" | awk 'NR > 1 && NF >= 2 {print $1, $2}')"
+        DEVICE_COUNT="$(printf '%s\n' "$DEVICE_ROWS" | awk 'NF {n++} END {print n+0}')"
+        DEVICE_STATE="$(printf '%s\n' "$DEVICE_ROWS" | awk 'NF {print $2; exit}')"
+
+        if [ "$DEVICE_COUNT" -ne 1 ] || [ "$DEVICE_STATE" != "device" ]; then
+            INSTALL_RESULT=FAIL_DEVICE_NOT_READY
+            INSTALL_EXIT=6
+            printf 'INSTALL_ERROR=Require exactly one authorized ADB device\n'
+            printf 'ADB_DEVICES:\n%s\n' "$ADB_DEVICES"
+        else
+            printf '\n--- ADB INSTALL/UPDATE ---\n'
+            if adb install -r "$INSTALL_APK"; then
+                INSTALL_RESULT=PASS
+            else
+                INSTALL_RESULT=FAIL
+                INSTALL_EXIT=6
+            fi
+        fi
+    fi
+
+    if [ "$INSTALL_EXIT" -ne 0 ]; then
+        FINAL_EXIT=6
+    fi
+fi
+
 printf '\n--- BUILD SUMMARY ---\n'
 printf 'BUILD_RESULT=%s\n' "$RESULT"
 printf 'GRADLE_EXIT=%s\n' "$GRADLE_EXIT"
 printf 'APK_COUNT=%s\n' "$APK_COUNT"
 printf 'AAB_COUNT=%s\n' "$AAB_COUNT"
 printf 'BUILD_LOG=%s\n' "$BUILD_LOG"
+printf 'INSTALL_REQUEST=%s\n' "$INSTALL_REQUEST"
+printf 'INSTALL_RESULT=%s\n' "$INSTALL_RESULT"
+printf 'INSTALL_EXIT=%s\n' "$INSTALL_EXIT"
 
 if [ "$RESULT" = "FAIL" ]; then
     printf '\n--- Failure context (last 24 log lines) ---\n'
@@ -269,4 +323,4 @@ else
     grep -E '^(> Task |BUILD SUCCESSFUL|BUILD FAILED|WARNING:|e: |w: )' "$BUILD_LOG" | tail -n 18 || true
 fi
 
-exit "$RESULT_EXIT"
+exit "$FINAL_EXIT"

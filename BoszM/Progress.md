@@ -246,3 +246,16 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Previous build result: FAIL, Kotlin syntax error caused by truncated source.
 - Current rebuild result: pending Termux execution output.
 - Runtime UI status: NOT VERIFIED.
+
+
+## Build runner: tùy chọn cài đặt cập nhật APK
+
+- Session: 20261229-004709-BOSZM-BUILD-INSTALL-FIX-01.
+- Phạm vi: bổ sung tùy chọn `--install` cho `tools/BoszMbuild`.
+- Luồng: build → xác minh APK → kiểm tra ADB/device → `adb install -r`.
+- Chỉ cài khi build và APK verification PASS.
+- Yêu cầu đúng một thiết bị ADB ở trạng thái `device`.
+- Không tự cài ADB, không tự gỡ ứng dụng khi chữ ký không tương thích.
+- `-r` yêu cầu cập nhật và giữ dữ liệu ứng dụng hiện có.
+- Build result và install result được báo cáo độc lập.
+- Runtime implementation status: chờ output Termux.
