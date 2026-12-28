@@ -7,10 +7,10 @@
 - Source root: `BoszM/`
 - Cloud repository: `yosecam80-del/teen-repo-1`
 - Cloud branch: `main`
-- Cloud baseline commit: `c366f52c55178ccf39a33dab135185fa1c5fc106`
+- Cloud baseline commit: `a1c3a5305b2bb6d0b04770f5ed655f45712b3594`
 - Cloud tree: có Progress và command-history; chưa có Gradle project.
 - Source implementation: CHƯA KHỞI TẠO
-- Android build runner: ĐÃ TẠO LOCAL, chờ chạy `--check`.
+- Android build runner: ĐÃ ĐỒNG BỘ CLOUD; prerequisite check đang chờ kết quả.
 
 ## 2. Baseline kiến trúc
 
@@ -65,4 +65,4 @@ Không ghi nội dung nguyên văn lệnh hoặc SHA vào Progress.
 - GitHub là baseline Cloud chỉ đọc trong quy trình khảo sát của AI.
 - Chỉ xác nhận đồng bộ khi GitHub API trả về file tương ứng.
 - AI không ghi, commit hoặc push GitHub.
-- Thay đổi runner và Progress ở phiên này là LOCAL ONLY cho đến khi người dùng đồng bộ.
+- Runner đã được xác nhận Cloud. Cập nhật Progress trong phiên kiểm tra này là LOCAL ONLY cho đến lần đồng bộ tiếp theo.
