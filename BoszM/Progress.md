@@ -207,3 +207,19 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Source dự kiến: android/app/src/main/java/com/boszm/app/HomeScreen.kt và MainActivity.kt.
 - Session: 20261228-235423-BOSZM-HOME-PRESENTATION-01.
 - Implementation status: chờ build và kiểm tra runtime bằng output Bosz.
+
+## Home Presentation repair — 20261228-235955-BOSZM-HOME-WEIGHT-FIX-01
+
+- Supersedes: 20261228-235423-BOSZM-HOME-PRESENTATION-01.
+- Cloud baseline: aa4e3cc807521681a3514a34e32d48e6785c235e.
+- Runtime failure: Kotlin compiler rejected explicit import of Compose layout weight.
+- Repair: removed only the invalid import; retained scoped Modifier.weight usages.
+- Build result: pending this command execution.
+
+## Home Presentation repair — 20261228-235900-BOSZM-HOME-WEIGHT-FIX-02
+
+- Continues: 20261228-235423-BOSZM-HOME-PRESENTATION-01.
+- Supersedes failed repair attempt: 20261228-235955-BOSZM-HOME-WEIGHT-FIX-01.
+- Repair: remove invalid explicit Compose layout weight import only.
+- Keep existing Modifier.weight calls inside their Row/Column scopes.
+- Build result: pending Termux execution output.
