@@ -223,3 +223,14 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Repair: remove invalid explicit Compose layout weight import only.
 - Keep existing Modifier.weight calls inside their Row/Column scopes.
 - Build result: pending Termux execution output.
+
+## Home Presentation status correction — 20261229-001500-BOSZM-HOME-HEADER-FIX-01
+
+- Cloud baseline: 3c1ab9bc5655f686164febe3b495955742053483.
+- Previous Termux build session: 20261229-000003-boszmbuild.
+- Previous build output: BUILD_RESULT=PASS, GRADLE_EXIT=0, APK_COUNT=1.
+- Home Presentation source status: IMPLEMENTED; build evidence recorded separately.
+- Runtime UI status: NOT VERIFIED; no device installation/opening or screenshot evidence recorded.
+- Approved header alignment: hamburger menu at upper-left, BOSZM brand adjacent to it.
+- This change moves the menu to the left of the brand; menu destinations remain Cài đặt and Hoạt động.
+- Rebuild result for this correction: pending Termux execution output.
