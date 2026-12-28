@@ -7,10 +7,10 @@
 - Source root: `BoszM/`
 - Cloud repository: `yosecam80-del/teen-repo-1`
 - Cloud branch: `main`
-- Cloud baseline commit: `a1c3a5305b2bb6d0b04770f5ed655f45712b3594`
-- Cloud tree: có Progress và command-history; chưa có Gradle project.
+- Cloud baseline commit: `ac489bf34071ec66a59dacfea92bd3ba0abcbd0c`
+- Cloud tree: có Progress, build runner, command-history và AndroidX temporary smoke lab.
 - Source implementation: CHƯA KHỞI TẠO
-- Android build runner: ĐÃ ĐỒNG BỘ CLOUD; prerequisite check đang chờ kết quả.
+- Android build runner: ĐÃ ĐỒNG BỘ CLOUD; prerequisite check PASS; smoke lab đang được kiểm thử.
 
 ## 2. Baseline kiến trúc
 
@@ -37,8 +37,8 @@ Tài liệu kiến trúc là baseline đặc tả, không chứng minh source co
 - Tạo runner độc lập `tools/boszm-build.sh` tại Local.
 
 ### Đang thực hiện
-- Chạy kiểm tra prerequisite bằng `bash BoszM/tools/boszm-build.sh --check`.
-- Source implementation và Gradle project chưa được khởi tạo.
+- Đã xác nhận prerequisite check PASS; đang xử lý lỗi tương thích compileSdk của AndroidX stack lab.
+- Production source chưa khởi tạo; Gradle project hiện tại chỉ là smoke lab tạm.
 
 ### Tiếp theo
 1. Chạy `--check`, gửi output để xác nhận toolchain runtime.
@@ -95,3 +95,32 @@ Không ghi nội dung nguyên văn lệnh hoặc SHA vào Progress.
 - Log: `/data/data/com.termux/files/home/None/tmp/BoszM/20261228-171500-androidx-stack-smoke-retry/runner-output.log`
 - Status: FAIL; awaiting diagnosis from runtime log.
 - Command-history: `artifacts/command-history/20261228-171500-ANDROIDX-STACK-SMOKE-02.md`
+
+## AndroidX Stack Smoke Minor API Retry
+
+- Session: `20261228-172500-androidx-stack-minor-api-retry`
+- Previous retry: `20261228-171500-androidx-stack-smoke-retry` (FAIL: compileSdk 37.0 below AndroidX minimum 37.1).
+- Cloud baseline: `ac489bf34071ec66a59dacfea92bd3ba0abcbd0c`.
+- Repair: AGP compileSdk release(37), minorApiLevel 2; no dependency version changes.
+- Build runner: `tools/boszm-build.sh --project <lab-path>`.
+- Status: RETRY IN PROGRESS.
+- Production source: untouched.
+
+## AndroidX Stack Smoke Minor API Retry Result
+
+- Session: `20261228-172500-androidx-stack-minor-api-retry`
+- Runner exit observed: `0`
+- Log: `/data/data/com.termux/files/home/None/tmp/BoszM/20261228-172500-androidx-stack-minor-api-retry/runner-output.log`
+- Status: EXIT_0; awaiting user output review and artifact confirmation.
+- Command-history: `artifacts/command-history/20261228-172500-ANDROIDX-STACK-SMOKE-03.md`
+
+## Git Hygiene: Ignore Generated Build State
+
+- Session: `20261228-213000-GIT-HYGIENE-01`
+- Cloud baseline: `yosecam80-del/teen-repo-1`, branch `main`, commit `ac489bf34071ec66a59dacfea92bd3ba0abcbd0c`.
+- Added Git-root `.gitignore` for Gradle, Android build outputs, Kotlin caches, IDE metadata and OS metadata.
+- Untracked generated cache/build paths under the AndroidX smoke lab using `git rm --cached`.
+- Local cache, APK and build output bytes are preserved; no generated directory was deleted.
+- Smoke lab Gradle configuration and Kotlin source remain tracked.
+- Runtime status: awaiting user review of Git report.
+- Cloud sync: LOCAL ONLY / NOT SYNCED.

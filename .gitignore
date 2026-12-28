@@ -1,0 +1,18 @@
+# Gradle and Android generated state
+**/.gradle/
+**/build/
+**/.kotlin/
+**/.cxx/
+**/.externalNativeBuild/
+**/captures/
+**/local.properties
+
+# IDE and editor metadata
+**/.idea/
+**/*.iml
+**/.fleet/
+**/.vscode/
+
+# Operating system metadata
+.DS_Store
+Thumbs.db

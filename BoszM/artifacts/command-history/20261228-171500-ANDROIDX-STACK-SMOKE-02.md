@@ -10,7 +10,7 @@
 - Backup: `/data/data/com.termux/files/home/None/backup/BoszM/20261228-171500-androidx-stack-smoke-retry/Progress.md.before`
 - Temp/log: `/data/data/com.termux/files/home/None/tmp/BoszM/20261228-171500-androidx-stack-smoke-retry`
 - Runner exit: `1`
-- Status: GENERATED; runtime output returned to user for final classification.
+- Status: FAIL; runtime output confirmed compileSdk 37.0 is below the AndroidX 37.1 minimum.
 
 ## Exact executable command text
 

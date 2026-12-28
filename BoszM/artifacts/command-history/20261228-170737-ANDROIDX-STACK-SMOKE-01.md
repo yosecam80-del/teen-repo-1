@@ -10,7 +10,7 @@
 - Temp/log: `/data/data/com.termux/files/home/None/tmp/BoszM/20261228-170737-androidx-stack-smoke`.
 - Gradle: `9.9.4`.
 - Runner exit observed: `1`.
-- Status: `GENERATED`; await user-provided output review before PASS/FAIL.
+- Status: `FAIL`; runtime output confirmed Kotlin jvmTarget DSL compilation failure.
 
 ## Exact executable command text
 
