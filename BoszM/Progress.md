@@ -77,3 +77,21 @@ Không ghi nội dung nguyên văn lệnh hoặc SHA vào Progress.
 - Command-history: `artifacts/command-history/20261228-170737-ANDROIDX-STACK-SMOKE-01.md`
 - Status: GENERATED; await user output review before PASS/FAIL.
 - Production source: untouched.
+
+## AndroidX Stack Smoke Retry
+
+- Session: `20261228-171500-androidx-stack-smoke-retry`
+- Previous session: `20261228-170737-androidx-stack-smoke` (FAIL: deprecated Kotlin jvmTarget DSL).
+- Cloud baseline: `4dacaefad1be40a96dde21844ea20dfc16bd86e8`.
+- Repair: AGP 9.5.0, built-in Kotlin, Compose compiler plugin 2.4.10, compilerOptions JVM_17.
+- Build runner: `tools/boszm-build.sh --project <lab-path>`.
+- Status: RETRY IN PROGRESS; await runtime output.
+- Production source: untouched.
+
+## AndroidX Stack Smoke Retry Result
+
+- Session: `20261228-171500-androidx-stack-smoke-retry`
+- Runner exit: `1`
+- Log: `/data/data/com.termux/files/home/None/tmp/BoszM/20261228-171500-androidx-stack-smoke-retry/runner-output.log`
+- Status: FAIL; awaiting diagnosis from runtime log.
+- Command-history: `artifacts/command-history/20261228-171500-ANDROIDX-STACK-SMOKE-02.md`
