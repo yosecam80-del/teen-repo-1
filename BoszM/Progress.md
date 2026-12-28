@@ -234,3 +234,15 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Approved header alignment: hamburger menu at upper-left, BOSZM brand adjacent to it.
 - This change moves the menu to the left of the brand; menu destinations remain Cài đặt and Hoạt động.
 - Rebuild result for this correction: pending Termux execution output.
+
+## Home header repair — 20261229-REPAIR-HOME-HEADER-02
+
+- Continues: 20261229-001500-BOSZM-HOME-HEADER-FIX-01.
+- Failure cause: previous awk boundary omitted the opening brace in the next Column line; replacement range consumed the remainder of HomeScreen.kt.
+- Recovery source: HomeScreen.kt from commit 3c1ab9bc5655f686164febe3b495955742053483.
+- Repair scope: restore complete HomeScreen source, then replace only the header region.
+- Approved header: hamburger menu on the left, BOSZM brand adjacent on the right.
+- Existing storage groups, destination cards and placeholder page implementation are retained from the recovery source.
+- Previous build result: FAIL, Kotlin syntax error caused by truncated source.
+- Current rebuild result: pending Termux execution output.
+- Runtime UI status: NOT VERIFIED.
