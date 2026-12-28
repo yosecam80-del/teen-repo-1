@@ -169,3 +169,19 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 4. Triển khai riêng Home Page theo thiết kế đã duyệt.
 5. Build và kiểm tra lát cắt Home; ghi nhận IMPLEMENTED và runtime PASS riêng biệt theo bằng chứng.
 
+
+## 8. App Foundation — đang triển khai
+
+- Architecture approval: APPROVED.
+- Production project: `android/`.
+- Module boundaries: `:app`, `:core:domain`, `:core:application`, `:core:designsystem`.
+- App là composition root và Presentation entry point.
+- Domain và Application là Kotlin/JVM modules; Domain không phụ thuộc Android hoặc UI.
+- DesignSystem chứa nền tảng giao diện Cosmic Black.
+- Navigation Host mới có route nền `foundation`; chưa triển khai Home.
+- LOCAL/TERMUX adapters, storage contracts và Home UI chưa thuộc lát cắt này.
+- Build configuration tham chiếu smoke lab; minSdk 24 hiện chỉ là giá trị tạm, chưa khóa production.
+- AGP 9.6.0-rc01 là release candidate; cần đánh giá lại trước khi khóa nền tảng ổn định.
+- Implementation status: source đã được tạo trong phiên này; runtime build phải được ghi nhận riêng theo output.
+- Session: `20261228-233101-BOSZM-APP-FOUNDATION-01`.
+- Cloud baseline: `48330e177693e2b4e2dfc2e3ef88fc2f20a5a568`.
