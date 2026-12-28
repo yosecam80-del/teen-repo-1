@@ -185,3 +185,11 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Implementation status: source đã được tạo trong phiên này; runtime build phải được ghi nhận riêng theo output.
 - Session: `20261228-233101-BOSZM-APP-FOUNDATION-01`.
 - Cloud baseline: `48330e177693e2b4e2dfc2e3ef88fc2f20a5a568`.
+
+## Build log hygiene
+
+- Build runner: Gradle output uses `--quiet` to reduce routine task noise while retaining errors and build result.
+- Generated Gradle logs under `artifacts/command-history/build_log/*.log` are local evidence and ignored for future Git additions.
+- Existing tracked build logs are preserved; no historical log is deleted or untracked automatically.
+- Build output directories remain ignored by root `.gitignore`.
+- Change session: `20261228-233934-BOSZM-BUILD-LOG-HYGIENE-01`.

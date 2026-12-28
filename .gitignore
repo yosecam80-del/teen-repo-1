@@ -16,3 +16,6 @@
 # Operating system metadata
 .DS_Store
 Thumbs.db
+
+# Generated Gradle build logs (kept locally, not versioned)
+BoszM/artifacts/command-history/build_log/*.log
