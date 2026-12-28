@@ -98,4 +98,6 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Chỉ xác nhận Cloud sync sau khi GitHub API xác nhận file tương ứng.
 - Không ghi SHA vào Progress.
 - Phiên dọn Progress trước: `20261228-220416-BOSZM-PROGRESS-CLEAN-01`, FAIL do biến `PROGRESS` không được truyền vào tiến trình con.
-- Phiên hiện tại: `20261228-220543-BOSZM-PROGRESS-CLEAN-02`, trạng thái LOCAL ONLY cho tới khi được đồng bộ.
+- Phiên hiện tại: `20261228-221355-BOSZM-CTRL1-REPAIR-01`, trạng thái LOCAL ONLY cho tới khi đồng bộ phiên này.
+- Recovery trước: `20261228-220845-BOSZM-PROGRESS-RECOVERY-01`, FAIL do shell diễn giải backtick thành command substitution.
+- Cloud baseline trước lượt sửa đã được xác nhận; các history cũ được giữ nguyên.
