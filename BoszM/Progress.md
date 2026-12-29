@@ -489,3 +489,16 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - UI visual inspection: PENDING Bosz xác nhận popup trên thiết bị.
 - Không thay đổi Domain, storage adapter hoặc permission flow.
 - Command history: artifacts/command-history/20261229-103033-BOSZM-LOCAL-MENU-ANCHOR-01.md.
+
+
+## Tệp LOCAL runtime checkpoint — 20261229-110523-BOSZM-LOCAL-RUNTIME-CHECK-01
+
+- Home UI và popup menu Tệp LOCAL: PASS theo xác nhận trực tiếp của Bosz.
+- Build/install sau menu anchor repair: PASS theo output Termux.
+- AppOps MANAGE_EXTERNAL_STORAGE: UNKNOWN.
+- App launch: PASS.
+- Device shell shared-storage listing: đã thu thập; không dùng làm bằng chứng quyền của app.
+- App-side filesystem browsing: NOT VERIFIED; chờ Bosz kiểm tra trực tiếp trong page Tệp LOCAL.
+- Runtime probe log: None/tmp/BoszM/20261229-110523-BOSZM-LOCAL-RUNTIME-CHECK-01/runtime-probe.log.
+- Command history: artifacts/command-history/20261229-110523-BOSZM-LOCAL-RUNTIME-CHECK-01.md.
+- Next: xác nhận app nhìn thấy bộ nhớ trong và mở được một thư mục; sau đó thiết kế lát cắt nghiệp vụ kế tiếp.
