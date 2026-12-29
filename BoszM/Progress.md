@@ -375,3 +375,26 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Home tiếp tục là trang điều hướng; không nhồi nghiệp vụ storage vào Home.
 - Command history: `artifacts/command-history/20261229-072000-BOSZM-PROGRESS-HOME-SIGNOFF-01.md`.
 - Progress update completed: 2026-12-29T07:24:43+07:00.
+
+
+## Tệp LOCAL — first vertical slice — 20261229-080000-BOSZM-LOCAL-FILES-IMPLEMENT-01
+
+- Design approval: APPROVED theo xác nhận trực tiếp của Bosz.
+- Implementation status: IMPLEMENTED source; build status: PASS.
+- Provider đầu tiên: Android Storage Access Framework (SAF), `ACTION_OPEN_DOCUMENT_TREE`.
+- Phạm vi quyền: chỉ cây thư mục người dùng chủ động chọn; lưu quyền lâu dài khi provider cấp persistable grant.
+- Domain: `:core:domain` định nghĩa LocalStorageEntry, capability model, failure model và LocalStoragePort.
+- Application: `:core:application` điều phối GetLocalStorageRoot, ConnectLocalStorage và ListLocalStorageChildren.
+- Adapter: Android SAF adapter ở app infrastructure; ContentResolver/Uri/Context không đi vào Domain.
+- Presentation: page Tệp LOCAL thay route placeholder; chọn vị trí, hiển thị trạng thái nguồn, duyệt thư mục con, metadata và lỗi.
+- Capability: ánh xạ từ flags do DocumentsProvider trả về; không suy rộng capability.
+- Giới hạn Android: SAF tree picker không cấp quyền toàn bộ thiết bị; Android 11+ giới hạn root internal volume, root volume đáng tin cậy và Download; Android/data và Android/obb bị chặn.
+- Không yêu cầu MANAGE_EXTERNAL_STORAGE.
+- Chưa triển khai: create, write, rename, delete, copy, move, mở nội dung tệp, MediaStore và TERMUX.
+- Build project: `android/`; task mặc định `:app:assembleDebug`.
+- Build result: PASS; runner exit: 0.
+- Install: NOT REQUESTED.
+- Runtime UI: NOT VERIFIED; cần cài APK và chọn thư mục trên thiết bị.
+- Source files: LocalStoragePort.kt, LocalStorageUseCases.kt, AndroidSafLocalStorageAdapter.kt, LocalFilesRoute.kt, MainActivity.kt, app/build.gradle.kts.
+- Command history: `artifacts/command-history/20261229-080000-BOSZM-LOCAL-FILES-IMPLEMENT-01.md`.
+- Updated: 2026-12-29T07:34:40+07:00.

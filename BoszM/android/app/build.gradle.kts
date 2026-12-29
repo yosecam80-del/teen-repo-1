@@ -37,6 +37,7 @@ kotlin {
 
 dependencies {
     implementation(project(":core:application"))
+    implementation(project(":core:domain"))
     implementation(project(":core:designsystem"))
 
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
@@ -45,4 +46,5 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.13.1")
     implementation("androidx.navigation:navigation-compose:2.10.2")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 }

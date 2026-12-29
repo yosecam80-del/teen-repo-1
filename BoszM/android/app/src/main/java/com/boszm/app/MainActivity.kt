@@ -56,7 +56,7 @@ private fun BoszMNavigation(
         }
 
         composable("local_files") {
-            DestinationPlaceholder("Tệp LOCAL") {
+            LocalFilesRoute {
                 navController.popBackStack()
             }
         }
