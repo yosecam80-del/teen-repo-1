@@ -543,3 +543,76 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Launch log: /data/data/com.termux/files/home/None/tmp/BoszM/20261229-140900-BOSZM-LOCAL-PREVIEW-INSTALL-01/launch.log.
 - Logcat: /data/data/com.termux/files/home/None/tmp/BoszM/20261229-140900-BOSZM-LOCAL-PREVIEW-INSTALL-01/logcat.log.
 - Command history: artifacts/command-history/20261229-140900-BOSZM-LOCAL-PREVIEW-INSTALL-01.md.
+
+
+## e16627e3e4ba28c1444f5028c3aa6abc37a5f6c6 - Thiết kế Reader/Editor cho tệp lớn - 20261229-170052-BOSZM-LARGE-TEXT-DESIGN-01
+
+- Approval: Bosz đã duyệt thiết kế Disk-backed Document Engine.
+- Cloud baseline: e16627e3e4ba28c1444f5028c3aa6abc37a5f6c6.
+- Local baseline: e16627e3e4ba28c1444f5028c3aa6abc37a5f6c6.
+- Design status: APPROVED.
+- Implementation status: NOT STARTED.
+- Mục tiêu: hỗ trợ đọc và chỉnh sửa văn bản vượt 1 MiB theo dung lượng thực tế của provider; không dùng giới hạn 1 MiB cố định.
+- Hiện trạng: ReadLocalTextPreview đang truyền MAX_PREVIEW_BYTES = 1 MiB; LocalTextPreviewReader cấp phát ByteArray(maxBytes + 1) và giải mã thành String.
+- Filesystem và SAF adapter cùng gọi bộ đọc giới hạn hiện tại.
+- Presentation: LocalTextPreviewRoute đang nằm trong Navigation Compose của MainActivity.
+- Chưa có ReaderActivity, EditorActivity hoặc luồng lưu nội dung.
+- Domain: LocalStoragePort mới có readTextPreview(reference, maxBytes).
+- Chưa có streaming document contract hoặc write contract.
+- Dependency hiện có: Compose, Navigation Compose và Kotlin Coroutines.
+- Cloud tree chưa có storage test source trong android/src/test hoặc android/src/androidTest.
+
+### Thiết kế đã duyệt
+
+1. Reader task:
+   - Mở tệp bằng Android task riêng.
+   - Đọc theo chunk/stream, RAM bị giới hạn theo cửa sổ đọc.
+   - UTF-8 decoder giữ byte chưa hoàn chỉnh giữa các chunk.
+   - Filesystem hỗ trợ đọc theo vị trí khi khả dụng.
+   - SAF không được giả định có seek hoặc random access.
+   - Phân biệt metadata size Long? với bytes đã đọc; metadata không xác định giữ là unknown.
+
+2. Editor task:
+   - Nhấn giữ tệp và chọn Sửa để mở Android task riêng.
+   - Dùng document model lưu trên đĩa, định hướng piece-table hoặc cấu trúc tương đương.
+   - Không nạp toàn bộ tệp vào một Compose TextField String.
+   - Chỉ dựng vùng nội dung cần hiển thị/chỉnh sửa.
+   - Nội dung thay đổi lưu vào backing store riêng của ứng dụng.
+   - Lưu tệp đích bằng luồng ghi tuần tự.
+   - Lưu revision/fingerprint khi mở; trước khi lưu phải đối chiếu trạng thái nguồn và từ chối ghi đè khi phát hiện xung đột.
+
+3. Identity và đồng bộ:
+   - Resource key gồm Storage Domain + Provider + Resource Locator.
+   - Không dùng tên tệp làm khóa.
+   - Mutex theo resource key chỉ tuần tự hóa thao tác nội bộ trong cùng tiến trình.
+   - Không tuyên bố Mutex bảo vệ khỏi ứng dụng ngoài hoặc tiến trình khác sửa tệp.
+   - Capability và permission phải được xác minh lại tại thời điểm thao tác.
+
+4. Tính toàn vẹn khi lưu:
+   - Filesystem: ghi tệp tạm cùng thư mục, đồng bộ dữ liệu và thay thế nguyên tử khi filesystem hỗ trợ.
+   - SAF: biểu diễn rõ khả năng thực tế của DocumentProvider.
+   - Không giả định SAF có atomic replace hoặc compare-and-swap.
+   - Không làm mất bản gốc khi quá trình ghi chưa hoàn tất.
+   - Kết quả lưu, xung đột và lỗi provider phải được biểu diễn rõ.
+
+### Thứ tự triển khai
+
+1. Domain contract: streaming read, document metadata/revision và write result.
+2. Application use cases: điều phối đọc, chỉnh sửa, lưu và kiểm tra xung đột.
+3. Filesystem + SAF adapters: triển khai theo khả năng riêng của provider.
+4. Disk-backed Document Engine: chunk index, UTF-8 boundary, viewport và backing store.
+5. ReaderActivity: task riêng, đọc tệp lớn.
+6. EditorActivity: task riêng, chỉnh sửa và lưu tệp lớn.
+7. Kiểm thử contract/provider, build, integrity và runtime trên thiết bị.
+
+### Ranh giới
+
+- Không triển khai TERMUX adapter trong lát cắt này.
+- Không thay giới hạn 1 MiB bằng một giới hạn cứng khác.
+- Không nạp toàn bộ tệp vào RAM để giả lập hỗ trợ dung lượng lớn.
+- Không khẳng định SAF có khả năng nguyên tử hoặc seek nếu provider không cung cấp.
+- Giữ invariant P03, P04, P05, P07, P08, P09, P10 trong Sổ neo đặc tả.
+- Giữ Storage Domain isolation giữa e16627e3e4ba28c1444f5028c3aa6abc37a5f6c6 và TERMUX.
+- Bước tiếp theo: triển khai theo thứ tự trên; build và runtime ghi nhận riêng theo output Termux.
+- Command history: artifacts/command-history/20261229-170052-BOSZM-LARGE-TEXT-DESIGN-01.md.
+- Updated: 2026-12-29T17:00:52+07:00.
