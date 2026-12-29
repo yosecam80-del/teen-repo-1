@@ -365,19 +365,76 @@ fun LocalFilesRoute(
                                 item.displayName,
                                 color = if (index == stack.lastIndex) Color.White else LocalGreen,
                                 fontSize = 13.sp,
-                                fontWeight = if (index == stack.lastIndex) {
+                                
+fontWeight = if (index == stack.lastIndex) {
                                     FontWeight.SemiBold
                                 } else {
                                     FontWeight.Normal
                                 }
+ .
+"                                ,
+" .
+"                                modifier = Modifier.clickable {
+" .
+"                                    val nextStack = stack.take(index + 1)
+" .
+"                                    stack = nextStack
+" .
+"                                    scope.launch { loadChildren(nextStack.last()) }
+" .
+"                                }
+" .
                             )
+
                         }
                     }
                 }
             }
+            if (stack.isNotEmpty()) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = LocalSurface),
+                    shape = RoundedCornerShape(13.dp),
+                    border = CardDefaults.outlinedCardBorder().copy(
+                        brush = androidx.compose.ui.graphics.SolidColor(LocalBorder)
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 13.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("⌕", color = LocalGreen, fontSize = 21.sp)
+                        Text(
+                            "Tìm kiếm trong thư mục…",
+                            color = LocalMuted,
+                            fontSize = 13.sp,
+                            modifier = Modifier.padding(start = 10.dp)
+                        )
+                    }
+                }
+
+                Text(
+                    "NỘI DUNG",
+                    color = LocalGreen,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.4.sp
+                )
+            }
+
+ . 
 
             when {
-                loading -> Text("Đang tải danh sách…", color = LocalMuted)
+                
+loading -> Text(
+                    if (stack.isNotEmpty()) "Đang đọc nội dung…"
+                    else "Đang kiểm tra nguồn LOCAL…",
+                    color = LocalMuted
+                )
+
+
                 failure != null -> {
                     Card(
                         colors = CardDefaults.cardColors(containerColor = LocalSurface),

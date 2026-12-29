@@ -880,3 +880,20 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - CTRL-1 history: artifacts/command-history/20261229-234142-BOSZM-APP-COMPOSITION-LOCAL-DOCUMENT-01.md.
 - Adapter runtime and document operations: NOT VERIFIED.
 - Updated: 2026-12-29T23:42:18+07:00.
+
+## 20261229-234452-BOSZM-LOCAL-FILES-UI-RESTORE-01 - Restore LocalFilesRoute UI regressions
+
+- Cloud baseline: 6bb4e32ca34c568447928a0f5932716bdcf90fcd.
+- Continues: 20261229-234142-BOSZM-APP-COMPOSITION-LOCAL-DOCUMENT-01.
+- Cause: previous full-file route replacement unintentionally removed existing breadcrumb navigation, search presentation, content heading and blank-name fallback.
+- Restored: breadcrumb click navigation, search presentation, content heading, loading context and blank-name fallback.
+- Preserved: LocalDocumentUseCases injection and App composition wiring.
+- Reader/Editor, Domain, Application, adapter behavior and dependencies: unchanged.
+- Build result: FAIL.
+- Build exit: 1.
+- Build output: /data/data/com.termux/files/home/None/tmp/BoszM/20261229-234452-BOSZM-LOCAL-FILES-UI-RESTORE-01/build-runner-output.log.
+- Backup: /data/data/com.termux/files/home/None/backup/BoszM/20261229-234452-BOSZM-LOCAL-FILES-UI-RESTORE-01.
+- Temporary output: /data/data/com.termux/files/home/None/tmp/BoszM/20261229-234452-BOSZM-LOCAL-FILES-UI-RESTORE-01.
+- CTRL-1 history: artifacts/command-history/20261229-234452-BOSZM-LOCAL-FILES-UI-RESTORE-01.md.
+- Runtime UI behavior: NOT VERIFIED.
+- Updated: 2026-12-29T23:45:17+07:00.
