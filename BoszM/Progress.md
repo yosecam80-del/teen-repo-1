@@ -973,3 +973,34 @@ Không được thay thế các trạng thái trên cho nhau.
 - CTRL-1 history: artifacts/command-history/20261230-000430-BOSZM-LOCAL-FILES-UI-RESTORE-FIX-01.md.
 - Runtime UI behavior: NOT VERIFIED.
 - Updated: 2026-12-30T00:05:01+07:00.
+
+## 20261230-003555-BOSZM-DOCUMENT-ENGINE-01 - Disk-backed Document Engine
+
+- Approval: Bosz duyệt bắt đầu Lát 3.
+- Cloud baseline: 118f74dff2659a45d372191c32bd98774c287438.
+- Continues: 20261229-170052-BOSZM-LARGE-TEXT-DESIGN-01.
+- Previous CTRL-1: artifacts/command-history/20261230-000430-BOSZM-LOCAL-FILES-UI-RESTORE-FIX-01.md.
+- Scope: Application Document Engine, backing-store contract, Android private backing-store adapter và App composition.
+- Added: android/core/application/src/main/kotlin/com/boszm/core/application/document/DocumentBackingStore.kt.
+- Added: android/core/application/src/main/kotlin/com/boszm/core/application/document/DiskBackedDocumentEngine.kt.
+- Added: android/app/src/main/java/com/boszm/app/storage/AndroidDocumentBackingStore.kt.
+- Updated: android/app/src/main/java/com/boszm/app/BoszMAppContainer.kt.
+- Reader cache: sequential 256 KiB chunks, lazy materialization tới viewport; không giới hạn tổng dung lượng.
+- SAF: chỉ dùng readNext; không giả định seek hoặc random access.
+- UTF-8: viewport điều chỉnh byte boundary; line index dùng sparse offset theo stride 256.
+- Editor model: original store bất biến, additions store riêng, piece-table chỉnh sửa theo byte offset.
+- Save path: sequential chunk writes qua LocalDocumentUseCases và expected revision; provider failure được giữ nguyên.
+- Backing store: app-private persistent files; ID opaque; cleanup chỉ xóa store được chỉ định, không tự dọn theo tuổi.
+- Domain, LocalDocumentPort, AndroidLocalDocumentAdapter, UI và dependencies: unchanged.
+- Reader/Editor UI: NOT IMPLEMENTED.
+- Session recovery sau process death: NOT IMPLEMENTED; engine sessions hiện nằm trong memory.
+- SAF write: vẫn UNSUPPORTED theo adapter hiện tại.
+- Build command: bash BoszM/tools/BoszMbuild --project android/.
+- Build result: FAIL.
+- Build exit: 1.
+- Build output: /data/data/com.termux/files/home/None/tmp/BoszM/20261230-003555-BOSZM-DOCUMENT-ENGINE-01/build-runner-output.log.
+- Backup: /data/data/com.termux/files/home/None/backup/BoszM/20261230-003555-BOSZM-DOCUMENT-ENGINE-01.
+- Temporary output: /data/data/com.termux/files/home/None/tmp/BoszM/20261230-003555-BOSZM-DOCUMENT-ENGINE-01.
+- CTRL-1 history: artifacts/command-history/20261230-003555-BOSZM-DOCUMENT-ENGINE-01.md.
+- Runtime large-file behavior: NOT VERIFIED.
+- Updated: 2026-12-30T00:36:21+07:00.
