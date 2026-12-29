@@ -466,3 +466,15 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Giữ nguyên Domain contracts, storage adapter và permission model.
 - Files: LocalFilesRoute.kt, HomeScreen.kt, MainActivity.kt, Progress.md.
 - Implementation status: source updated; build/runtime pending Termux output.
+
+## Tệp LOCAL presentation — cài APK và kiểm tra runtime — 20261229-100704-BOSZM-LOCAL-RUNTIME-01
+
+- Cloud baseline: 755bdf626360bd2e8ffa0f98872bd17b1270050c.
+- Build result: PASS.
+- APK verification: PASS.
+- Install/update: PASS; `adb install -r` trả về `Success`.
+- APK SHA-256: 8b49280e1b0a7ef4c5c0d810d8cb37832cd2aaa9b8127ba185671ba3ceb65929.
+- App launch: đang thực hiện bằng explicit MainActivity.
+- UI visual inspection: NOT VERIFIED; cần Bosz đối chiếu trực tiếp trên thiết bị.
+- Runtime permission và thao tác duyệt filesystem: NOT VERIFIED.
+- Command history: artifacts/command-history/20261229-100704-BOSZM-LOCAL-RUNTIME-01.md.
