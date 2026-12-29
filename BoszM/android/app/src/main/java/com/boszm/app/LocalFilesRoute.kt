@@ -15,6 +15,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -237,16 +238,17 @@ fun LocalFilesRoute(onBack: () -> Unit, onHome: () -> Unit) {
                     letterSpacing = 1.5.sp
                 )
                 Spacer(modifier = Modifier.weight(1f))
-                Text(
-                    text = "⋮",
-                    color = LocalGreen,
-                    fontSize = 25.sp,
-                    modifier = Modifier.clickable { menuExpanded = true }
-                )
-                DropdownMenu(
-                    expanded = menuExpanded,
-                    onDismissRequest = { menuExpanded = false }
-                ) {
+                Box {
+                    Text(
+                        text = "⋮",
+                        color = LocalGreen,
+                        fontSize = 25.sp,
+                        modifier = Modifier.clickable { menuExpanded = true }
+                    )
+                    DropdownMenu(
+                        expanded = menuExpanded,
+                        onDismissRequest = { menuExpanded = false }
+                    ) {
                     DropdownMenuItem(
                         text = { Text("Làm mới") },
                         onClick = {
@@ -296,6 +298,7 @@ fun LocalFilesRoute(onBack: () -> Unit, onHome: () -> Unit) {
                             chooseLocation()
                         }
                     )
+                    }
                 }
             }
 

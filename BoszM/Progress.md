@@ -473,8 +473,19 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Build result: PASS.
 - APK verification: PASS.
 - Install/update: PASS; `adb install -r` trả về `Success`.
-- APK SHA-256: 8b49280e1b0a7ef4c5c0d810d8cb37832cd2aaa9b8127ba185671ba3ceb65929.
-- App launch: đang thực hiện bằng explicit MainActivity.
+- App launch: PASS; explicit MainActivity start exit 0.
 - UI visual inspection: NOT VERIFIED; cần Bosz đối chiếu trực tiếp trên thiết bị.
 - Runtime permission và thao tác duyệt filesystem: NOT VERIFIED.
 - Command history: artifacts/command-history/20261229-100704-BOSZM-LOCAL-RUNTIME-01.md.
+
+
+## Tệp LOCAL menu anchor repair — 20261229-103033-BOSZM-LOCAL-MENU-ANCHOR-01
+
+- Repair: gom nút ba chấm và DropdownMenu vào Box riêng để popup neo theo nút.
+- Build result: PASS.
+- Build runner exit: 0.
+- Install/update: PASS.
+- App launch: PASS; exit 0.
+- UI visual inspection: PENDING Bosz xác nhận popup trên thiết bị.
+- Không thay đổi Domain, storage adapter hoặc permission flow.
+- Command history: artifacts/command-history/20261229-103033-BOSZM-LOCAL-MENU-ANCHOR-01.md.
