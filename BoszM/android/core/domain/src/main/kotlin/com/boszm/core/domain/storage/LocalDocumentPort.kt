@@ -55,12 +55,12 @@ data class LocalDocumentReadSession(
  * bytes là vùng dữ liệu được chuyển quyền sở hữu cho caller.
  * Adapter không được tái sử dụng hoặc sửa đổi mảng sau khi trả kết quả.
  *
- * totalBytesRead là tổng số byte đã đọc trong session tuần tự.
+ * startPositionBytes là vị trí byte tuyệt đối của byte đầu tiên trong chunk.
  * endOfDocument phân biệt EOF với chunk rỗng chưa kết thúc.
  */
 data class LocalDocumentReadChunk(
     val bytes: ByteArray,
-    val totalBytesRead: Long,
+    val startPositionBytes: Long,
     val endOfDocument: Boolean
 )
 
@@ -129,8 +129,8 @@ sealed interface LocalDocumentResult<out T> {
  * Provider-neutral document streaming contract.
  *
  * - Mỗi sessionId chỉ có ý nghĩa trong provider tạo ra nó.
- * - readNext đọc tuần tự và cập nhật totalBytesRead.
- * - readAt đọc theo vị trí độc lập, không thay đổi cursor tuần tự.
+ * - readNext trả về startPositionBytes tương ứng với cursor tuần tự trước khi đọc chunk.
+ * - readAt trả về startPositionBytes bằng vị trí tuyệt đối được yêu cầu và không thay đổi cursor tuần tự.
  * - Provider không hỗ trợ random access phải trả UNSUPPORTED.
  * - maxBytes phải dương và không vượt giới hạn chunk của session.
  * - writeChunk có thể nhận một phần dữ liệu; bytesAccepted phải chính xác.

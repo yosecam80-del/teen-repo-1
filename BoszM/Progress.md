@@ -636,3 +636,21 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Next: triển khai Application use cases sau khi lát cắt Domain được kiểm tra.
 - State: GENERATED until Bosz returns execution output.
 - Updated: 2026-12-29T17:12:44+07:00.
+
+## 20261229-172648-BOSZM-DOMAIN-OFFSET-FIX-01 - Domain document chunk offset correction
+
+- Approval: Bosz duyệt sửa ngữ nghĩa offset của LocalDocumentReadChunk.
+- Cloud baseline: 35eb793e562e4735610550c691645134b52992a9.
+- Continues: 20261229-171243-BOSZM-DOMAIN-DOCUMENT-CONTRACT-01.md.
+- Previous execution: PASS theo output Termux Bosz đã cung cấp.
+- Previous compile/build: NOT VERIFIED.
+- Change: đổi totalBytesRead thành startPositionBytes.
+- Semantics: vị trí byte tuyệt đối của byte đầu tiên trong chunk; readNext dùng cursor tuần tự, readAt dùng vị trí được yêu cầu.
+- Chunk length: xác định bằng bytes.size.
+- EOF: tiếp tục biểu diễn bằng endOfDocument.
+- Scope: chỉ sửa LocalDocumentPort.kt, Progress.md và tạo CTRL-1 continuation.
+- Application, adapters, UI, dependencies và tests: không thay đổi.
+- Backup: NOT_REQUIRED; các file nguồn được Git theo dõi.
+- Temporary output: None/tmp/BoszM/20261229-172648-BOSZM-DOMAIN-OFFSET-FIX-01.
+- State: GENERATED until Bosz returns execution output.
+- Updated: 2026-12-29T17:26:48+07:00.
