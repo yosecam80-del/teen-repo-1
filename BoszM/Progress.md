@@ -7,7 +7,7 @@
 - Home Presentation: source đã được tạo theo thiết kế đã duyệt; các page chức năng hiện vẫn là placeholder.
 - Android build runner: `tools/BoszMbuild`.
 - AndroidX temporary smoke lab: baseline kiểm chứng cấu hình, không phải production source.
-- Build production gần nhất: PASS, phiên `20261229-005940-BOSZM-PROGRESS-BUILD-01`.
+- Build production gần nhất: PASS, phiên `20261229-071638-BOSZM-HOME-INSETS-FIX-01`.
 - Sổ neo kiến trúc: `Sổ neo đặc tả BoszM.md`, Version 1.0, Architecture Baseline / Proposed.
 
 ## 2. Build configuration đã PASS
@@ -334,3 +334,18 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Package: com.boszm.
 - Runtime UI visual inspection: NOT VERIFIED; cần đối chiếu màn hình thực tế.
 - Command history: artifacts/command-history/20261229-010639-BOSZM-HOME-INSTALL-01.md.
+
+
+## Home system bars insets repair — 20261229-071638-BOSZM-HOME-INSETS-FIX-01
+
+- Root cause from Cloud source: MainActivity chưa áp dụng system window insets cho NavHost.
+- Repair: Surface phủ nền toàn màn hình; Box.safeDrawingPadding() giới hạn vùng nội dung an toàn.
+- Status bar và navigation bar không bị ẩn.
+- Build result: PASS.
+- Install result: PASS.
+- Home launch result: PASS.
+- Runner exit: 0.
+- Home launch exit: 0.
+- Runtime visual inspection: chờ ảnh màn hình sau cập nhật.
+- Source: android/app/src/main/java/com/boszm/app/MainActivity.kt.
+- Command history: artifacts/command-history/20261229-071638-BOSZM-HOME-INSETS-FIX-01.md.
