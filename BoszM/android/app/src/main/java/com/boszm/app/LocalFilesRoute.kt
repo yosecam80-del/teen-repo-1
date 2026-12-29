@@ -1,7 +1,12 @@
 package com.boszm.app
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -34,7 +39,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.boszm.app.storage.AndroidSafLocalStorageAdapter
+import com.boszm.app.storage.AndroidLocalStorageAdapter
 import com.boszm.core.application.storage.ConnectLocalStorage
 import com.boszm.core.application.storage.GetLocalStorageRoot
 import com.boszm.core.application.storage.ListLocalStorageChildren
@@ -52,8 +57,8 @@ private val LocalMuted = Color(0xFF9AA6A0)
 
 @Composable
 fun LocalFilesRoute(onBack: () -> Unit) {
-    val context = LocalContext.current.applicationContext
-    val adapter = remember(context) { AndroidSafLocalStorageAdapter(context) }
+    val context = LocalContext.current
+    val adapter = remember(context) { AndroidLocalStorageAdapter(context) }
     val getRoot = remember(adapter) { GetLocalStorageRoot(adapter) }
     val connect = remember(adapter) { ConnectLocalStorage(adapter) }
     val listChildren = remember(adapter) { ListLocalStorageChildren(adapter) }
@@ -63,6 +68,7 @@ fun LocalFilesRoute(onBack: () -> Unit) {
     var entries by remember { mutableStateOf<List<LocalStorageEntry>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var failure by remember { mutableStateOf<LocalStorageFailure?>(null) }
+    var fullAccessGranted by remember { mutableStateOf(adapter.hasAllFilesAccess()) }
 
     suspend fun loadChildren(parent: LocalStorageEntry) {
         loading = true
@@ -81,6 +87,7 @@ fun LocalFilesRoute(onBack: () -> Unit) {
     }
 
     suspend fun loadRoot() {
+        fullAccessGranted = adapter.hasAllFilesAccess()
         loading = true
         failure = null
         when (val result = getRoot()) {
@@ -135,6 +142,33 @@ fun LocalFilesRoute(onBack: () -> Unit) {
         }
     }
 
+    val fullAccessSettings = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        scope.launch {
+            fullAccessGranted = adapter.hasAllFilesAccess()
+            loadRoot()
+        }
+    }
+
+    fun requestFullAccess() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val intent = Intent(
+                Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION
+            ).apply {
+                data = Uri.parse("package:${context.packageName}")
+            }
+
+            try {
+                fullAccessSettings.launch(intent)
+            } catch (_: ActivityNotFoundException) {
+                fullAccessSettings.launch(
+                    Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
+                )
+            }
+        }
+    }
+
     fun chooseLocation() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
             addFlags(
@@ -162,6 +196,7 @@ fun LocalFilesRoute(onBack: () -> Unit) {
     }
 
     LaunchedEffect(Unit) {
+        fullAccessGranted = adapter.hasAllFilesAccess()
         loadRoot()
     }
 
@@ -252,6 +287,39 @@ fun LocalFilesRoute(onBack: () -> Unit) {
                         )
                     }
 
+                    Text(
+                        when {
+                            Build.VERSION.SDK_INT < Build.VERSION_CODES.R ->
+                                "Thiết bị sử dụng quyền SAF."
+                            fullAccessGranted ->
+                                "Đã bật quyền truy cập toàn bộ bộ nhớ dùng chung."
+                            else ->
+                                "Chưa bật quyền truy cập toàn bộ bộ nhớ dùng chung."
+                        },
+                        color = if (fullAccessGranted) LocalGreen else LocalMuted,
+                        fontSize = 12.sp
+                    )
+
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        Surface(
+                            color = Color(0xFF183025),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { requestFullAccess() }
+                        ) {
+                            Text(
+                                if (fullAccessGranted)
+                                    "⚙  QUẢN LÝ QUYỀN TOÀN BỘ TỆP"
+                                else
+                                    "🔓  CẤP QUYỀN TOÀN BỘ TỆP",
+                                color = LocalGreen,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(15.dp)
+                            )
+                        }
+                    }
+
                     Surface(
                         color = Color(0xFF183025),
                         shape = RoundedCornerShape(12.dp),
@@ -260,8 +328,10 @@ fun LocalFilesRoute(onBack: () -> Unit) {
                             .clickable { chooseLocation() }
                     ) {
                         Text(
-                            if (stack.isEmpty()) "＋  CHỌN VỊ TRÍ LƯU TRỮ"
-                            else "↻  ĐỔI VỊ TRÍ LƯU TRỮ",
+                            if (stack.isEmpty())
+                                "＋  CHỌN THƯ MỤC RIÊNG (SAF)"
+                            else
+                                "↻  ĐỔI THƯ MỤC RIÊNG (SAF)",
                             color = LocalGreen,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.padding(15.dp)

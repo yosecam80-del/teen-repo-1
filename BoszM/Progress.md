@@ -411,3 +411,23 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Launch exit: 0.
 - Runtime SAF interaction: NOT VERIFIED; cần người dùng thao tác chọn thư mục và duyệt nội dung.
 - Command history: `artifacts/command-history/20261229-075756-BOSZM-LOCAL-FILES-INSTALL-01.md`.
+
+
+## Tệp LOCAL — All files access — 20261229-084705-BOSZM-LOCAL-ALL-FILES-01
+
+- Approval: Bosz đã duyệt triển khai cho mục đích sử dụng cá nhân.
+- Permission: khai báo `MANAGE_EXTERNAL_STORAGE`; người dùng tự bật trong Android Special app access.
+- Provider ưu tiên: Android filesystem trên shared storage khi All files access được cấp.
+- Volume discovery: bộ nhớ trong và volume ngoài/SD/USB được Android mount và cấp quyền.
+- SAF: giữ adapter cũ làm fallback khi All files access chưa được cấp hoặc không khả dụng.
+- Presentation: có nút mở trang quyền đặc biệt, tự tải lại trạng thái khi quay về ứng dụng.
+- Domain: giữ nguyên `LocalStoragePort`, resource locator dạng opaque và capability model.
+- Security boundary: canonical path containment; không cho phép tham chiếu thoát khỏi volume đã cấp quyền.
+- Android boundary: không truy cập dữ liệu riêng app khác trong Android/data; Android/obb và vùng hệ thống tiếp tục bị hạn chế.
+- Build result: PASS.
+- Build runner exit: 0.
+- Install: NOT REQUESTED.
+- Runtime permission and filesystem browsing: NOT VERIFIED.
+- Source: AndroidManifest.xml, LocalFilesRoute.kt, AndroidLocalStorageAdapter.kt.
+- Command history: `artifacts/command-history/20261229-084705-BOSZM-LOCAL-ALL-FILES-01.md`.
+- Completed: 2026-12-29T08:47:32+07:00.
