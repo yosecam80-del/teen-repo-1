@@ -82,7 +82,7 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 
 - Domain Core nghiệp vụ hoàn chỉnh.
 - Storage contracts và provider adapters cho LOCAL/TERMUX.
-- Application use cases quản lý storage.
+- Application use cases cho LocalDocumentPort đã triển khai và compile PASS; các use cases còn lại và provider adapters chưa hoàn tất.
 - Nội dung nghiệp vụ thực tế của các page chức năng.
 - Kiểm chứng giao diện runtime trên thiết bị.
 
@@ -698,3 +698,24 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - CTRL-1 history: artifacts/command-history/20261229-190555-BOSZM-APPLICATION-DOCUMENT-USECASES-01.md.
 - State: GENERATED until Bosz returns execution output.
 - Updated: 2026-12-29T19:06:14+07:00.
+
+## 20261229-193104-BOSZM-APPLICATION-CHUNK-LIMIT-FIX-01 - Application read chunk limit correction
+
+- Cloud baseline: a026a44dee6b0d102228bc19d2142b5a266011f9.
+- Continues: 20261229-190555-BOSZM-APPLICATION-DOCUMENT-USECASES-01.md.
+- Scope: lưu maxChunkBytes cùng resource reference trong read session context.
+- readNext và readAt từ chối maxBytes không dương hoặc vượt maxChunkBytes của session bằng INVALID_ARGUMENT.
+- Khi session không có mapping trong Application, giữ nguyên quyền phân loại INVALID_SESSION của provider; không tự suy diễn session invalid.
+- readAt tiếp tục không thay đổi cursor tuần tự theo Domain contract.
+- Không đặt giới hạn tổng dung lượng tệp; giới hạn chỉ áp dụng cho từng chunk.
+- Write session và các semantics commit/abort không thay đổi.
+- Operation metadata: operation ID, kind, reference khi biết được và timestamps được trả về theo từng lần gọi.
+- Durable audit trail: CHƯA TRIỂN KHAI; không tuyên bố P09 hoàn tất chỉ bằng metadata trả về.
+- Domain, adapters, UI, dependencies: không sửa.
+- Application compile: FAIL; exit 130.
+- Build log: /data/data/com.termux/files/home/None/tmp/BoszM/20261229-193104-BOSZM-APPLICATION-CHUNK-LIMIT-FIX-01/application-compile.log.
+- Backup: NOT_REQUIRED; chỉ cập nhật source đã được Git theo dõi và Progress.
+- Temporary output: /data/data/com.termux/files/home/None/tmp/BoszM/20261229-193104-BOSZM-APPLICATION-CHUNK-LIMIT-FIX-01.
+- CTRL-1 history: artifacts/command-history/20261229-193104-BOSZM-APPLICATION-CHUNK-LIMIT-FIX-01.md.
+- State: GENERATED until Bosz returns execution output.
+- Updated: 2026-12-29T19:51:43+07:00.

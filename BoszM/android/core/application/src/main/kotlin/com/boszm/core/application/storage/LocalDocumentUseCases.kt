@@ -25,12 +25,6 @@ enum class LocalDocumentOperationKind {
     ABORT_WRITE
 }
 
-/**
- * Kết quả quan sát được của một lần gọi use case.
- *
- * operationId do Application tạo, không dùng sessionId của provider
- * thay cho định danh nghiệp vụ.
- */
 data class LocalDocumentOperation<T>(
     val operationId: String,
     val kind: LocalDocumentOperationKind,
@@ -40,16 +34,11 @@ data class LocalDocumentOperation<T>(
     val result: LocalDocumentResult<T>
 )
 
-/**
- * Điều phối vòng đời document session mà không phụ thuộc Android,
- * filesystem implementation hoặc SAF.
- *
- * Provider vẫn là nơi có thẩm quyền xác minh permission, capability,
- * revision và semantics thực tế của thao tác.
- *
- * CancellationException và exception ngoài hợp đồng được truyền lên,
- * không bị chuyển thành kết quả thành công hoặc lỗi giả.
- */
+private data class LocalDocumentReadContext(
+    val reference: LocalDocumentReference,
+    val maxChunkBytes: Int
+)
+
 class LocalDocumentUseCases(
     private val documents: LocalDocumentPort,
     private val clock: Clock = Clock.systemUTC(),
@@ -57,8 +46,8 @@ class LocalDocumentUseCases(
         UUID.randomUUID().toString()
     }
 ) {
-    private val readReferences =
-        ConcurrentHashMap<String, LocalDocumentReference>()
+    private val readSessions =
+        ConcurrentHashMap<String, LocalDocumentReadContext>()
 
     private val writeReferences =
         ConcurrentHashMap<String, LocalDocumentReference>()
@@ -69,7 +58,11 @@ class LocalDocumentUseCases(
         execute(LocalDocumentOperationKind.OPEN_READ, reference) {
             val result = documents.openRead(reference)
             if (result is LocalDocumentResult.Success) {
-                readReferences[result.value.sessionId] = reference
+                readSessions[result.value.sessionId] =
+                    LocalDocumentReadContext(
+                        reference = reference,
+                        maxChunkBytes = result.value.maxChunkBytes
+                    )
             }
             result
         }
@@ -77,49 +70,80 @@ class LocalDocumentUseCases(
     suspend fun readNext(
         sessionId: String,
         maxBytes: Int
-    ): LocalDocumentOperation<LocalDocumentReadChunk> =
-        execute(
+    ): LocalDocumentOperation<LocalDocumentReadChunk> {
+        val session = readSessions[sessionId]
+
+        return execute(
             LocalDocumentOperationKind.READ_NEXT,
-            readReferences[sessionId]
+            session?.reference
         ) {
-            if (maxBytes <= 0) {
-                invalidArgument("maxBytes phải lớn hơn 0.")
-            } else {
-                documents.readNext(sessionId, maxBytes)
+            when {
+                maxBytes <= 0 -> invalidArgument(
+                    "maxBytes phải lớn hơn 0."
+                )
+
+                session != null && maxBytes > session.maxChunkBytes ->
+                    invalidArgument(
+                        "maxBytes vượt giới hạn maxChunkBytes " +
+                            "của session (${session.maxChunkBytes})."
+                    )
+
+                else -> documents.readNext(sessionId, maxBytes)
             }
         }
+    }
 
     suspend fun readAt(
         sessionId: String,
         positionBytes: Long,
         maxBytes: Int
-    ): LocalDocumentOperation<LocalDocumentReadChunk> =
-        execute(
+    ): LocalDocumentOperation<LocalDocumentReadChunk> {
+        val session = readSessions[sessionId]
+
+        return execute(
             LocalDocumentOperationKind.READ_AT,
-            readReferences[sessionId]
+            session?.reference
         ) {
-            if (positionBytes < 0L || maxBytes <= 0) {
-                invalidArgument(
-                    "positionBytes không được âm và maxBytes phải lớn hơn 0."
+            when {
+                positionBytes < 0L -> invalidArgument(
+                    "positionBytes không được âm."
                 )
-            } else {
-                documents.readAt(sessionId, positionBytes, maxBytes)
+
+                maxBytes <= 0 -> invalidArgument(
+                    "maxBytes phải lớn hơn 0."
+                )
+
+                session != null && maxBytes > session.maxChunkBytes ->
+                    invalidArgument(
+                        "maxBytes vượt giới hạn maxChunkBytes " +
+                            "của session (${session.maxChunkBytes})."
+                    )
+
+                else -> documents.readAt(
+                    sessionId,
+                    positionBytes,
+                    maxBytes
+                )
             }
         }
+    }
 
     suspend fun closeRead(
         sessionId: String
-    ): LocalDocumentOperation<Unit> =
-        execute(
+    ): LocalDocumentOperation<Unit> {
+        val session = readSessions[sessionId]
+
+        return execute(
             LocalDocumentOperationKind.CLOSE_READ,
-            readReferences[sessionId]
+            session?.reference
         ) {
             val result = documents.closeRead(sessionId)
             if (result is LocalDocumentResult.Success) {
-                readReferences.remove(sessionId)
+                readSessions.remove(sessionId)
             }
             result
         }
+    }
 
     suspend fun beginWrite(
         reference: LocalDocumentReference,
