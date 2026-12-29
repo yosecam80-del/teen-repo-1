@@ -719,3 +719,26 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - CTRL-1 history: artifacts/command-history/20261229-193104-BOSZM-APPLICATION-CHUNK-LIMIT-FIX-01.md.
 - State: GENERATED until Bosz returns execution output.
 - Updated: 2026-12-29T19:51:43+07:00.
+
+## 20261229-211401-BOSZM-BUILD-RUNNER-01 - BoszM standard build runner
+
+- Cloud baseline: 00b275f2681e397b8d360a40a526df3653f51782.
+- Continues: 20261229-193104-BOSZM-APPLICATION-CHUNK-LIMIT-FIX-01.md.
+- Scope: chạy build bằng tools/BoszMbuild, không sửa Kotlin, Domain, adapter, UI hoặc dependency.
+- Android Gradle project: android/.
+- Command: bash BoszM/tools/BoszMbuild --project android/.
+- Runner default task: :app:assembleDebug.
+- Runner toolchain: JDK 21, Android SDK, AAPT2 override theo runner.
+- Runner heartbeat: 5 seconds.
+- Build result observed by command: PASS.
+- Build exit: 0.
+- Runner output: /data/data/com.termux/files/home/None/tmp/BoszM/20261229-211401-BOSZM-BUILD-RUNNER-01/build-runner-output.log.
+- Full Gradle log: nằm trong artifacts/command-history/build_log/ theo SESSION của runner.
+- APK verification: do BoszMbuild thực hiện nếu Gradle build PASS.
+- Source code changes: NONE.
+- Dependencies changed: NONE.
+- Backup: NOT_REQUIRED.
+- Temporary output: /data/data/com.termux/files/home/None/tmp/BoszM/20261229-211401-BOSZM-BUILD-RUNNER-01.
+- CTRL-1 history: artifacts/command-history/20261229-211401-BOSZM-BUILD-RUNNER-01.md.
+- State: GENERATED until Bosz returns execution output.
+- Updated: 2026-12-29T21:14:27+07:00.
