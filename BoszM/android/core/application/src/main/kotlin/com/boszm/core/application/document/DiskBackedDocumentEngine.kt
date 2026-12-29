@@ -61,7 +61,7 @@ class DiskBackedPieceTable internal constructor(
     private val backingStore: DocumentBackingStore,
     private val documents: LocalDocumentUseCases,
     private val reference: LocalDocumentReference,
-    private val expectedRevision: LocalDocumentRevision,
+    private var expectedRevision: LocalDocumentRevision,
     private val originalStoreId: String,
     private val additionsStoreId: String,
     originalLength: Long
@@ -218,8 +218,11 @@ class DiskBackedPieceTable internal constructor(
     suspend fun save(): DocumentEngineResult<LocalDocumentWriteCommit> {
         if (closed) return failure("INVALID_SESSION", "Editor đã đóng.")
 
-        val snapshot = synchronized(this) { pieces.toList() }
-        val begun = documents.beginWrite(reference, expectedRevision).result
+        val (snapshot, revisionAtStart) = synchronized(this) {
+            if (closed) return failure("INVALID_SESSION", "Editor đã đóng.")
+            pieces.toList() to expectedRevision
+        }
+        val begun = documents.beginWrite(reference, revisionAtStart).result
 
         if (begun !is LocalDocumentResult.Success) {
             return begun.toEngineFailure()
@@ -283,8 +286,12 @@ class DiskBackedPieceTable internal constructor(
             return when (
                 val committed = documents.commitWrite(writeSessionId).result
             ) {
-                is LocalDocumentResult.Success ->
+                is LocalDocumentResult.Success -> {
+                    synchronized(this) {
+                        expectedRevision = committed.value.revisionAfter
+                    }
                     DocumentEngineResult.Success(committed.value)
+                }
 
                 is LocalDocumentResult.Failure -> {
                     documents.abortWrite(writeSessionId)

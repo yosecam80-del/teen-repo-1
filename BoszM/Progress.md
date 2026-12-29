@@ -1041,3 +1041,20 @@ Không được thay thế các trạng thái trên cho nhau.
 - Temporary output: /data/data/com.termux/files/home/None/tmp/BoszM/20261230-011838-BOSZM-DOCUMENT-APPEND-OFFSET-REPAIR-01.
 - Runtime PieceTable behavior: NOT VERIFIED.
 - Updated: 2026-12-30T01:19:04+07:00.
+
+## 20261230-013953-BOSZM-DOCUMENT-REVISION-TEST-01 - Document Engine revision lifecycle and contract tests
+
+- Continues: 20261230-011838-BOSZM-DOCUMENT-APPEND-OFFSET-REPAIR-01.
+- Cloud baseline: f0192ea40dd932c02cdfaac21165df720b6b6979.
+- Confirmed defect: PieceTable retained the opening revision after a successful save; subsequent saves reused a stale revision.
+- Repair: capture the revision used by each save; adopt commit.revisionAfter only after successful commit.
+- Failure/conflict: current expected revision remains unchanged.
+- Tests added: sequential saves, external revision conflict, UTF-8 replacement boundaries.
+- Test and APK build result: FAIL.
+- Runner exit: 1.
+- Runtime Android/provider behavior: NOT VERIFIED.
+- Reader/Editor UI: NOT IMPLEMENTED.
+- Backup: /data/data/com.termux/files/home/None/backup/BoszM/20261230-013953-BOSZM-DOCUMENT-REVISION-TEST-01.
+- Temporary output: /data/data/com.termux/files/home/None/tmp/BoszM/20261230-013953-BOSZM-DOCUMENT-REVISION-TEST-01.
+- CTRL-1 history: artifacts/command-history/20261230-013953-BOSZM-DOCUMENT-REVISION-TEST-01.md.
+- Updated: 2026-12-30T01:40:29+07:00.
