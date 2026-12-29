@@ -675,3 +675,26 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Temporary output: None/tmp/BoszM/20261229-182652-BOSZM-DOMAIN-COMPILE-CTRL1-01.
 - State: GENERATED until Bosz returns execution output.
 - Updated: 2026-12-29T18:27:10+07:00.
+
+## 20261229-190555-BOSZM-APPLICATION-DOCUMENT-USECASES-01 - Application document use cases
+
+- Cloud baseline: 86b69dcba693e7d8918ad5752616ae99d000f134.
+- Continues: 20261229-182652-BOSZM-DOMAIN-COMPILE-CTRL1-01.md.
+- Scope: thêm Application orchestration cho LocalDocumentPort.
+- Source: android/core/application/src/main/kotlin/com/boszm/core/application/storage/LocalDocumentUseCases.kt.
+- Use cases: openRead, readNext, readAt, closeRead, beginWrite, writeChunk, commitWrite, abortWrite.
+- Session mapping: giữ resource reference theo session ID; chỉ xóa mapping sau close, commit hoặc abort thành công.
+- Operation observability: mỗi lần gọi trả operation ID, loại thao tác, resource reference khi biết được và timestamp.
+- Validation: maxBytes, positionBytes, offset và length; lỗi đầu vào trả INVALID_ARGUMENT.
+- Provider semantics: giữ nguyên result, revision, replacement guarantee và verification từ Domain port.
+- Cancellation: không bắt hoặc chuyển đổi CancellationException.
+- File size: không đặt giới hạn tổng dung lượng; maxBytes chỉ là giới hạn mỗi chunk do caller yêu cầu.
+- Dependencies: không thêm.
+- Domain, adapters, UI: không sửa.
+- Application compile: PASS; exit 0.
+- Build log: /data/data/com.termux/files/home/None/tmp/BoszM/20261229-190555-BOSZM-APPLICATION-DOCUMENT-USECASES-01/application-compile.log.
+- Backup: NOT_REQUIRED; chỉ thêm source mới và cập nhật Progress.
+- Temporary output: /data/data/com.termux/files/home/None/tmp/BoszM/20261229-190555-BOSZM-APPLICATION-DOCUMENT-USECASES-01.
+- CTRL-1 history: artifacts/command-history/20261229-190555-BOSZM-APPLICATION-DOCUMENT-USECASES-01.md.
+- State: GENERATED until Bosz returns execution output.
+- Updated: 2026-12-29T19:06:14+07:00.
