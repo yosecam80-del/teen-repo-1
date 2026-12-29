@@ -398,3 +398,16 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Source files: LocalStoragePort.kt, LocalStorageUseCases.kt, AndroidSafLocalStorageAdapter.kt, LocalFilesRoute.kt, MainActivity.kt, app/build.gradle.kts.
 - Command history: `artifacts/command-history/20261229-080000-BOSZM-LOCAL-FILES-IMPLEMENT-01.md`.
 - Updated: 2026-12-29T07:34:40+07:00.
+
+
+## Tệp LOCAL — cài APK và mở ứng dụng — 20261229-075756-BOSZM-LOCAL-FILES-INSTALL-01
+
+- Completed: 2026-12-29T07:58:14+07:00.
+- Build result: PASS.
+- Install result: PASS.
+- Runner exit: 0.
+- Install mode: `adb install -r`; không gỡ ứng dụng, không xóa dữ liệu hiện có.
+- App launch result: PASS.
+- Launch exit: 0.
+- Runtime SAF interaction: NOT VERIFIED; cần người dùng thao tác chọn thư mục và duyệt nội dung.
+- Command history: `artifacts/command-history/20261229-075756-BOSZM-LOCAL-FILES-INSTALL-01.md`.
