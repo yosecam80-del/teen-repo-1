@@ -782,7 +782,7 @@ class AndroidLocalDocumentAdapter(context: Context) : LocalDocumentPort {
             "SAF provider không trả về metadata."
         )
 
-        cursor.use {
+        return cursor.use {
             if (!it.moveToFirst()) {
                 throw DocumentProblem(
                     LocalDocumentFailure.NOT_FOUND,

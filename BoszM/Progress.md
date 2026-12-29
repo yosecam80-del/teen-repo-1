@@ -816,3 +816,20 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Implementation status: adapter source written; runtime behavior NOT VERIFIED.
 - State: GENERATED until Bosz returns execution output.
 - Updated: 2026-12-29T22:57:11+07:00.
+
+## 20261229-230126-BOSZM-LOCAL-DOCUMENT-RETURN-FIX-01 - SAF querySafInfo return repair
+
+- Continues: 20261229-225645-BOSZM-LOCAL-DOCUMENT-ADAPTER-01.
+- Cloud baseline: 26a795a19cba1eaf9e696bc17c6edf336213e111.
+- Failure evidence: Kotlin compiler reported Missing return statement at AndroidLocalDocumentAdapter.kt:847.
+- Root cause: querySafInfo() has a block body but cursor.use result was not returned.
+- Repair: return cursor.use { ... } so SafInfo is returned from querySafInfo().
+- Scope: one-line source correction only.
+- Domain, Application, provider behavior, UI and dependencies: unchanged.
+- Build command: bash BoszM/tools/BoszMbuild --project android/.
+- Build result observed by command: pending.
+- Backup: /data/data/com.termux/files/home/None/backup/BoszM/20261229-230126-BOSZM-LOCAL-DOCUMENT-RETURN-FIX-01.
+- Temporary output: /data/data/com.termux/files/home/None/tmp/BoszM/20261229-230126-BOSZM-LOCAL-DOCUMENT-RETURN-FIX-01.
+- CTRL-1 history: artifacts/command-history/20261229-230126-BOSZM-LOCAL-DOCUMENT-RETURN-FIX-01.md.
+- Runtime behavior: NOT VERIFIED.
+- Updated: 2026-12-29T23:01:26+07:00.
