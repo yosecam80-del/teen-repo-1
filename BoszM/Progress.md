@@ -792,3 +792,27 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - This continuation closes the previous GENERATED execution state using Bosz-provided output.
 - Original CTRL-1 history remains unchanged.
 - Updated: 2026-12-29T21:44:55+07:00.
+
+## 20261229-225645-BOSZM-LOCAL-DOCUMENT-ADAPTER-01 - LOCAL document provider adapters
+
+- Continues: 20261229-170052-BOSZM-LARGE-TEXT-DESIGN-01.md.
+- Cloud baseline: 87190d4d94d89a6545f84b7578a5c9034d85e953.
+- Scope: thêm AndroidLocalDocumentAdapter triển khai LocalDocumentPort cho Storage Domain LOCAL.
+- Provider identity: LOCAL/local.filesystem cho file URI; LOCAL/local.saf cho SAF document URI.
+- Filesystem: streaming read, positional read, per-session cursor, weak revision fingerprint, sibling staging, checksum verification và POSIX same-directory rename.
+- Filesystem commit không fallback sang copy/delete khi atomic rename không thực hiện được.
+- SAF: kiểm tra persisted read grant, authority và tree document ID ở từng thao tác; hỗ trợ đọc tuần tự.
+- SAF random access: UNSUPPORTED; không giả định DocumentProvider hỗ trợ seek.
+- SAF write: UNSUPPORTED cho adapter tổng quát vì chưa chứng minh staging, revision compare và atomic replacement.
+- Giới hạn 256 KiB chỉ áp dụng cho từng chunk, không giới hạn tổng dung lượng tài liệu.
+- CancellationException được truyền lên; lỗi provider được phân loại theo Domain contract.
+- Domain, Application, LocalStoragePort, UI và dependencies: không sửa.
+- Build command: bash BoszM/tools/BoszMbuild --project android/.
+- Build result observed by command: FAIL; exit 1.
+- Build output: /data/data/com.termux/files/home/None/tmp/BoszM/20261229-225645-BOSZM-LOCAL-DOCUMENT-ADAPTER-01/build-runner-output.log.
+- Backup: NOT_REQUIRED.
+- Temporary output: /data/data/com.termux/files/home/None/tmp/BoszM/20261229-225645-BOSZM-LOCAL-DOCUMENT-ADAPTER-01.
+- CTRL-1 history: artifacts/command-history/20261229-225645-BOSZM-LOCAL-DOCUMENT-ADAPTER-01.md.
+- Implementation status: adapter source written; runtime behavior NOT VERIFIED.
+- State: GENERATED until Bosz returns execution output.
+- Updated: 2026-12-29T22:57:11+07:00.
