@@ -616,3 +616,23 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Bước tiếp theo: triển khai theo thứ tự trên; build và runtime ghi nhận riêng theo output Termux.
 - Command history: artifacts/command-history/20261229-170052-BOSZM-LARGE-TEXT-DESIGN-01.md.
 - Updated: 2026-12-29T17:00:52+07:00.
+
+## 20261229-171243-BOSZM-DOMAIN-DOCUMENT-CONTRACT-01 - Domain document contract
+
+- Approval: Bosz đã duyệt lát cắt Domain contract độc lập.
+- Cloud baseline: 038c5ebfc9176767efc33424a86df3b492f5db3a.
+- Implementation status: IN PROGRESS.
+- Slice: tạo LocalDocumentPort cho streaming read, positional read, revision, chunk write, commit và abort.
+- LocalStoragePort: giữ nguyên, không sửa.
+- Domain dependency: không thêm dependency.
+- Android adapter, SAF adapter, Application use cases, UI: chưa triển khai.
+- Test source: Cloud baseline chưa có test source; không tự thêm test framework hoặc dependency.
+- Storage scope: LOCAL design only; TERMUX adapter không thuộc lát cắt này.
+- Files touched: android/core/domain/src/main/kotlin/com/boszm/core/domain/storage/LocalDocumentPort.kt; Progress.md; artifacts/command-history/20261229-171243-BOSZM-DOMAIN-DOCUMENT-CONTRACT-01.md.
+- Backup: không tạo; chỉ thêm source file mới và cập nhật Progress được Git theo dõi.
+- Temporary output: None/tmp/BoszM/20261229-171243-BOSZM-DOMAIN-DOCUMENT-CONTRACT-01.
+- Continues: artifacts/command-history/20261229-170052-BOSZM-LARGE-TEXT-DESIGN-01.md.
+- Previous design execution: Bosz đã gửi output xác nhận PASS trong phiên trước.
+- Next: triển khai Application use cases sau khi lát cắt Domain được kiểm tra.
+- State: GENERATED until Bosz returns execution output.
+- Updated: 2026-12-29T17:12:44+07:00.
