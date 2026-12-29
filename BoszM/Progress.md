@@ -514,11 +514,11 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Text handling: từ chối dữ liệu có dấu hiệu nhị phân hoặc UTF-8 không hợp lệ; không ghi ngược nội dung.
 - Presentation: tệp đọc được mở trang xem trước riêng; hỗ trợ chọn văn bản.
 - Excluded: write, create, rename, delete, copy, move, MediaStore và TERMUX.
-- Build result: PENDING Termux execution.
-- Install: NOT REQUESTED.
+- Build result: PASS.
+- Install: PASS.
 - Runtime UI: NOT VERIFIED.
 - Command history: `artifacts/command-history/20261229-LOCAL-TEXT-PREVIEW-01.md`.
-- State: GENERATED.
+- State: BUILD PASS; INSTALL PASS; RUNTIME UI NOT VERIFIED.
 
 
 ## Build result — 20261229-LOCAL-TEXT-PREVIEW-01
@@ -529,3 +529,17 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Install: NOT REQUESTED.
 - Runtime UI: NOT VERIFIED.
 - Command history: `artifacts/command-history/20261229-LOCAL-TEXT-PREVIEW-01.md`.
+
+
+## LOCAL preview — install and launch — 20261229-140900-BOSZM-LOCAL-PREVIEW-INSTALL-01
+
+- Completed: 2026-12-29T14:09:02+07:00.
+- Install result: PASS.
+- Launch result: PASS.
+- Overall: PASS.
+- Runtime UI: NOT VERIFIED; cần Bosz thao tác mở tệp và xác nhận.
+- Device list: /data/data/com.termux/files/home/None/tmp/BoszM/20261229-140900-BOSZM-LOCAL-PREVIEW-INSTALL-01/adb-devices.log.
+- Install log: /data/data/com.termux/files/home/None/tmp/BoszM/20261229-140900-BOSZM-LOCAL-PREVIEW-INSTALL-01/install.log.
+- Launch log: /data/data/com.termux/files/home/None/tmp/BoszM/20261229-140900-BOSZM-LOCAL-PREVIEW-INSTALL-01/launch.log.
+- Logcat: /data/data/com.termux/files/home/None/tmp/BoszM/20261229-140900-BOSZM-LOCAL-PREVIEW-INSTALL-01/logcat.log.
+- Command history: artifacts/command-history/20261229-140900-BOSZM-LOCAL-PREVIEW-INSTALL-01.md.
