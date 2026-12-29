@@ -62,14 +62,8 @@ private val LocalGreen = Color(0xFF8BE28B)
 private val LocalGold = Color(0xFFE0C36B)
 private val LocalMuted = Color(0xFF9AA6A0)
 
-/**
- * LocalDocumentUseCases được cung cấp từ App composition root.
- * Lát Reader/Editor tiếp theo sẽ tiêu thụ dependency này.
- *
- * Danh sách và điều hướng file hiện tại vẫn giữ LocalStoragePort.
- */
-@Suppress("UNUSED_PARAMETER")
 @Composable
+@Suppress("UNUSED_PARAMETER")
 fun LocalFilesRoute(
     onBack: () -> Unit,
     onHome: () -> Unit,
@@ -365,32 +359,21 @@ fun LocalFilesRoute(
                                 item.displayName,
                                 color = if (index == stack.lastIndex) Color.White else LocalGreen,
                                 fontSize = 13.sp,
-                                
-fontWeight = if (index == stack.lastIndex) {
+                                fontWeight = if (index == stack.lastIndex) {
                                     FontWeight.SemiBold
                                 } else {
                                     FontWeight.Normal
+                                },
+                                modifier = Modifier.clickable {
+                                    val nextStack = stack.take(index + 1)
+                                    stack = nextStack
+                                    scope.launch { loadChildren(nextStack.last()) }
                                 }
- .
-"                                ,
-" .
-"                                modifier = Modifier.clickable {
-" .
-"                                    val nextStack = stack.take(index + 1)
-" .
-"                                    stack = nextStack
-" .
-"                                    scope.launch { loadChildren(nextStack.last()) }
-" .
-"                                }
-" .
                             )
-
                         }
                     }
                 }
-            }
-            if (stack.isNotEmpty()) {
+
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = LocalSurface),
@@ -422,48 +405,35 @@ fontWeight = if (index == stack.lastIndex) {
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.4.sp
                 )
-            }
 
- . 
-
-            when {
-                
-loading -> Text(
-                    if (stack.isNotEmpty()) "Đang đọc nội dung…"
-                    else "Đang kiểm tra nguồn LOCAL…",
-                    color = LocalMuted
-                )
-
-
-                failure != null -> {
-                    Card(
-                        colors = CardDefaults.cardColors(containerColor = LocalSurface),
-                        shape = RoundedCornerShape(16.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                when {
+                    loading -> Text("Đang đọc nội dung…", color = LocalMuted)
+                    failure != null -> {
+                        Card(
+                            colors = CardDefaults.cardColors(containerColor = LocalSurface),
+                            shape = RoundedCornerShape(14.dp)
                         ) {
-                            Text(
-                                failureMessage(failure!!),
-                                color = Color.White,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                "Kiểm tra quyền truy cập hoặc chọn lại vị trí lưu trữ.",
-                                color = LocalMuted,
-                                fontSize = 12.sp
-                            )
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(
+                                    failureMessage(failure!!),
+                                    color = Color(0xFFE6B86A)
+                                )
+                                Text(
+                                    "Thử kết nối lại vị trí lưu trữ.",
+                                    color = LocalMuted,
+                                    fontSize = 12.sp
+                                )
+                            }
                         }
                     }
-                }
-                stack.isNotEmpty() -> {
-                    if (entries.isEmpty()) {
-                        Text(
-                            "Thư mục này chưa có nội dung.",
-                            color = LocalMuted
-                        )
-                    } else {
+                    entries.isEmpty() -> Text(
+                        "Thư mục này chưa có nội dung.",
+                        color = LocalMuted
+                    )
+                    else -> {
                         val sorted = entries.sortedWith(
                             compareByDescending<LocalStorageEntry> { it.isDirectory }
                                 .thenBy { it.displayName.lowercase() }
@@ -526,27 +496,28 @@ loading -> Text(
                         }
                     }
                 }
-                else -> {
-                    Card(
-                        colors = CardDefaults.cardColors(containerColor = LocalSurface),
-                        shape = RoundedCornerShape(16.dp)
+            } else if (loading) {
+                Text("Đang kiểm tra nguồn LOCAL…", color = LocalMuted)
+            } else {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = LocalSurface),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Column(
-                            modifier = Modifier.padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                if (failure == null) "Chưa có vị trí để duyệt"
-                                else failureMessage(failure!!),
-                                color = Color.White,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                "Chọn vị trí lưu trữ để bắt đầu. Quyền truy cập sẽ được lưu nếu provider hỗ trợ.",
-                                color = LocalMuted,
-                                fontSize = 12.sp
-                            )
-                        }
+                        Text(
+                            if (failure == null) "Chưa có vị trí để duyệt"
+                            else failureMessage(failure!!),
+                            color = Color.White,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            "Chọn vị trí lưu trữ để bắt đầu. Quyền truy cập sẽ được lưu nếu provider hỗ trợ.",
+                            color = LocalMuted,
+                            fontSize = 12.sp
+                        )
                     }
                 }
             }
@@ -556,20 +527,13 @@ loading -> Text(
 
 private fun failureMessage(reason: LocalStorageFailure): String =
     when (reason) {
-        LocalStorageFailure.ACCESS_DENIED ->
-            "Nguồn lưu trữ từ chối quyền truy cập."
-        LocalStorageFailure.PERMISSION_REVOKED ->
-            "Quyền truy cập đã mất hoặc bị thu hồi."
-        LocalStorageFailure.NOT_FOUND ->
-            "Vị trí không còn tồn tại."
-        LocalStorageFailure.UNSUPPORTED ->
-            "Nguồn lưu trữ không hỗ trợ thao tác này."
-        LocalStorageFailure.PROVIDER_UNAVAILABLE ->
-            "Nguồn lưu trữ hiện không khả dụng."
-        LocalStorageFailure.INVALID_REFERENCE ->
-            "Địa chỉ tài nguyên không hợp lệ."
-        LocalStorageFailure.IO_ERROR ->
-            "Đã xảy ra lỗi khi truy cập dữ liệu."
+        LocalStorageFailure.ACCESS_DENIED -> "Nguồn từ chối quyền truy cập."
+        LocalStorageFailure.PERMISSION_REVOKED -> "Quyền truy cập đã mất hoặc bị thu hồi."
+        LocalStorageFailure.NOT_FOUND -> "Thư mục hoặc tài nguyên không còn tồn tại."
+        LocalStorageFailure.UNSUPPORTED -> "Provider không hỗ trợ yêu cầu này."
+        LocalStorageFailure.PROVIDER_UNAVAILABLE -> "Provider hiện không khả dụng."
+        LocalStorageFailure.INVALID_REFERENCE -> "Địa chỉ tài nguyên không hợp lệ."
+        LocalStorageFailure.IO_ERROR -> "Lỗi đọc dữ liệu từ nguồn lưu trữ."
     }
 
 private fun entryMetadata(entry: LocalStorageEntry): String {
@@ -582,4 +546,5 @@ private fun entryMetadata(entry: LocalStorageEntry): String {
         }
     }
     return listOfNotNull(entry.mimeType, size).joinToString(" · ")
+        .ifBlank { "Tệp" }
 }

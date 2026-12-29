@@ -952,4 +952,24 @@ Không được thay thế các trạng thái trên cho nhau.
 
 Áp dụng cho mọi lượt khảo sát, phân tích, debug, thiết kế, đề xuất và sinh lệnh thuộc dự án BoszM.
 
-- Updated: $(date -Iseconds).
+- Updated: 2026-12-30T00:05:01+07:00.
+
+## 20261230-000430-BOSZM-LOCAL-FILES-UI-RESTORE-FIX-01 - Repair Lát 2 LocalFilesRoute UI
+
+- Cloud baseline: 2f3ea74cdfdee0634744e1cbec01d15c29dd4329.
+- Recovery source: fdd5e0f6545ebd964353a88904e3ed268aad394a, LocalFilesRoute.kt trước lần phục hồi UI lỗi.
+- Continues: 20261229-234452-BOSZM-LOCAL-FILES-UI-RESTORE-01.
+- Root cause: Perl substitution dùng s/// không có /e; biểu thức nối chuỗi Kotlin bị ghi nguyên văn vào source.
+- Repair: phục hồi LocalFilesRoute từ recovery source sạch; gắn lại LocalDocumentUseCases import và parameter bằng awk.
+- Restored: breadcrumb click navigation, search presentation, content heading, contextual loading text và blank display-name fallback.
+- Preserved: App composition, BoszMAppContainer và MainActivity wiring.
+- Domain, Application, adapters, Reader/Editor engine và dependencies: unchanged.
+- Build command: bash BoszM/tools/BoszMbuild --project android/.
+- Build result: PASS.
+- Build exit: 0.
+- Build output: /data/data/com.termux/files/home/None/tmp/BoszM/20261230-000430-BOSZM-LOCAL-FILES-UI-RESTORE-FIX-01/build-runner-output.log.
+- Backup: /data/data/com.termux/files/home/None/backup/BoszM/20261230-000430-BOSZM-LOCAL-FILES-UI-RESTORE-FIX-01.
+- Temporary output: /data/data/com.termux/files/home/None/tmp/BoszM/20261230-000430-BOSZM-LOCAL-FILES-UI-RESTORE-FIX-01.
+- CTRL-1 history: artifacts/command-history/20261230-000430-BOSZM-LOCAL-FILES-UI-RESTORE-FIX-01.md.
+- Runtime UI behavior: NOT VERIFIED.
+- Updated: 2026-12-30T00:05:01+07:00.
