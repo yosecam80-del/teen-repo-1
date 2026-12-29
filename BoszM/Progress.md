@@ -897,3 +897,59 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - CTRL-1 history: artifacts/command-history/20261229-234452-BOSZM-LOCAL-FILES-UI-RESTORE-01.md.
 - Runtime UI behavior: NOT VERIFIED.
 - Updated: 2026-12-29T23:45:17+07:00.
+
+## SOURCE-READ-PROCEDURE - Quy trình đọc file nguồn và giới hạn công cụ
+
+### 1. Nguyên tắc đọc file nguồn
+
+- Phân biệt file gốc, lớp parser/index và đầu ra hiển thị của công cụ.
+- Parser/index không khả dụng không đồng nghĩa file gốc không đọc được.
+- Đầu ra bị truncate không đồng nghĩa không thể đọc hết file.
+- Không kết luận file không truy cập được trước khi thử phương thức đọc trực tiếp phù hợp.
+- Không tuyên bố đã đọc toàn bộ nếu mới đọc một phần.
+
+### 2. Trình tự khảo sát bắt buộc
+
+1. Xác định chính xác nguồn, đường dẫn và phiên bản/commit của file.
+2. Kiểm tra file gốc có tồn tại và có thể đọc hay không.
+3. Đo dung lượng, số dòng, mã hóa và cấu trúc cơ bản.
+4. Đọc trực tiếp theo đoạn có giới hạn; ưu tiên ranh giới heading, section, ID hoặc cấu trúc dữ liệu.
+5. Với file dài, chia thành nhiều lượt liên tục, giữ thứ tự và phạm vi đã đọc; không cố đổ toàn bộ nội dung vào một lần trả lời.
+6. Kiểm tra điểm đầu/cuối và phần tiếp nối để tránh bỏ sót hoặc đọc trùng.
+7. Ghi rõ file, nguồn, phiên bản, phạm vi đã đọc và phần còn thiếu.
+
+### 3. Phân biệt trạng thái lỗi
+
+- SOURCE_MISSING: không tìm thấy file gốc tại nguồn đã xác định.
+- SOURCE_UNREADABLE: đã thử đọc trực tiếp nhưng không thể truy cập nội dung.
+- INDEX_UNAVAILABLE: parser/index hoặc tìm kiếm tài liệu không cung cấp nội dung.
+- OUTPUT_TRUNCATED: công cụ cắt ngắn đầu ra; tiếp tục đọc theo đoạn.
+- PARTIALLY_READ: mới đọc một phần, chưa đủ căn cứ kết luận toàn file.
+- READ_COMPLETE: đã đọc hết phạm vi cần thiết và xác định được điểm kết thúc.
+
+Không được thay thế các trạng thái trên cho nhau.
+
+### 4. Quy tắc công cụ: cấm Python
+
+- Không sử dụng Python tool hoặc Python runtime cho bất kỳ công việc dự án BoszM nào.
+- Phạm vi cấm gồm: khảo sát, đọc file, phân tích nội dung, xử lý dữ liệu, chỉnh sửa file, tạo file và sinh lệnh.
+- Cloud source: dùng GitHub API đã kết nối để đọc file, tree, commit, lịch sử và quan hệ source.
+- File đính kèm/Local: ưu tiên công cụ đọc file trực tiếp không phải Python; có thể dùng shell utilities phù hợp như wc, sed, awk, grep, head, tail và công cụ đọc tài liệu chuyên dụng khi khả dụng.
+- Không dùng parser/index làm đường đọc duy nhất khi nội dung gốc có thể truy cập trực tiếp.
+- Không tự cài công cụ để đọc file nếu chưa được duyệt.
+- Nếu không có phương thức đọc trực tiếp phù hợp, báo UNKNOWN và nêu rõ giới hạn thực tế; không giả vờ đã đọc.
+
+### 5. Chuẩn bằng chứng khi báo cáo
+
+- Phân biệt rõ dữ liệu cloud, file đính kèm và trạng thái Local.
+- Ghi commit SHA hoặc phiên bản nguồn khi có.
+- Ghi phạm vi dòng/heading/ID thực tế đã đọc.
+- Chỉ kết luận trên phần nội dung đã quan sát.
+- Không dùng trí nhớ hội thoại thay thế source hiện hành.
+- Không dùng việc đọc thành công một đoạn để khẳng định đã đọc toàn bộ file.
+
+### 6. Phạm vi áp dụng
+
+Áp dụng cho mọi lượt khảo sát, phân tích, debug, thiết kế, đề xuất và sinh lệnh thuộc dự án BoszM.
+
+- Updated: $(date -Iseconds).
