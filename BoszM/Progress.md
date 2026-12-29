@@ -1025,3 +1025,19 @@ Không được thay thế các trạng thái trên cho nhau.
 - Runtime large-file behavior: NOT VERIFIED.
 - Reader/Editor UI: NOT IMPLEMENTED.
 - Updated: 2026-12-30T01:01:15+07:00.
+
+## 20261230-011838-BOSZM-DOCUMENT-APPEND-OFFSET-REPAIR-01 - Android backing-store append offset repair
+
+- Continues: 20261230-010044-BOSZM-DOCUMENT-ENGINE-RETURN-FIX-01.
+- Cloud baseline: 8aa62d5ac068fc474c2227ac4b93da28397f0403.
+- Cause: previous Perl replacement pattern did not match AndroidDocumentBackingStore.append(); the adapter remained unchanged although the command reported mutation PASS.
+- Correction: capture output.length() before writing, seek to that position, write and sync, then return the captured starting offset.
+- Contract and PieceTable call site: unchanged; they already define and consume append() as the starting byte offset.
+- Scope: AndroidDocumentBackingStore.kt, Progress, CTRL-1 history and standard build only.
+- Build result: PASS.
+- Build exit: 0.
+- Build output: /data/data/com.termux/files/home/None/tmp/BoszM/20261230-011838-BOSZM-DOCUMENT-APPEND-OFFSET-REPAIR-01/build-runner-output.log.
+- Backup: /data/data/com.termux/files/home/None/backup/BoszM/20261230-011838-BOSZM-DOCUMENT-APPEND-OFFSET-REPAIR-01.
+- Temporary output: /data/data/com.termux/files/home/None/tmp/BoszM/20261230-011838-BOSZM-DOCUMENT-APPEND-OFFSET-REPAIR-01.
+- Runtime PieceTable behavior: NOT VERIFIED.
+- Updated: 2026-12-30T01:19:04+07:00.

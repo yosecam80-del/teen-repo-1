@@ -72,10 +72,11 @@ class AndroidDocumentBackingStore(context: Context) : DocumentBackingStore {
         require(file.isFile) { "Backing store không tồn tại." }
 
         RandomAccessFile(file, "rw").use { output ->
-            output.seek(output.length())
+            val startPosition = output.length()
+            output.seek(startPosition)
             output.write(bytes, offset, length)
             output.fd.sync()
-            output.length()
+            startPosition
         }
     }
 
