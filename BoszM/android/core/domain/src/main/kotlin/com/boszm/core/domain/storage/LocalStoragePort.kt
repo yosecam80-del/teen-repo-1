@@ -33,6 +33,12 @@ data class LocalStorageEntry(
     val capabilities: Set<LocalStorageCapability>
 )
 
+data class LocalStorageTextPreview(
+    val content: String,
+    val truncated: Boolean,
+    val bytesRead: Int
+)
+
 sealed interface LocalStorageResult<out T> {
     data class Success<T>(val value: T) : LocalStorageResult<T>
     data class Failure(
@@ -54,4 +60,9 @@ interface LocalStoragePort {
     suspend fun listChildren(
         parentReference: String
     ): LocalStorageResult<List<LocalStorageEntry>>
+
+    suspend fun readTextPreview(
+        reference: String,
+        maxBytes: Int
+    ): LocalStorageResult<LocalStorageTextPreview>
 }

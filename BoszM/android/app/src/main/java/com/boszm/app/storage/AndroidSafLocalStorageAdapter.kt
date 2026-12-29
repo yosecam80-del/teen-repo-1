@@ -10,6 +10,7 @@ import com.boszm.core.domain.storage.LocalStorageEntry
 import com.boszm.core.domain.storage.LocalStorageFailure
 import com.boszm.core.domain.storage.LocalStoragePort
 import com.boszm.core.domain.storage.LocalStorageResult
+import com.boszm.core.domain.storage.LocalStorageTextPreview
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.FileNotFoundException
@@ -141,6 +142,62 @@ class AndroidSafLocalStorageAdapter(context: Context) : LocalStoragePort {
                 entries += mapEntry(treeUri, parentUri.toString(), it)
             }
             LocalStorageResult.Success(entries)
+        }
+    }
+
+    override suspend fun readTextPreview(
+        reference: String,
+        maxBytes: Int
+    ): LocalStorageResult<LocalStorageTextPreview> = onIo {
+        val raw = preferences.getString(KEY_TREE_URI, null)
+            ?: return@onIo LocalStorageResult.Failure(
+                LocalStorageFailure.PERMISSION_REVOKED,
+                "Chưa kết nối nguồn LOCAL."
+            )
+
+        val treeUri = Uri.parse(raw)
+        if (!hasReadGrant(treeUri)) {
+            return@onIo LocalStorageResult.Failure(
+                LocalStorageFailure.PERMISSION_REVOKED,
+                "Quyền truy cập đã bị thu hồi."
+            )
+        }
+
+        val documentUri = Uri.parse(reference)
+        if (
+            documentUri.scheme != "content" ||
+            documentUri.authority != treeUri.authority ||
+            !DocumentsContract.isTreeUri(documentUri) ||
+            DocumentsContract.getTreeDocumentId(documentUri) !=
+                DocumentsContract.getTreeDocumentId(treeUri)
+        ) {
+            return@onIo LocalStorageResult.Failure(
+                LocalStorageFailure.INVALID_REFERENCE,
+                "Tệp không thuộc cây thư mục LOCAL đang kết nối."
+            )
+        }
+
+        val documentId = DocumentsContract.getDocumentId(documentUri)
+        when (val metadata = queryEntry(treeUri, documentId, null)) {
+            is LocalStorageResult.Failure -> return@onIo metadata
+            is LocalStorageResult.Success -> {
+                if (metadata.value.isDirectory) {
+                    return@onIo LocalStorageResult.Failure(
+                        LocalStorageFailure.UNSUPPORTED,
+                        "Chỉ hỗ trợ xem trước tệp, không hỗ trợ thư mục."
+                    )
+                }
+            }
+        }
+
+        val stream = resolver.openInputStream(documentUri)
+            ?: return@onIo LocalStorageResult.Failure(
+                LocalStorageFailure.PROVIDER_UNAVAILABLE,
+                "Provider không mở được nội dung tệp."
+            )
+
+        stream.use {
+            readUtf8Preview(it, maxBytes)
         }
     }
 

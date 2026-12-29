@@ -10,9 +10,11 @@ import com.boszm.core.domain.storage.LocalStorageEntry
 import com.boszm.core.domain.storage.LocalStorageFailure
 import com.boszm.core.domain.storage.LocalStoragePort
 import com.boszm.core.domain.storage.LocalStorageResult
+import com.boszm.core.domain.storage.LocalStorageTextPreview
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.FileInputStream
 import java.io.IOException
 import java.net.URLConnection
 
@@ -55,6 +57,99 @@ class AndroidLocalStorageAdapter(context: Context) : LocalStoragePort {
             saf.listChildren(parentReference)
         }
     }
+
+    override suspend fun readTextPreview(
+        reference: String,
+        maxBytes: Int
+    ): LocalStorageResult<LocalStorageTextPreview> =
+        withContext(Dispatchers.IO) {
+            try {
+                val uri = Uri.parse(reference)
+                if (uri.scheme != "file") {
+                    return@withContext saf.readTextPreview(reference, maxBytes)
+                }
+
+                if (!hasAllFilesAccess()) {
+                    return@withContext LocalStorageResult.Failure(
+                        LocalStorageFailure.PERMISSION_REVOKED,
+                        "Quyền All files access đã bị thu hồi."
+                    )
+                }
+
+                val rawPath = uri.path
+                    ?: return@withContext LocalStorageResult.Failure(
+                        LocalStorageFailure.INVALID_REFERENCE,
+                        "Địa chỉ tệp không có đường dẫn."
+                    )
+
+                val file = File(rawPath).canonicalFile
+                val volume = availableRoots().firstOrNull {
+                    isWithin(file, it)
+                } ?: return@withContext LocalStorageResult.Failure(
+                    LocalStorageFailure.INVALID_REFERENCE,
+                    "Tệp không thuộc volume LOCAL được cấp quyền."
+                )
+
+                if (!file.exists()) {
+                    return@withContext LocalStorageResult.Failure(
+                        LocalStorageFailure.NOT_FOUND,
+                        "Tệp không còn tồn tại."
+                    )
+                }
+
+                if (!Environment.isExternalStorageManager(file)) {
+                    return@withContext LocalStorageResult.Failure(
+                        LocalStorageFailure.ACCESS_DENIED,
+                        "Android không cấp quyền đọc vị trí này."
+                    )
+                }
+
+                if (!file.isFile) {
+                    return@withContext LocalStorageResult.Failure(
+                        LocalStorageFailure.UNSUPPORTED,
+                        "Chỉ hỗ trợ xem trước tệp, không hỗ trợ thư mục."
+                    )
+                }
+
+                if (!file.canRead()) {
+                    return@withContext LocalStorageResult.Failure(
+                        LocalStorageFailure.ACCESS_DENIED,
+                        "Không thể đọc tệp."
+                    )
+                }
+
+                if (!isWithin(file, volume)) {
+                    return@withContext LocalStorageResult.Failure(
+                        LocalStorageFailure.INVALID_REFERENCE,
+                        "Địa chỉ tệp nằm ngoài volume được cấp quyền."
+                    )
+                }
+
+                FileInputStream(file).use {
+                    readUtf8Preview(it, maxBytes)
+                }
+            } catch (e: SecurityException) {
+                LocalStorageResult.Failure(
+                    LocalStorageFailure.ACCESS_DENIED,
+                    e.message
+                )
+            } catch (e: java.io.FileNotFoundException) {
+                LocalStorageResult.Failure(
+                    LocalStorageFailure.NOT_FOUND,
+                    e.message
+                )
+            } catch (e: IOException) {
+                LocalStorageResult.Failure(
+                    LocalStorageFailure.IO_ERROR,
+                    e.message
+                )
+            } catch (e: Exception) {
+                LocalStorageResult.Failure(
+                    LocalStorageFailure.PROVIDER_UNAVAILABLE,
+                    e.message
+                )
+            }
+        }
 
     private fun volumesRootEntry() = LocalStorageEntry(
         reference = ROOT_REFERENCE,

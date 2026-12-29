@@ -1,6 +1,7 @@
 package com.boszm.app
 
 import android.os.Bundle
+import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,6 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -57,6 +60,31 @@ private fun BoszMNavigation(
 
         composable("local_files") {
             LocalFilesRoute(
+                onBack = { navController.popBackStack() },
+                onOpenFile = { entry ->
+                    navController.navigate(
+                        "local_file_preview?reference=${Uri.encode(entry.reference)}&name=${Uri.encode(entry.displayName)}"
+                    )
+                },
+                onHome = {
+                    navController.navigate("home") {
+                        popUpTo("home") { inclusive = false }
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
+
+        composable(
+            route = "local_file_preview?reference={reference}&name={name}",
+            arguments = listOf(
+                navArgument("reference") { type = NavType.StringType },
+                navArgument("name") { type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            LocalTextPreviewRoute(
+                reference = backStackEntry.arguments?.getString("reference").orEmpty(),
+                displayName = backStackEntry.arguments?.getString("name").orEmpty(),
                 onBack = { navController.popBackStack() },
                 onHome = {
                     navController.navigate("home") {

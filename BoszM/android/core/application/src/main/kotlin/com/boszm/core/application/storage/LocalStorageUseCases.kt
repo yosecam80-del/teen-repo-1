@@ -30,3 +30,16 @@ class ListLocalStorageChildren(
         parentReference: String
     ) = storage.listChildren(parentReference)
 }
+
+
+class ReadLocalTextPreview(
+    private val storage: LocalStoragePort
+) {
+    suspend operator fun invoke(
+        reference: String
+    ) = storage.readTextPreview(reference, MAX_PREVIEW_BYTES)
+
+    private companion object {
+        const val MAX_PREVIEW_BYTES = 1024 * 1024
+    }
+}

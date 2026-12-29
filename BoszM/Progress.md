@@ -502,3 +502,30 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Runtime probe log: None/tmp/BoszM/20261229-110523-BOSZM-LOCAL-RUNTIME-CHECK-01/runtime-probe.log.
 - Command history: artifacts/command-history/20261229-110523-BOSZM-LOCAL-RUNTIME-CHECK-01.md.
 - Next: xác nhận app nhìn thấy bộ nhớ trong và mở được một thư mục; sau đó thiết kế lát cắt nghiệp vụ kế tiếp.
+
+
+## Tệp LOCAL — UTF-8 read-only preview — 20261229-LOCAL-TEXT-PREVIEW-01
+
+- Scope: xem trước nội dung tệp UTF-8, chỉ đọc, giới hạn tối đa 1 MiB.
+- Domain: bổ sung LocalStorageTextPreview và readTextPreview contract.
+- Application: bổ sung ReadLocalTextPreview use case.
+- Filesystem provider: kiểm tra All files access, canonical containment, file existence và read permission tại thời điểm đọc.
+- SAF provider: kiểm tra persisted read grant, provider/tree identity và metadata trước khi mở stream.
+- Text handling: từ chối dữ liệu có dấu hiệu nhị phân hoặc UTF-8 không hợp lệ; không ghi ngược nội dung.
+- Presentation: tệp đọc được mở trang xem trước riêng; hỗ trợ chọn văn bản.
+- Excluded: write, create, rename, delete, copy, move, MediaStore và TERMUX.
+- Build result: PENDING Termux execution.
+- Install: NOT REQUESTED.
+- Runtime UI: NOT VERIFIED.
+- Command history: `artifacts/command-history/20261229-LOCAL-TEXT-PREVIEW-01.md`.
+- State: GENERATED.
+
+
+## Build result — 20261229-LOCAL-TEXT-PREVIEW-01
+
+- Completed: 2026-12-29T13:47:33+07:00.
+- Build result: PASS.
+- Build runner exit: 0.
+- Install: NOT REQUESTED.
+- Runtime UI: NOT VERIFIED.
+- Command history: `artifacts/command-history/20261229-LOCAL-TEXT-PREVIEW-01.md`.

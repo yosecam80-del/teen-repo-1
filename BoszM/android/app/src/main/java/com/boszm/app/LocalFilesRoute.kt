@@ -62,7 +62,11 @@ private val LocalGold = Color(0xFFE0C36B)
 private val LocalMuted = Color(0xFF9AA6A0)
 
 @Composable
-fun LocalFilesRoute(onBack: () -> Unit, onHome: () -> Unit) {
+fun LocalFilesRoute(
+    onBack: () -> Unit,
+    onHome: () -> Unit,
+    onOpenFile: (LocalStorageEntry) -> Unit
+) {
     val context = LocalContext.current
     val adapter = remember(context) { AndroidLocalStorageAdapter(context) }
     val getRoot = remember(adapter) { GetLocalStorageRoot(adapter) }
@@ -435,9 +439,18 @@ fun LocalFilesRoute(onBack: () -> Unit, onHome: () -> Unit) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable(enabled = entry.isDirectory) {
-                                        stack = stack + entry
-                                        scope.launch { loadChildren(entry) }
+                                    .clickable(
+                                        enabled = entry.isDirectory ||
+                                            entry.capabilities.contains(
+                                                com.boszm.core.domain.storage.LocalStorageCapability.READ
+                                            )
+                                    ) {
+                                        if (entry.isDirectory) {
+                                            stack = stack + entry
+                                            scope.launch { loadChildren(entry) }
+                                        } else {
+                                            onOpenFile(entry)
+                                        }
                                     }
                                     .padding(vertical = 12.dp, horizontal = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically
