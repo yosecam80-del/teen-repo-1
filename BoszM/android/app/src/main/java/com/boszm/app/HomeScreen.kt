@@ -98,7 +98,8 @@ fun HomeScreen(
                         color = Color.White,
                         fontSize = 25.sp,
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = 3.sp
+                        letterSpacing = 3.sp,
+                        modifier = Modifier.clickable { }
                     )
                     Text(
                         text = "COSMIC PORTAL",
@@ -284,7 +285,8 @@ private fun DestinationCard(
 @Composable
 fun DestinationPlaceholder(
     title: String,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onHome: () -> Unit
 ) {
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -296,11 +298,25 @@ fun DestinationPlaceholder(
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            Text(
-                text = "‹  Quay lại",
-                color = PortalGreen,
-                modifier = Modifier.clickable(onClick = onBack)
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "BOSZM",
+                    color = Color.White,
+                    fontSize = 21.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 2.5.sp,
+                    modifier = Modifier.clickable(onClick = onHome)
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                Text(
+                    text = "‹  Quay lại",
+                    color = PortalGreen,
+                    modifier = Modifier.clickable(onClick = onBack)
+                )
+            }
             Text(
                 text = title,
                 color = Color.White,

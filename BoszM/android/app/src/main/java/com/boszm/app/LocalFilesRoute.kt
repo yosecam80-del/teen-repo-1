@@ -2,6 +2,9 @@ package com.boszm.app
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.ClipData
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -23,6 +26,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,7 +61,7 @@ private val LocalGold = Color(0xFFE0C36B)
 private val LocalMuted = Color(0xFF9AA6A0)
 
 @Composable
-fun LocalFilesRoute(onBack: () -> Unit) {
+fun LocalFilesRoute(onBack: () -> Unit, onHome: () -> Unit) {
     val context = LocalContext.current
     val adapter = remember(context) { AndroidLocalStorageAdapter(context) }
     val getRoot = remember(adapter) { GetLocalStorageRoot(adapter) }
@@ -69,6 +74,7 @@ fun LocalFilesRoute(onBack: () -> Unit) {
     var loading by remember { mutableStateOf(true) }
     var failure by remember { mutableStateOf<LocalStorageFailure?>(null) }
     var fullAccessGranted by remember { mutableStateOf(adapter.hasAllFilesAccess()) }
+    var menuExpanded by remember { mutableStateOf(false) }
 
     suspend fun loadChildren(parent: LocalStorageEntry) {
         loading = true
@@ -216,9 +222,12 @@ fun LocalFilesRoute(onBack: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "‹  Quay lại",
-                    color = LocalGreen,
-                    modifier = Modifier.clickable { goBack() }
+                    text = "BOSZM",
+                    color = Color.White,
+                    fontSize = 21.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 2.5.sp,
+                    modifier = Modifier.clickable(onClick = onHome)
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
@@ -229,131 +238,154 @@ fun LocalFilesRoute(onBack: () -> Unit) {
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
-                    text = "↻",
+                    text = "⋮",
                     color = LocalGreen,
-                    fontSize = 22.sp,
-                    modifier = Modifier.clickable {
-                        scope.launch {
-                            stack.lastOrNull()?.let { loadChildren(it) } ?: loadRoot()
-                        }
-                    }
+                    fontSize = 25.sp,
+                    modifier = Modifier.clickable { menuExpanded = true }
                 )
-            }
-
-            Card(
-                colors = CardDefaults.cardColors(containerColor = LocalSurface),
-                shape = RoundedCornerShape(18.dp),
-                border = CardDefaults.outlinedCardBorder().copy(
-                    brush = androidx.compose.ui.graphics.SolidColor(LocalBorder)
-                )
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                DropdownMenu(
+                    expanded = menuExpanded,
+                    onDismissRequest = { menuExpanded = false }
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("◈", color = LocalGreen, fontSize = 24.sp)
-                        Column(
-                            modifier = Modifier.padding(start = 12.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
-                        ) {
-                            Text(
-                                "NGUỒN LƯU TRỮ LOCAL",
-                                color = Color.White,
-                                fontWeight = FontWeight.SemiBold,
-                                letterSpacing = 0.8.sp
-                            )
-                            Text(
-                                if (stack.isNotEmpty()) "Đã kết nối" else "Chưa kết nối",
-                                color = if (stack.isNotEmpty()) LocalGreen else LocalGold,
-                                fontSize = 12.sp
-                            )
+                    DropdownMenuItem(
+                        text = { Text("Làm mới") },
+                        onClick = {
+                            menuExpanded = false
+                            scope.launch {
+                                stack.lastOrNull()?.let { loadChildren(it) } ?: loadRoot()
+                            }
                         }
-                    }
-
-                    if (stack.isNotEmpty()) {
-                        Text(
-                            stack.first().displayName,
-                            color = LocalMuted,
-                            fontSize = 12.sp
-                        )
-                    } else {
-                        Text(
-                            "Chọn một thư mục mà BoszM được phép truy cập. Ứng dụng chỉ duyệt bên trong vị trí đã chọn.",
-                            color = LocalMuted,
-                            fontSize = 12.sp
-                        )
-                    }
-
-                    Text(
-                        when {
-                            Build.VERSION.SDK_INT < Build.VERSION_CODES.R ->
-                                "Thiết bị sử dụng quyền SAF."
-                            fullAccessGranted ->
-                                "Đã bật quyền truy cập toàn bộ bộ nhớ dùng chung."
-                            else ->
-                                "Chưa bật quyền truy cập toàn bộ bộ nhớ dùng chung."
-                        },
-                        color = if (fullAccessGranted) LocalGreen else LocalMuted,
-                        fontSize = 12.sp
                     )
-
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                        Surface(
-                            color = Color(0xFF183025),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { requestFullAccess() }
-                        ) {
+                    DropdownMenuItem(
+                        text = {
                             Text(
-                                if (fullAccessGranted)
-                                    "⚙  QUẢN LÝ QUYỀN TOÀN BỘ TỆP"
-                                else
-                                    "🔓  CẤP QUYỀN TOÀN BỘ TỆP",
-                                color = LocalGreen,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.padding(15.dp)
+                                when {
+                                    Build.VERSION.SDK_INT < Build.VERSION_CODES.R ->
+                                        "Quyền: SAF"
+                                    fullAccessGranted -> "Quyền: Toàn bộ tệp đã bật"
+                                    else -> "Quyền: Chưa bật toàn bộ tệp"
+                                }
                             )
-                        }
-                    }
-
-                    Surface(
-                        color = Color(0xFF183025),
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { chooseLocation() }
-                    ) {
-                        Text(
-                            if (stack.isEmpty())
-                                "＋  CHỌN THƯ MỤC RIÊNG (SAF)"
-                            else
-                                "↻  ĐỔI THƯ MỤC RIÊNG (SAF)",
-                            color = LocalGreen,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(15.dp)
+                        },
+                        enabled = false,
+                        onClick = {}
+                    )
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    if (fullAccessGranted) "Quản lý quyền toàn bộ tệp"
+                                    else "Cấp quyền toàn bộ tệp"
+                                )
+                            },
+                            onClick = {
+                                menuExpanded = false
+                                requestFullAccess()
+                            }
                         )
                     }
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                if (stack.isEmpty()) "Chọn thư mục SAF"
+                                else "Đổi thư mục SAF"
+                            )
+                        },
+                        onClick = {
+                            menuExpanded = false
+                            chooseLocation()
+                        }
+                    )
                 }
             }
 
             if (stack.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Text(
-                        "VỊ TRÍ ĐANG DUYỆT",
-                        color = LocalMuted,
-                        fontSize = 10.sp,
-                        letterSpacing = 1.2.sp
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "VỊ TRÍ",
+                            color = LocalMuted,
+                            fontSize = 10.sp,
+                            letterSpacing = 1.2.sp
+                        )
+                        Spacer(modifier = Modifier.weight(1f))
+                        Text(
+                            "▢",
+                            color = LocalGreen,
+                            fontSize = 20.sp,
+                            modifier = Modifier.clickable {
+                                val current = stack.lastOrNull() ?: return@clickable
+                                val parsed = Uri.parse(current.reference)
+                                val address = if (parsed.scheme == "file") {
+                                    parsed.path ?: current.reference
+                                } else {
+                                    current.reference
+                                }
+                                val clipboard = context.getSystemService(
+                                    Context.CLIPBOARD_SERVICE
+                                ) as ClipboardManager
+                                clipboard.setPrimaryClip(
+                                    ClipData.newPlainText("Địa chỉ lưu trữ", address)
+                                )
+                            }
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        stack.forEachIndexed { index, item ->
+                            if (index > 0) {
+                                Text(
+                                    " / ",
+                                    color = LocalMuted,
+                                    fontSize = 13.sp
+                                )
+                            }
+                            Text(
+                                item.displayName,
+                                color = if (index == stack.lastIndex) Color.White else LocalGreen,
+                                fontSize = 13.sp,
+                                fontWeight = if (index == stack.lastIndex) {
+                                    FontWeight.SemiBold
+                                } else {
+                                    FontWeight.Normal
+                                },
+                                modifier = Modifier.clickable {
+                                    val nextStack = stack.take(index + 1)
+                                    stack = nextStack
+                                    scope.launch { loadChildren(nextStack.last()) }
+                                }
+                            )
+                        }
+                    }
+                }
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = LocalSurface),
+                    shape = RoundedCornerShape(13.dp),
+                    border = CardDefaults.outlinedCardBorder().copy(
+                        brush = androidx.compose.ui.graphics.SolidColor(LocalBorder)
                     )
-                    Text(
-                        stack.joinToString("  /  ") { it.displayName },
-                        color = Color.White,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium
-                    )
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 13.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("⌕", color = LocalGreen, fontSize = 21.sp)
+                        Text(
+                            "Tìm kiếm trong thư mục…",
+                            color = LocalMuted,
+                            fontSize = 13.sp,
+                            modifier = Modifier.padding(start = 10.dp)
+                        )
+                    }
                 }
 
                 Text(

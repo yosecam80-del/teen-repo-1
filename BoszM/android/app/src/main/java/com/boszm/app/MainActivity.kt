@@ -56,39 +56,80 @@ private fun BoszMNavigation(
         }
 
         composable("local_files") {
-            LocalFilesRoute {
-                navController.popBackStack()
-            }
+            LocalFilesRoute(
+                onBack = { navController.popBackStack() },
+                onHome = {
+                    navController.navigate("home") {
+                        popUpTo("home") { inclusive = false }
+                        launchSingleTop = true
+                    }
+                }
+            )
         }
 
         composable("local_media") {
-            DestinationPlaceholder("Phương tiện LOCAL") {
-                navController.popBackStack()
-            }
+            DestinationPlaceholder(
+                "Phương tiện LOCAL",
+                onBack = { navController.popBackStack() },
+                onHome = {
+                    navController.navigate("home") {
+                        popUpTo("home") { inclusive = false }
+                        launchSingleTop = true
+                    }
+                }
+            )
         }
 
         composable("termux_files") {
-            DestinationPlaceholder("Tệp TERMUX") {
-                navController.popBackStack()
-            }
+            DestinationPlaceholder(
+                "Tệp TERMUX",
+                onBack = { navController.popBackStack() },
+                onHome = {
+                    navController.navigate("home") {
+                        popUpTo("home") { inclusive = false }
+                        launchSingleTop = true
+                    }
+                }
+            )
         }
 
         composable("termux_media") {
-            DestinationPlaceholder("Phương tiện TERMUX") {
-                navController.popBackStack()
-            }
+            DestinationPlaceholder(
+                "Phương tiện TERMUX",
+                onBack = { navController.popBackStack() },
+                onHome = {
+                    navController.navigate("home") {
+                        popUpTo("home") { inclusive = false }
+                        launchSingleTop = true
+                    }
+                }
+            )
         }
 
         composable("settings") {
-            DestinationPlaceholder("Cài đặt") {
-                navController.popBackStack()
-            }
+            DestinationPlaceholder(
+                "Cài đặt",
+                onBack = { navController.popBackStack() },
+                onHome = {
+                    navController.navigate("home") {
+                        popUpTo("home") { inclusive = false }
+                        launchSingleTop = true
+                    }
+                }
+            )
         }
 
         composable("activity") {
-            DestinationPlaceholder("Hoạt động") {
-                navController.popBackStack()
-            }
+            DestinationPlaceholder(
+                "Hoạt động",
+                onBack = { navController.popBackStack() },
+                onHome = {
+                    navController.navigate("home") {
+                        popUpTo("home") { inclusive = false }
+                        launchSingleTop = true
+                    }
+                }
+            )
         }
     }
 }

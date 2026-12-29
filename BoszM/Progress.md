@@ -453,3 +453,16 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Runtime filesystem browsing: NOT VERIFIED.
 
 - Command history: artifacts/command-history/20261229-090631-BOSZM-LOCAL-INSTALL-01.md.
+
+
+## Tệp LOCAL presentation refinement — 20261229-093954-BOSZM-LOCAL-PRESENTATION-01
+
+- Approval: Bosz đã duyệt.
+- Cloud baseline: b50d12682f26fb1c464920f960c4e18f4896a21.
+- Phạm vi: header thương hiệu dùng chung trên page, logo quay Home, menu ba chấm cho thao tác phụ, breadcrumb tương tác, sao chép resource address và vị trí tìm kiếm chờ thiết kế.
+- Tệp LOCAL: đưa làm mới, trạng thái quyền, cấp quyền All files access và chọn/đổi SAF vào menu ba chấm.
+- Breadcrumb: chọn từng ancestor để mở đúng thư mục; copy file URI path hoặc SAF URI nguyên trạng.
+- Search: chỉ giữ vị trí giao diện, chưa có truy vấn hoặc lọc dữ liệu.
+- Giữ nguyên Domain contracts, storage adapter và permission model.
+- Files: LocalFilesRoute.kt, HomeScreen.kt, MainActivity.kt, Progress.md.
+- Implementation status: source updated; build/runtime pending Termux output.
