@@ -349,3 +349,29 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Runtime visual inspection: chờ ảnh màn hình sau cập nhật.
 - Source: android/app/src/main/java/com/boszm/app/MainActivity.kt.
 - Command history: artifacts/command-history/20261229-071638-BOSZM-HOME-INSETS-FIX-01.md.
+
+
+## Home runtime sign-off — 20261229-072000-BOSZM-PROGRESS-HOME-SIGNOFF-01
+
+- User visual verification: PASS theo xác nhận trực tiếp của Bosz.
+- Status bar: nội dung Home không còn chồng lấn đồng hồ, pin và biểu tượng hệ thống.
+- Navigation: bốn node Tệp/Phương tiện của LOCAL và TERMUX mở page riêng; Back quay lại Home đạt.
+- Build: PASS, phiên `20261229-071638-BOSZM-HOME-INSETS-FIX-01`.
+- APK verification: PASS.
+- Install/update: PASS.
+- Home launch: PASS.
+- Insets implementation: `MainActivity.kt` áp dụng `safeDrawingPadding()` ở root NavHost.
+- Trạng thái Home: IMPLEMENTED + BUILD PASS + INSTALL PASS + RUNTIME UI PASS.
+- Ghi chú: xác nhận này supersedes trạng thái chờ ảnh kiểm tra UI trong mục Home system bars insets repair trước đó.
+
+## Next slice — Tệp LOCAL
+
+- Trạng thái: NOT DESIGNED.
+- Bước kế tiếp: thiết kế riêng page Tệp LOCAL và chờ Bosz duyệt.
+- Chưa tạo source page hoặc triển khai nghiệp vụ trước khi thiết kế được duyệt.
+- Cloud source hiện tại: `:core:domain` và `:core:application` chưa có source nghiệp vụ.
+- Không giả lập danh sách tệp, permission, capability, provider availability hoặc kết quả thao tác.
+- Giữ nguyên Storage Domain isolation và dependency direction theo Sổ neo đặc tả.
+- Home tiếp tục là trang điều hướng; không nhồi nghiệp vụ storage vào Home.
+- Command history: `artifacts/command-history/20261229-072000-BOSZM-PROGRESS-HOME-SIGNOFF-01.md`.
+- Progress update completed: 2026-12-29T07:24:43+07:00.
