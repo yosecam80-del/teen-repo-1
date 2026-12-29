@@ -411,7 +411,16 @@ class AndroidLocalDocumentAdapter(context: Context) : LocalDocumentPort {
             parent
         )
 
-        val output = FileOutputStream(staging)
+        val output = try {
+            FileOutputStream(staging)
+        } catch (failure: Exception) {
+            if (staging.exists() && !staging.delete()) {
+                failure.addSuppressed(
+                    IOException("Không thể xóa staging sau khi mở luồng ghi thất bại.")
+                )
+            }
+            throw failure
+        }
         val sessionId = UUID.randomUUID().toString()
 
         writeSessions[sessionId] = FilesystemWriteState(
@@ -456,6 +465,13 @@ class AndroidLocalDocumentAdapter(context: Context) : LocalDocumentPort {
             )
 
         synchronized(state) {
+            if (writeSessions[sessionId] !== state) {
+                throw DocumentProblem(
+                    LocalDocumentFailure.INVALID_SESSION,
+                    "Phiên ghi đã kết thúc hoặc bị hủy."
+                )
+            }
+
             state.output.write(bytes, offset, length)
             state.digest.update(bytes, offset, length)
             state.bytesWritten += length.toLong()
@@ -476,49 +492,56 @@ class AndroidLocalDocumentAdapter(context: Context) : LocalDocumentPort {
             )
 
         synchronized(state) {
-            state.output.flush()
-            state.output.fd.sync()
-            state.output.close()
-
-            val currentTarget =
-                resolveFilesystemFile(state.reference)
-
-            if (filesystemRevision(currentTarget) != state.expectedRevision) {
+            if (writeSessions[sessionId] !== state) {
                 throw DocumentProblem(
-                    LocalDocumentFailure.SOURCE_CHANGED,
-                    "Tệp nguồn thay đổi trước khi commit. Bản gốc chưa bị thay thế."
+                    LocalDocumentFailure.INVALID_SESSION,
+                    "Phiên ghi đã kết thúc hoặc bị hủy."
                 )
             }
 
-            val expectedHash = state.digest.digest().toHex()
-            val stagingHash = sha256File(state.staging)
+            var replaced = false
 
-            if (stagingHash != expectedHash) {
-                throw DocumentProblem(
-                    LocalDocumentFailure.INTEGRITY_CHECK_FAILED,
-                    "Dữ liệu staging không khớp checksum đã ghi."
+            try {
+                state.output.flush()
+                state.output.fd.sync()
+                state.output.close()
+
+                val currentTarget =
+                    resolveFilesystemFile(state.reference)
+
+                if (filesystemRevision(currentTarget) != state.expectedRevision) {
+                    throw DocumentProblem(
+                        LocalDocumentFailure.SOURCE_CHANGED,
+                        "Tệp nguồn thay đổi trước khi commit. Bản gốc chưa bị thay thế."
+                    )
+                }
+
+                val expectedHash = state.digest.digest().toHex()
+                val stagingHash = sha256File(state.staging)
+
+                if (stagingHash != expectedHash) {
+                    throw DocumentProblem(
+                        LocalDocumentFailure.INTEGRITY_CHECK_FAILED,
+                        "Dữ liệu staging không khớp checksum đã ghi."
+                    )
+                }
+
+                val originalMode = Os.stat(currentTarget.absolutePath).st_mode
+
+                Os.chmod(
+                    state.staging.absolutePath,
+                    originalMode and 0xFFF
                 )
-            }
 
-            val originalMode = Os.stat(currentTarget.absolutePath).st_mode
-            Os.chmod(
-                state.staging.absolutePath,
-                originalMode and 0xFFF
-            )
+                // Tính revision từ staging trước rename.
+                // Sau rename, inode, size và timestamps được giữ nguyên.
+                // Không thực hiện thao tác I/O có thể thất bại sau rename.
+                val revisionAfter = filesystemRevision(
+                    state.staging,
+                    currentTarget.canonicalPath
+                )
 
-            // Same-directory POSIX rename. Không fallback sang copy/delete.
-            // Nếu provider/filesystem từ chối rename, bản gốc vẫn được giữ.
-            Os.rename(
-                state.staging.absolutePath,
-                currentTarget.absolutePath
-            )
-
-            writeSessions.remove(sessionId)
-
-            val revisionAfter = filesystemRevision(currentTarget)
-
-            LocalDocumentResult.Success(
-                LocalDocumentWriteCommit(
+                val commit = LocalDocumentWriteCommit(
                     bytesWritten = state.bytesWritten,
                     revisionAfter = revisionAfter,
                     replacementGuarantee =
@@ -526,20 +549,71 @@ class AndroidLocalDocumentAdapter(context: Context) : LocalDocumentPort {
                     verification =
                         com.boszm.core.domain.storage.LocalDocumentVerification.VERIFIED
                 )
-            )
+
+                // Same-directory POSIX rename. Không fallback copy/delete.
+                Os.rename(
+                    state.staging.absolutePath,
+                    currentTarget.absolutePath
+                )
+
+                replaced = true
+                writeSessions.remove(sessionId, state)
+
+                LocalDocumentResult.Success(commit)
+            } catch (failure: Exception) {
+                if (!replaced) {
+                    writeSessions.remove(sessionId, state)
+
+                    var cleanupFailure: String? = null
+
+                    try {
+                        state.output.close()
+                    } catch (cleanup: Exception) {
+                        cleanupFailure = cleanup.message
+                            ?: cleanup.javaClass.simpleName
+                    }
+
+                    if (
+                        state.staging.exists() &&
+                        !state.staging.delete()
+                    ) {
+                        cleanupFailure = listOfNotNull(
+                            cleanupFailure,
+                            "Không thể xóa staging ${state.staging.absolutePath}"
+                        ).joinToString("; ")
+                    }
+
+                    if (cleanupFailure != null) {
+                        throw DocumentProblem(
+                            LocalDocumentFailure.IO_ERROR,
+                            "${failure.message ?: "Commit thất bại."} " +
+                                "Dọn staging thất bại: $cleanupFailure"
+                        )
+                    }
+                }
+
+                throw failure
+            }
         }
     }
 
     override suspend fun abortWrite(
         sessionId: String
     ): LocalDocumentResult<Unit> = onIo {
-        val state = writeSessions.remove(sessionId)
+        val state = writeSessions[sessionId]
             ?: throw DocumentProblem(
                 LocalDocumentFailure.INVALID_SESSION,
                 "Phiên ghi không tồn tại."
             )
 
         synchronized(state) {
+            if (!writeSessions.remove(sessionId, state)) {
+                throw DocumentProblem(
+                    LocalDocumentFailure.INVALID_SESSION,
+                    "Phiên ghi đã kết thúc hoặc bị hủy."
+                )
+            }
+
             try {
                 state.output.close()
             } finally {
@@ -727,11 +801,19 @@ class AndroidLocalDocumentAdapter(context: Context) : LocalDocumentPort {
         )
     }
 
-    private fun filesystemRevision(file: File): LocalDocumentRevision {
+    private fun filesystemRevision(
+        file: File,
+        identityPath: String = file.canonicalPath
+    ): LocalDocumentRevision {
+        val stat = Os.stat(file.absolutePath)
+
         val fingerprint = listOf(
-            file.canonicalPath,
-            file.length().toString(),
-            file.lastModified().toString()
+            identityPath,
+            stat.st_dev.toString(),
+            stat.st_ino.toString(),
+            stat.st_size.toString(),
+            stat.st_mtime.toString(),
+            stat.st_ctime.toString()
         ).joinToString("|")
 
         return LocalDocumentRevision.Weak(

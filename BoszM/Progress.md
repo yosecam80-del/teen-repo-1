@@ -833,3 +833,28 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - CTRL-1 history: artifacts/command-history/20261229-230126-BOSZM-LOCAL-DOCUMENT-RETURN-FIX-01.md.
 - Runtime behavior: NOT VERIFIED.
 - Updated: 2026-12-29T23:01:26+07:00.
+
+## 20261229-231744-BOSZM-LOCAL-WRITE-LIFECYCLE-01 - LOCAL filesystem write lifecycle and commit semantics
+
+- Continues: 20261229-225645-BOSZM-LOCAL-DOCUMENT-ADAPTER-01.
+- Cloud baseline: cee6e44b5c49a33568fb48675f4acb0dafceb635.
+- Scope: harden filesystem staging lifecycle, write-session synchronization and commit result construction.
+- beginWrite: remove staging if opening its output stream fails.
+- writeChunk: reject sessions concurrently ended or aborted before writing.
+- commitWrite: serialize against abort/write; check expected weak revision; verify staging checksum; calculate post-rename revision before replacement; perform same-directory POSIX rename as final fallible I/O operation.
+- Failed commit before replacement: remove session and attempt staging cleanup; report cleanup failure explicitly.
+- abortWrite: synchronize session removal and cleanup against concurrent commit/write.
+- Filesystem weak revision: include canonical identity path, device, inode, size, mtime and ctime.
+- Revision remains WEAK; this is not an atomic compare-and-swap guarantee and does not prove content identity.
+- SAF behavior: unchanged; random access and generic write remain UNSUPPORTED.
+- Domain, Application, UI and dependencies: unchanged.
+- Build command: bash BoszM/tools/BoszMbuild --project android/.
+- Build result: PASS.
+- Build exit: 0.
+- Build output: /data/data/com.termux/files/home/None/tmp/BoszM/20261229-231744-BOSZM-LOCAL-WRITE-LIFECYCLE-01/build-runner-output.log.
+- Backup: /data/data/com.termux/files/home/None/backup/BoszM/20261229-231744-BOSZM-LOCAL-WRITE-LIFECYCLE-01.
+- Temporary output: /data/data/com.termux/files/home/None/tmp/BoszM/20261229-231744-BOSZM-LOCAL-WRITE-LIFECYCLE-01.
+- CTRL-1 history: artifacts/command-history/20261229-231744-BOSZM-LOCAL-WRITE-LIFECYCLE-01.md.
+- Runtime behavior: NOT VERIFIED.
+- Knowledge files and anchor document: content unavailable in assistant context; not claimed as reviewed.
+- Updated: 2026-12-29T23:18:21+07:00.
