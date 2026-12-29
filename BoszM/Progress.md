@@ -858,3 +858,25 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Runtime behavior: NOT VERIFIED.
 - Knowledge files and anchor document: content unavailable in assistant context; not claimed as reviewed.
 - Updated: 2026-12-29T23:18:21+07:00.
+
+## 20261229-234142-BOSZM-APP-COMPOSITION-LOCAL-DOCUMENT-01 - App composition for LOCAL document use cases
+
+- Cloud baseline: fdd5e0f6545ebd964353a88904e3ed268aad394a.
+- Continues: 20261229-231744-BOSZM-LOCAL-WRITE-LIFECYCLE-01.
+- Approved scope: connect LOCAL Android document adapter and Application use cases at App composition root.
+- Added: android/app/src/main/java/com/boszm/app/BoszMAppContainer.kt.
+- Composition: AndroidLocalDocumentAdapter is constructed with applicationContext; LocalDocumentUseCases receives it through the Domain LocalDocumentPort contract.
+- Lifecycle: MainActivity retains one BoszMAppContainer instance through Compose remember.
+- Presentation wiring: LocalFilesRoute receives LocalDocumentUseCases from MainActivity navigation composition.
+- Existing LocalStoragePort listing and legacy preview navigation remain unchanged.
+- Reader/Editor UI, Document Engine, Domain, Application, adapter behavior and dependencies: NOT MODIFIED.
+- No dependency added.
+- Build command: bash BoszM/tools/BoszMbuild --project android/.
+- Build result: PASS.
+- Build exit: 0.
+- Build output: /data/data/com.termux/files/home/None/tmp/BoszM/20261229-234142-BOSZM-APP-COMPOSITION-LOCAL-DOCUMENT-01/build-runner-output.log.
+- Backup: /data/data/com.termux/files/home/None/backup/BoszM/20261229-234142-BOSZM-APP-COMPOSITION-LOCAL-DOCUMENT-01.
+- Temporary output: /data/data/com.termux/files/home/None/tmp/BoszM/20261229-234142-BOSZM-APP-COMPOSITION-LOCAL-DOCUMENT-01.
+- CTRL-1 history: artifacts/command-history/20261229-234142-BOSZM-APP-COMPOSITION-LOCAL-DOCUMENT-01.md.
+- Adapter runtime and document operations: NOT VERIFIED.
+- Updated: 2026-12-29T23:42:18+07:00.
