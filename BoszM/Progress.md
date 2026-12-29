@@ -1004,3 +1004,24 @@ Không được thay thế các trạng thái trên cho nhau.
 - CTRL-1 history: artifacts/command-history/20261230-003555-BOSZM-DOCUMENT-ENGINE-01.md.
 - Runtime large-file behavior: NOT VERIFIED.
 - Updated: 2026-12-30T00:36:21+07:00.
+
+## 20261230-010044-BOSZM-DOCUMENT-ENGINE-RETURN-FIX-01 - Document Engine compile and append-offset repair
+
+- Continues: 20261230-003555-BOSZM-DOCUMENT-ENGINE-01.
+- Supersedes: failed compile and append-offset defects in the previous Document Engine implementation.
+- Cloud baseline: e32a616e1858ed0b41dcdf629319d83c20f177bc.
+- Root cause 1: readViewport, openEditor and close catch branches omitted return in block-bodied functions, causing Kotlin type inference and missing-return errors.
+- Root cause 2: AndroidDocumentBackingStore.append returned resulting file length while PieceTable required the starting offset of appended bytes.
+- Repair 1: add return to the three affected catch branches.
+- Repair 2: define append return semantics as starting byte offset; adapter captures file length before writing and returns that offset after sync.
+- Domain, LocalDocumentPort, LocalDocumentUseCases, SAF behavior, UI and dependencies: unchanged.
+- Build command: bash BoszM/tools/BoszMbuild --project android/.
+- Build result: PASS.
+- Build exit: 0.
+- Build output: /data/data/com.termux/files/home/None/tmp/BoszM/20261230-010044-BOSZM-DOCUMENT-ENGINE-RETURN-FIX-01/build-runner-output.log.
+- Backup: /data/data/com.termux/files/home/None/backup/BoszM/20261230-010044-BOSZM-DOCUMENT-ENGINE-RETURN-FIX-01.
+- Temporary output: /data/data/com.termux/files/home/None/tmp/BoszM/20261230-010044-BOSZM-DOCUMENT-ENGINE-RETURN-FIX-01.
+- CTRL-1 history: artifacts/command-history/20261230-010044-BOSZM-DOCUMENT-ENGINE-RETURN-FIX-01.md.
+- Runtime large-file behavior: NOT VERIFIED.
+- Reader/Editor UI: NOT IMPLEMENTED.
+- Updated: 2026-12-30T01:01:15+07:00.

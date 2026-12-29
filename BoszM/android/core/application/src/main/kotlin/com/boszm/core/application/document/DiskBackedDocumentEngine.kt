@@ -559,7 +559,7 @@ class DiskBackedDocumentEngine(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            failure("VIEWPORT_READ_FAILED", error.message)
+            return failure("VIEWPORT_READ_FAILED", error.message)
         } finally {
             leave(session)
         }
@@ -601,7 +601,7 @@ class DiskBackedDocumentEngine(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            failure("EDITOR_OPEN_FAILED", error.message)
+            return failure("EDITOR_OPEN_FAILED", error.message)
         } finally {
             leave(session)
         }
@@ -629,7 +629,7 @@ class DiskBackedDocumentEngine(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            failure("DOCUMENT_CLOSE_FAILED", error.message)
+            return failure("DOCUMENT_CLOSE_FAILED", error.message)
         } finally {
             leave(session)
         }

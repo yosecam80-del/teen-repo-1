@@ -4,7 +4,7 @@ package com.boszm.core.application.document
  * Application-owned backing store contract.
  * Implementation belongs to Infrastructure, not Domain.
  *
- * All offsets and lengths are byte-based.
+ * All offsets and lengths are byte-based. append() returns the starting byte offset of the appended range.
  * Implementations must not load the complete document into memory.
  */
 interface DocumentBackingStore {
