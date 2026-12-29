@@ -654,3 +654,24 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Temporary output: None/tmp/BoszM/20261229-172648-BOSZM-DOMAIN-OFFSET-FIX-01.
 - State: GENERATED until Bosz returns execution output.
 - Updated: 2026-12-29T17:26:48+07:00.
+
+## 20261229-182652-BOSZM-DOMAIN-COMPILE-CTRL1-01 - Domain compile and CTRL-1 correction
+
+- Cloud baseline: c8f0f4134ec1f4bcb7277394c9ec3c821e42d7a3.
+- Continues: 20261229-172648-BOSZM-DOMAIN-OFFSET-FIX-01.md.
+- Offset correction execution: PASS theo output Termux Bosz cung cấp.
+- Cloud sync of offset correction: PASS; source, Progress và history đã được xác nhận trên main.
+- Previous CTRL-1 issue: payload có placeholder và temp path không khớp biến mktemp; bản ghi cũ được giữ nguyên.
+- Correction: tạo continuation mới, ghi rõ sai lệch hồ sơ và lưu payload thực thi của lượt này.
+- Domain compile task: :core:domain:compileKotlin.
+- Gradle project root: android/.
+- Compile result: PASS.
+- Compile exit: 0.
+- Build log: None/tmp/BoszM/20261229-182652-BOSZM-DOMAIN-COMPILE-CTRL1-01/domain-compile.log.
+- Source files changed: NONE.
+- Dependencies installed or changed: NONE.
+- Application, adapters, UI: NOT MODIFIED.
+- Backup: NOT_REQUIRED; không sửa source.
+- Temporary output: None/tmp/BoszM/20261229-182652-BOSZM-DOMAIN-COMPILE-CTRL1-01.
+- State: GENERATED until Bosz returns execution output.
+- Updated: 2026-12-29T18:27:10+07:00.
