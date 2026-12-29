@@ -431,3 +431,25 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - Source: AndroidManifest.xml, LocalFilesRoute.kt, AndroidLocalStorageAdapter.kt.
 - Command history: `artifacts/command-history/20261229-084705-BOSZM-LOCAL-ALL-FILES-01.md`.
 - Completed: 2026-12-29T08:47:32+07:00.
+
+## LOCAL APK installation — 20261229-090631-BOSZM-LOCAL-INSTALL-01
+
+
+
+- Cloud baseline: 653642f4e1a78f12a13ebf0b4e3a0d437b0ed649.
+
+- APK: android/app/build/outputs/apk/debug/app-debug.apk.
+
+- Install result: PASS.
+
+- Install exit: 0.
+
+- Launch result: PASS.
+
+- Launch exit: 0.
+
+- Runtime permission: NOT VERIFIED.
+
+- Runtime filesystem browsing: NOT VERIFIED.
+
+- Command history: artifacts/command-history/20261229-090631-BOSZM-LOCAL-INSTALL-01.md.
