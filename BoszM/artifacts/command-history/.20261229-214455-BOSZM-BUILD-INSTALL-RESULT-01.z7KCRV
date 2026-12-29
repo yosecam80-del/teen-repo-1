@@ -1,0 +1,26 @@
+# CTRL-1 | 20261229-214455-BOSZM-BUILD-INSTALL-RESULT-01
+
+- Timestamp: 2026-12-29T21:44:55+07:00.
+- Objective: close build and APK installation execution record using user-provided output.
+- Repository: yosecam80-del/teen-repo-1.
+- Branch: main.
+- Cloud baseline: 572ce7156a0cf21c1c7657a9aca4164aca79ee54.
+- Continues: 20261229-213047-BOSZM-BUILD-INSTALL-UI-01.md.
+- Approved scope: execution result recording only.
+- Build result: PASS.
+- Gradle exit: 0.
+- APK count: 1.
+- APK verification: PASS.
+- APK SHA256: 68e69b3ed0ee5fa749908ac8499f2163cdfc5a29c90f46c04c7b9dffae1bd20c.
+- Install result: PASS.
+- Install exit: 0.
+- Runner exit: 0.
+- Source files changed: NONE.
+- Dependencies changed: NONE.
+- UI launch and visual inspection: NOT VERIFIED.
+- Backup: NOT_REQUIRED.
+- State: GENERATED until this recording command is executed and reported.
+
+## Exact executed payload
+
+```bash

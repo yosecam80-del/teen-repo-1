@@ -778,3 +778,17 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - CTRL-1 history: artifacts/command-history/20261229-213047-BOSZM-BUILD-INSTALL-UI-01.md.
 - State: GENERATED until Bosz returns execution output.
 - Updated: 2026-12-29T21:31:04+07:00.
+
+## 20261229-213047-BOSZM-BUILD-INSTALL-UI-01 - Execution result continuation
+
+- Continues: 20261229-213047-BOSZM-BUILD-INSTALL-UI-01.
+- User-provided Termux output confirms build and APK installation completed successfully.
+- Build result: PASS; Gradle exit: 0; APK count: 1.
+- APK verification: PASS.
+- Install result: PASS; install exit: 0; runner exit: 0.
+- APK SHA256: 68e69b3ed0ee5fa749908ac8499f2163cdfc5a29c90f46c04c7b9dffae1bd20c.
+- Source and dependencies: NOT MODIFIED.
+- UI launch and visual inspection: NOT VERIFIED; runner does not launch the app.
+- This continuation closes the previous GENERATED execution state using Bosz-provided output.
+- Original CTRL-1 history remains unchanged.
+- Updated: 2026-12-29T21:44:55+07:00.
