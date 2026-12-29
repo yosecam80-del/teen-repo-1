@@ -742,3 +742,39 @@ Phạm vi xác nhận: temporary AndroidX smoke lab.
 - CTRL-1 history: artifacts/command-history/20261229-211401-BOSZM-BUILD-RUNNER-01.md.
 - State: GENERATED until Bosz returns execution output.
 - Updated: 2026-12-29T21:14:27+07:00.
+
+## 20261229-211401-BOSZM-BUILD-RUNNER-01 - Execution result continuation
+
+- Continues: 20261229-211401-BOSZM-BUILD-RUNNER-01.
+- User-provided Termux output confirms standard build runner completed successfully.
+- Build result: PASS; runner exit: 0; Gradle exit: 0.
+- APK verification: PASS; APK count: 1.
+- APK: android/app/build/outputs/apk/debug/app-debug.apk.
+- APK SHA256: 68e69b3ed0ee5fa749908ac8499f2163cdfc5a29c90f46c04c7b9dffae1bd20c.
+- Install during that session: NOT_REQUESTED.
+- This continuation closes the earlier GENERATED state using the execution output received from Bosz.
+- Original CTRL-1 history remains unchanged.
+
+## 20261229-213047-BOSZM-BUILD-INSTALL-UI-01 - Build and install APK for Home UI inspection
+
+- Cloud baseline: 263440f476a5d043c0187a06cadbcb380f8f1406.
+- Continues: 20261229-211401-BOSZM-BUILD-RUNNER-01.md.
+- Scope: run standard build and request APK installation through BoszMbuild --install.
+- Runner command: bash BoszM/tools/BoszMbuild --project android/ --install.
+- Build result: PASS.
+- Gradle exit: 0.
+- APK count: 1.
+- APK verification: PASS | /data/data/com.termux/files/home/teen-repo-1/BoszM/android/app/build/outputs/apk/debug/app-debug.apk.
+- APK SHA256: 68e69b3ed0ee5fa749908ac8499f2163cdfc5a29c90f46c04c7b9dffae1bd20c.
+- Install result: PASS.
+- Install exit: 0.
+- Runner exit: 0.
+- Runner output: /data/data/com.termux/files/home/None/tmp/BoszM/20261229-213047-BOSZM-BUILD-INSTALL-UI-01/build-install-output.log.
+- UI launch and visual inspection: NOT PERFORMED; awaiting manual device inspection.
+- Source code changes: NONE.
+- Dependencies changed: NONE.
+- Backup: NOT_REQUIRED.
+- Temporary output: /data/data/com.termux/files/home/None/tmp/BoszM/20261229-213047-BOSZM-BUILD-INSTALL-UI-01.
+- CTRL-1 history: artifacts/command-history/20261229-213047-BOSZM-BUILD-INSTALL-UI-01.md.
+- State: GENERATED until Bosz returns execution output.
+- Updated: 2026-12-29T21:31:04+07:00.
